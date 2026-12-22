@@ -13,5 +13,5 @@ if bad:
     sys.exit(1)
 cur.update(batch)
 en.write_text(json.dumps(cur, ensure_ascii=False, indent=2) + "\n")
-keys = json.load(open("/private/tmp/claude-501/s/416555987170/scratchpad/keys.json"))
+keys = json.load(open("/private/tmp/claude-501/s/380261384952/scratchpad/keys.json"))
 print("merged %d | total %d/%d | remaining %d" % (len(batch), len(cur), len(keys), len(keys)-len(cur)))
