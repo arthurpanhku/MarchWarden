@@ -17,6 +17,22 @@ type Engines struct {
 	// Warden is a range: >=X.Y.Z, or ^X.Y.Z for that version up to the next
 	// incompatible one.
 	Warden string `json:"warden"`
+	// Cage is the same range under this project's former name. Plugins
+	// published for Cage declare it, so they keep working here. New plugins
+	// should use Warden; when both are set, Warden wins.
+	Cage string `json:"cage,omitempty"`
+}
+
+// Range is the version range the plugin declares, preferring the current
+// key and falling back to the former one.
+func (e *Engines) Range() string {
+	if e == nil {
+		return ""
+	}
+	if e.Warden != "" {
+		return e.Warden
+	}
+	return e.Cage
 }
 
 // Contributes lists what a plugin adds.
@@ -278,7 +294,7 @@ func (m *Manifest) check() error {
 	switch {
 	case len(m.Command) > 0:
 		return fmt.Errorf("command belongs in contributes.mcpServers")
-	case m.Engines == nil || !engineRange.MatchString(m.Engines.Warden):
+	case m.Engines == nil || !engineRange.MatchString(m.Engines.Range()):
 		return fmt.Errorf("engines.warden must be >=X.Y.Z or ^X.Y.Z")
 	case m.Kind != KindHost && m.Kind != KindGuest:
 		return fmt.Errorf("kind must be host or guest")
@@ -317,7 +333,7 @@ func (m *Manifest) check() error {
 			return fmt.Errorf("views %s: height must be between %d and %d", view.ID, floatingViewMinHeight, floatingViewMaxHeight)
 		}
 		if view.Presentation != "" || view.Width != 0 || view.Height != 0 {
-			if floor, ok := engineFloor(m.Engines.Warden); !ok || slices.Compare(floor[:], floatingViewsSince[:]) < 0 {
+			if floor, ok := engineFloor(m.Engines.Range()); !ok || slices.Compare(floor[:], floatingViewsSince[:]) < 0 {
 				return fmt.Errorf("views %s: presentation needs engines.warden of at least %d.%d.%d", view.ID, floatingViewsSince[0], floatingViewsSince[1], floatingViewsSince[2])
 			}
 		}
@@ -347,7 +363,7 @@ func (m *Manifest) check() error {
 		return err
 	}
 	if len(m.Contributes.Settings) > 0 {
-		if floor, ok := engineFloor(m.Engines.Warden); !ok || slices.Compare(floor[:], settingsSince[:]) < 0 {
+		if floor, ok := engineFloor(m.Engines.Range()); !ok || slices.Compare(floor[:], settingsSince[:]) < 0 {
 			return fmt.Errorf("settings need engines.warden of at least %d.%d.%d", settingsSince[0], settingsSince[1], settingsSince[2])
 		}
 		if len(m.Contributes.Settings) > 20 {
@@ -406,7 +422,7 @@ func (m Manifest) EngineSatisfied(version string) bool {
 	if version == "" {
 		return true
 	}
-	if m.Engines != nil && !engineSatisfied(m.Engines.Warden, version) {
+	if m.Engines != nil && !engineSatisfied(m.Engines.Range(), version) {
 		return false
 	}
 	if need := m.requiredEngineFloor(); need != ([3]int{}) {

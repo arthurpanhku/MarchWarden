@@ -45,13 +45,16 @@ type Market struct {
 // archive is used instead.
 var marketReleaseTimeout = 20 * time.Second
 
-// CommunityMarket is the public plugin repository.
+// CommunityMarket is the public plugin repository. It still points at the
+// upstream Cage marketplace: its plugins declare generic permissions and
+// work here unchanged, and Engines.Range accepts their engines.cage key.
+// Change these five URLs together to move to a Warden-run marketplace.
 var CommunityMarket = Market{
-	IndexURL:             "https://raw.githubusercontent.com/arthurpanhku/warden-plugins/main/index.json",
-	ArchivePrefix:        "https://raw.githubusercontent.com/arthurpanhku/warden-plugins/main/dist/",
-	ReleaseArchivePrefix: "https://github.com/arthurpanhku/warden-plugins/releases/download/packages/",
-	StatsURL:             "https://github.com/arthurpanhku/warden-plugins/releases/download/packages/stats.json",
-	IconPrefix:           "https://raw.githubusercontent.com/arthurpanhku/warden-plugins/main/plugins/",
+	IndexURL:             "https://raw.githubusercontent.com/Lee-xeo/cage-plugins/main/index.json",
+	ArchivePrefix:        "https://raw.githubusercontent.com/Lee-xeo/cage-plugins/main/dist/",
+	ReleaseArchivePrefix: "https://github.com/Lee-xeo/cage-plugins/releases/download/packages/",
+	StatsURL:             "https://github.com/Lee-xeo/cage-plugins/releases/download/packages/stats.json",
+	IconPrefix:           "https://raw.githubusercontent.com/Lee-xeo/cage-plugins/main/plugins/",
 }
 
 // MarketEntry is one plugin in the list.
@@ -375,7 +378,7 @@ func (m Market) valid(entry MarketEntry) bool {
 	if entry.Kind != "" && entry.Kind != KindHost && entry.Kind != KindGuest || len(entry.DisplayName) > 80 {
 		return false
 	}
-	if entry.Engines != nil && !engineRange.MatchString(entry.Engines.Warden) {
+	if entry.Engines != nil && !engineRange.MatchString(entry.Engines.Range()) {
 		return false
 	}
 	return entry.Target == "" || marketTarget.MatchString(entry.Target)

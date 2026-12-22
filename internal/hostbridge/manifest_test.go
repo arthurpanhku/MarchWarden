@@ -303,3 +303,30 @@ func TestEngineSatisfiedEnforcesFeatureFloors(t *testing.T) {
 		t.Fatalf("Manifest.EngineSatisfied did not enforce desktopApps floor")
 	}
 }
+
+// Plugins published for this project's former name declare engines.cage.
+// They must keep loading, and engines.warden must win when both are set.
+func TestManifestAcceptsFormerEngineKey(t *testing.T) {
+	former := strings.Replace(tailscaleManifest, `"engines": { "warden": "^1.0.0" }`, `"engines": { "cage": "^1.0.0" }`, 1)
+	m, err := parseManifest([]byte(former))
+	if err != nil {
+		t.Fatalf("a plugin declaring engines.cage must load: %v", err)
+	}
+	if m.Engines.Range() != "^1.0.0" {
+		t.Fatalf("engines.cage should supply the range, got %q", m.Engines.Range())
+	}
+
+	both := strings.Replace(tailscaleManifest, `"engines": { "warden": "^1.0.0" }`, `"engines": { "warden": "^2.0.0", "cage": "^1.0.0" }`, 1)
+	m, err = parseManifest([]byte(both))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.Engines.Range() != "^2.0.0" {
+		t.Fatalf("engines.warden must win over engines.cage, got %q", m.Engines.Range())
+	}
+
+	var none *Engines
+	if none.Range() != "" {
+		t.Fatal("a nil Engines must report an empty range")
+	}
+}

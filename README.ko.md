@@ -27,7 +27,7 @@
 이를 통해 Warden는 세 가지 목표를 동시에 이룹니다:
 
 - **위험한 부분은 가두고, 유용한 능력은 밖으로 내보냅니다.** Claude 아가씨가 Warden 안에서 작은 게 위에 편히 앉아 손만 뻗어 바깥의 일을 처리할 수 있습니다 — Warden 안에 사무실 전체를 새로 지을 필요가 없습니다.
-- **플러그인 마켓으로 오픈소스 커뮤니티와 느슨하게 협업합니다.** 개방된 [플러그인 마켓(warden-plugins)](https://github.com/arthurpanhku/warden-plugins)에서 **플러그인 = MCP + 확장**은 각각 「Claude의 능력」과 「Warden 워크벤치 맞춤화」에 대응합니다. 커뮤니티는 Warden 본체 이슈 대신 플러그인 마켓에 지혜를 모으고, Warden 유지보수 팀은 격리 환경과 워크벤치 본체에 집중합니다.
+- **플러그인 마켓으로 오픈소스 커뮤니티와 느슨하게 협업합니다.** 개방된 [플러그인 마켓(warden-plugins)](https://github.com/Lee-xeo/cage-plugins)에서 **플러그인 = MCP + 확장**은 각각 「Claude의 능력」과 「Warden 워크벤치 맞춤화」에 대응합니다. 커뮤니티는 Warden 본체 이슈 대신 플러그인 마켓에 지혜를 모으고, Warden 유지보수 팀은 격리 환경과 워크벤치 본체에 집중합니다.
 - **규정 준수, 안전, 경량, 로컬, 저비용, 원클릭 설치와 즉시 사용.** 복잡한 다중 OS 게스트를 유지할 필요도, Claude의 능력이 갇힐 걱정도, 비싼 클라우드 비용이나 데이터 유출 걱정도 없이 내 컴퓨터에서 우아하게 모든 것을 해결합니다.
 
 ## Anthropic에 지쳤습니다
@@ -57,7 +57,7 @@ Warden는 터미널, 브라우저, 편집기, 공식 Claude Desktop과 플러그
 
 - **내 컴퓨터의 터미널에서 Claude Code를 사용합니다(v0.2.2).** `warden login`을 실행하면 Warden 브라우저에서 Claude 계정에 로그인할 수 있습니다. 프로젝트 폴더에서 `warden claude`를 실행하면 해당 폴더를 공유하고 기본 계정으로 세션을 시작합니다. 이름을 `sarah`로 지정한 계정은 `warden sarah`로 이번 실행에만 사용할 수 있습니다. `warden`만 입력하면 도움말이 표시됩니다. `warden start`는 Warden 서비스와 로컬 가상 머신을 백그라운드에서 시작하고 환경이 준비될 때까지 기다립니다. `warden up`은 데스크톱 앱을 열거나 이미 열린 창을 앞으로 가져옵니다. 터미널에서 Warden를 업데이트하려면 `warden update`를 실행하세요. v0.2.2 npm 패키지가 배포되면 `npm install -g warden`로 설치할 수 있습니다. [명령어와 예시](docs/guide/workbench.md#在本机终端使用-claude-code)
 - **단일 창에서 작업합니다.** 터미널에서 Claude Code를 실행하고, 편집기에서 변경 사항을 검토하고, Warden 브라우저를 사용하여 서비스를 미리 보고 로그인하세요.
-- **플러그인 마켓으로 모든 능력을 열어 보세요.** 개방형 [플러그인 마켓(warden-plugins)](https://github.com/arthurpanhku/warden-plugins)을 내장해 「플러그인 = MCP + 확장」을 지원합니다. 화면·키보드·마우스 제어, Office 문서, Blender, 호스트 명령 같은 MCP 도구를 안전하고 통제된 승인 아래 연결하고, 샌드박스 페이지로 Warden를 맞춤화할 수 있습니다. [플러그인 가이드](docs/guide/plugins.md) · [개발 명세](docs/plugins.md)
+- **플러그인 마켓으로 모든 능력을 열어 보세요.** 개방형 [플러그인 마켓(warden-plugins)](https://github.com/Lee-xeo/cage-plugins)을 내장해 「플러그인 = MCP + 확장」을 지원합니다. 화면·키보드·마우스 제어, Office 문서, Blender, 호스트 명령 같은 MCP 도구를 안전하고 통제된 승인 아래 연결하고, 샌드박스 페이지로 Warden를 맞춤화할 수 있습니다. [플러그인 가이드](docs/guide/plugins.md) · [개발 명세](docs/plugins.md)
 - **모든 플랫폼에서 같은 경량 환경.** macOS, Windows, Linux의 Warden는 모두 동일한 경량 Debian 13 환경을 사용해 복잡한 다중 OS 게스트 없이 도구와 사용 방법이 같습니다. [Debian 환경](docs/guide/guest-systems.md)
 - **공유하는 내용을 제어하세요.** 기본 작업공간과 명시적으로 열린 프로젝트 폴더만 공유됩니다. 호스트의 Claude 로그인 상태, 브라우저 프로필 및 SSH 키는 자동으로 가져오지 않습니다.
 - **네트워크 상태를 확인하세요.** 내장된 네트워크 프록시 관리를 통해 구독을 가져오고, 엔드포인트를 선택하고, 종료 IP를 확인할 수 있습니다. 중요한 검사가 통과될 때까지 환경은 오프라인 상태로 유지됩니다. 네트워크 프록시를 사용할 수 없는 경우 직접 연결로 대체할 수 없습니다.
