@@ -65,16 +65,6 @@ func (s *Server) proxyStatus(w http.ResponseWriter, r *http.Request) {
 		nodes := []any{}
 		for _, n := range src.Nodes {
 			node := map[string]any{"id": n.ID, "name": n.Name, "type": n.Type}
-			if n.SupportsRealityMLKEM() {
-				mode := "source"
-				if n.RealityMLKEM != nil {
-					mode = "off"
-					if *n.RealityMLKEM {
-						mode = "on"
-					}
-				}
-				node["reality_mlkem"] = mode
-			}
 			if src.URL == "" {
 				// Local nodes can be edited in place, so the form shows their
 				// address. Credentials and other options are never returned.
@@ -233,7 +223,7 @@ func checkProxyInput(action string, in proxyInput) error {
 			return errors.New("更新间隔应为 0–168 小时，0 表示手动更新")
 		}
 		if in.URL == "" && strings.TrimSpace(in.Content) == "" {
-			return errors.New("缺少 content 或 url：content 填写整份 Clash/Mihomo 配置或节点分享链接文本，url 填写 HTTPS 订阅链接")
+			return errors.New("缺少 content 或 url：content 填写整份 Clash/Mihomo 配置，url 填写 HTTPS 订阅链接")
 		}
 		if in.URL != "" && !subscriptionURL(in.URL) {
 			return errors.New("订阅需要完整的 HTTPS 网址，不支持地址内用户名和密码")
@@ -259,15 +249,6 @@ func checkProxyInput(action string, in proxyInput) error {
 		if action == "edit-node" {
 			if in.NodeID == "" {
 				return errors.New("缺少 node_id：请填写 proxy.status 返回的节点 ID")
-			}
-			switch in.RealityMLKEM {
-			case "":
-			case "source", "on", "off":
-				if in.Server == "" && in.ServerPort == 0 {
-					return nil
-				}
-			default:
-				return errors.New("reality_mlkem 只能选择 source、on 或 off")
 			}
 			if _, err := managedproxy.NormalizeNodeAddress(in.Server, in.ServerPort); err != nil {
 				return err
@@ -467,16 +448,6 @@ func (s *Server) changeProxy(action string, in proxyInput, resumeVersion *uint64
 		}
 		if node == nil {
 			return errors.New("节点不存在")
-		}
-		if in.RealityMLKEM != "" {
-			if !node.SupportsRealityMLKEM() {
-				return errors.New("仅支持为 VLESS REALITY 节点设置密钥交换方式")
-			}
-			node.RealityMLKEM = nil
-			if in.RealityMLKEM != "source" {
-				enabled := in.RealityMLKEM == "on"
-				node.RealityMLKEM = &enabled
-			}
 		}
 		if in.Server != "" {
 			if err := node.SetAddress(in.Server, in.ServerPort); err != nil {

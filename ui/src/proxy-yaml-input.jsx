@@ -189,7 +189,7 @@ export function ProxyYAMLInput({
         </p>
       )}
       <label>
-        {selected ? tr("配置内容") : tr("粘贴 v2rayN 导出的节点分享链接（每行一个），或导入 Clash/Mihomo YAML。")}
+        {selected ? tr("配置内容") : tr("粘贴或导入 Clash/Mihomo YAML 配置。")}
         <textarea
           aria-label={tr("节点配置")}
           rows={7}

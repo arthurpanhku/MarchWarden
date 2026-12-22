@@ -2,9 +2,7 @@ package workbench
 
 import (
 	"context"
-	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -32,7 +30,7 @@ func TestProxyImportAPIReportsPartialSuccessAndProtectsRefresh(t *testing.T) {
 	}
 	pin := strings.Repeat("ab", 32)
 	content := `proxies:
- - {name: hopping, type: hysteria2, server: example.com, port: 35000, password: private-node-password, mport: 35000-39000, pinSHA256: "` + pin + `"}
+ - {name: hopping, type: socks5, server: example.com, port: 35000, password: private-node-password}
  - {name: unsupported, type: socks5, server: example.com, port: 1080, INTERFACE_NAME: private-field-value}
  - {name: invalid, type: http, server: "https://private-endpoint/", port: 80}
 `
@@ -71,8 +69,8 @@ func TestProxyImportAPIReportsPartialSuccessAndProtectsRefresh(t *testing.T) {
 	if json.Unmarshal(wJob.Body.Bytes(), &result) != nil || result.Import.ID != src.ID || result.Import.Imported != 1 || result.Import.Skipped != 2 || !strings.Contains(job.Message, "已导入 1 个节点，跳过 2 个") || strings.Contains(wJob.Body.String(), "private-") {
 		t.Fatalf("missing or unsafe import result: %s", wJob.Body.String())
 	}
-	if len(src.Nodes) != 1 || len(src.Skipped) != 2 || src.Nodes[0].Config["fingerprint"] != pin {
-		t.Fatal("API import lost the valid node, certificate pin or skipped-node report")
+	if len(src.Nodes) != 1 || len(src.Skipped) != 2 || src.Nodes[0].Name != "hopping" {
+		t.Fatal("API import lost the valid node or the skipped-node report")
 	}
 	w := request(s, "GET", "/api/proxy", s.origin, "", true)
 	if w.Code != http.StatusOK {
@@ -110,8 +108,8 @@ func TestProxyImportAPIReportsPartialSuccessAndProtectsRefresh(t *testing.T) {
 	if len(before.Sources[1].Skipped) != 0 {
 		t.Fatal("successful refresh retained stale skipped-node report")
 	}
-	response = strings.Replace(content, "mport: 35000-39000", "mport: invalid", 1) + " - {name: spare, type: http, server: example.com, port: 8080}\n"
-	if job := mutate("refresh", proxyInput{ID: src.ID, HostDownload: true}); !strings.Contains(job.Error, "hopping") || !strings.Contains(job.Error, "mport") || strings.Contains(job.Error, "private-") {
+	response = strings.Replace(content, "port: 35000", "port: 0", 1) + " - {name: spare, type: http, server: example.com, port: 8080}\n"
+	if job := mutate("refresh", proxyInput{ID: src.ID, HostDownload: true}); !strings.Contains(job.Error, "hopping") || !strings.Contains(job.Error, "节点端口") || strings.Contains(job.Error, "private-") {
 		t.Fatal("refresh did not identify the skipped active exit safely", job.Error)
 	}
 	after, _ := managedproxy.Load(s.profile)
@@ -163,73 +161,6 @@ func TestProxyImportAndRefreshUseBundledCoreValidation(t *testing.T) {
 // #1097: the endpoint behind both the UI and the Agent's proxy.import hands a
 // VLESS XHTTP node to core validation, and a core rejection saves nothing.
 const xhttpImport = `proxies: [{name: xhttp, type: vless, server: example.com, port: 443, uuid: 00000000-0000-4000-8000-000000000000, tls: true, servername: example.com, network: xhttp, xhttp-opts: {mode: stream-one, path: /private-path%s}}]`
-
-func TestProxyImportAPIValidatesVLESSXHTTPWithCore(t *testing.T) {
-	s := testServer(t)
-	cfg, _ := loadConfig(s.configPath)
-	cfg.ProxyRevision = ""
-	if err := writePrivate(s.configPath, cfg); err != nil {
-		t.Fatal(err)
-	}
-	oldValidate := validateProxyCore
-	t.Cleanup(func() { validateProxyCore = oldValidate })
-	validated := 0
-	validateProxyCore = func(_ context.Context, profile string, p managedproxy.Store) error {
-		if _, err := p.Runtime(profile); err != nil {
-			return err
-		}
-		var opts map[string]any
-		for _, src := range p.Sources {
-			for _, n := range src.Nodes {
-				if n.Name == "xhttp" && n.Config["network"] == "xhttp" {
-					opts, _ = n.Config["xhttp-opts"].(map[string]any)
-				}
-			}
-		}
-		if opts["mode"] != "stream-one" {
-			// Runs inside the import job goroutine, so report without t.Fatal.
-			t.Error("core validation did not receive the XHTTP node")
-			return errors.New("missing XHTTP node")
-		}
-		validated++
-		if _, invalid := opts["download-settings"]; invalid {
-			return errors.New("随附的 Mihomo 核心未通过配置校验")
-		}
-		return nil
-	}
-	importJob := func(content string) Job {
-		t.Helper()
-		body, _ := json.Marshal(proxyInput{Name: "xhttp", Content: content})
-		w := request(s, "POST", "/api/proxy/import", s.origin, string(body), true)
-		if w.Code != http.StatusOK {
-			t.Fatal(w.Code, w.Body.String())
-		}
-		deadline := time.Now().Add(3 * time.Second)
-		for time.Now().Before(deadline) {
-			if job := s.jobs.snapshot(); !job.Running {
-				return job
-			}
-			time.Sleep(10 * time.Millisecond)
-		}
-		t.Fatal("proxy import job did not finish")
-		return Job{}
-	}
-	before, _ := managedproxy.Load(s.profile)
-	if job := importJob(fmt.Sprintf(xhttpImport, ", download-settings: {path: /private-download}")); !strings.Contains(job.Error, "Mihomo") || strings.Contains(job.Error, "private-") {
-		t.Fatal("core rejection was not reported safely", job.Error)
-	}
-	if after, _ := managedproxy.Load(s.profile); len(after.Sources) != len(before.Sources) {
-		t.Fatal("core-rejected XHTTP source was saved")
-	}
-	if job := importJob(fmt.Sprintf(xhttpImport, "")); job.Error != "" {
-		t.Fatal(job.Error)
-	}
-	after, _ := managedproxy.Load(s.profile)
-	src := after.Sources[len(after.Sources)-1]
-	if validated != 2 || len(after.Sources) != len(before.Sources)+1 || len(src.Nodes) != 1 || len(src.Skipped) != 0 || src.Nodes[0].Config["network"] != "xhttp" {
-		t.Fatal("valid XHTTP node was not saved after core validation", validated, src.Skipped)
-	}
-}
 
 func TestProxyImportBundledCoreAcceptsValidAndRejectsInvalidXHTTP(t *testing.T) {
 	if os.Getenv("WARDEN_PROXY_INTEGRATION") != "1" {
@@ -394,9 +325,9 @@ proxy-groups:
 
 // #1656: before any node is selected, a subscription url cannot be downloaded
 // through the Warden proxy. The error names the host download instead of asking
-// for a source, and a Base64 share-link list from the url then imports the
-// same way as pasted content.
-func TestProxyImportURLWithoutAppliedProxyAndBase64Subscription(t *testing.T) {
+// for a source, and a YAML subscription from the url then imports the same way
+// as pasted content.
+func TestProxyImportURLWithoutAppliedProxyAndSubscription(t *testing.T) {
 	s := testServer(t)
 	p, _ := managedproxy.Load(s.profile)
 	p.Selected, p.Revision = "", ""
@@ -408,14 +339,14 @@ func TestProxyImportURLWithoutAppliedProxyAndBase64Subscription(t *testing.T) {
 	if err := writePrivate(s.configPath, cfg); err != nil {
 		t.Fatal(err)
 	}
-	links := strings.Join([]string{
-		"anytls://any-pass@any.example.com:443?sni=any.example.com#AnyTLS",
-		"trojan://secret@trojan.example.com:443?sni=trojan.example.com#Trojan",
-		"hysteria2://auth-pass@hy.example.com:443/?sni=hy.example.com#HY2",
-		"vless://0b6c5b04-4f45-4f63-9d2e-6a7d5f3a2c11@vless.example.com:443?security=tls&sni=vless.example.com&type=tcp#VLESS",
-	}, "\n")
+	subscription := `proxies:
+ - {name: one, type: socks5, server: one.example.com, port: 1080}
+ - {name: two, type: http, server: two.example.com, port: 8080}
+ - {name: three, type: socks5, server: three.example.com, port: 1081}
+ - {name: four, type: http, server: four.example.com, port: 8081}
+`
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(base64.StdEncoding.EncodeToString([]byte(links))))
+		_, _ = w.Write([]byte(subscription))
 	}))
 	t.Cleanup(srv.Close)
 	oldValidate, oldFetch := validateProxyCore, fetchProxySource
@@ -456,6 +387,6 @@ func TestProxyImportURLWithoutAppliedProxyAndBase64Subscription(t *testing.T) {
 	}
 	p, _ = managedproxy.Load(s.profile)
 	if len(p.Sources) != 2 || p.Sources[1].URL != input.URL || len(p.Sources[1].Nodes) != 4 {
-		t.Fatal("Base64 subscription was not imported from its url", len(p.Sources))
+		t.Fatal("subscription was not imported from its url", len(p.Sources))
 	}
 }

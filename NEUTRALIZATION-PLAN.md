@@ -107,12 +107,12 @@ npm --prefix ui ci --include=dev --no-audit --no-fund && npm run --prefix ui lin
 |---|---|---|
 | 一 TLS ClientHello 分段 | ✅ 完成 | 删 ~300 行；修复 1 处自造回归 |
 | 二 客户端目录扫描器 | ✅ 完成 | 删 3,120 行 + UI + 文档 + 350 个 locale 键 |
-| 三 协议集 13→4 | 待办 | — |
+| 三 协议集 13→4 | ✅ 完成 | 删 3,840 行；修 1 处自造 API 契约问题 |
 | 四 地理策略 + 检查项 | 待办 | — |
 | 五 账号轮换 | 待办 | — |
 | 六 移动端（可选） | 待办 | — |
 
-一、二阶段合计：42 文件，+38 / −4528 行。
+一～三阶段合计：71 文件，+220 / −8,410 行。
 验证：`go test ./...` 52 包全过 · `go vet` 干净 · eslint 干净 ·
 前端 522 个单测全过 · `npm run build` 通过（36 项资源校验）·
 `cage verify-web-assets` 通过 · CLI 冒烟（version / help / init /
@@ -182,40 +182,63 @@ agent capabilities，102 个 operations）通过。
 
 ---
 
-## 阶段三：协议集收缩
+## 阶段三：协议集收缩 ✅
 
 **理由**：13 个协议里 9 个在企业网络中无正当用途。
 
-当前（`internal/managedproxy/import.go:100`）：
-
-```
-http socks5 ss ssr vmess vless trojan hysteria hysteria2 tuic anytls mieru ssh wireguard
-```
-
-改为：
+原先（`internal/managedproxy/import.go`）13 个协议，现为 4 个：
 
 ```
 http socks5 ssh wireguard
 ```
 
-连带删除：
+### 实际删除
 
-- `internal/managedproxy/sharelink.go` + test（分享链接解析，仅服务于被删协议）
-- `internal/managedproxy/quantumult.go` + test
-- `internal/managedproxy/ech.go` + test（ECH 仅用于被删协议）
-- 以上三项合计 **1,137 行**
-- `import.go` 中的 `clientOnlyTypes`（`ninja` / `nexo`）、`unsupportedCoreTypes`（`masque`）
-- `defaultRealityFingerprint()`、`normalizeHysteria2()`、`normalizeProxyUserID()`、
-  `normalizeWebSocket()`、`checkECHOptions()` 等协议专属归一化
-- REALITY / X25519-MLKEM768 相关：`RealityMLKEM` 字段、`SupportsRealityMLKEM()`、
-  `retainRealityOverrides()`
-- 全部 `client-fingerprint` 提示文案（`gate_probe.go` 多处）
-- UI 中对应的节点编辑项
+| 项 | 行数 |
+|---|---|
+| `sharelink.go` + test（分享链接解析） | |
+| `quantumult.go` + test | |
+| `ech.go` + test | 三项合计 1,712 |
+| `protocol_core_test.go`、`websocket_test.go`、`websocket_core_test.go` | 756 |
+| `dial_failure_core_test.go` | 212 |
+| `compatibility_test.go`（其中边界测试已抢救，见下） | 199 |
+| `ui/scripts/proxy-reality-smoke.mjs` | 92 |
+| 协议归一化函数 7 个 + REALITY 字段链路 | 散落 |
 
-引用面参考（非测试文件数）：vless 9 · reality 6 · trojan 5 · anytls 5 · vmess 4 ·
-tuic 3 · hysteria 2 · mieru 1 · ssr 1
+共 29 文件，+182 / −3,882 行。
 
-验证：`go test ./internal/managedproxy/ ./internal/cage/`
+### 抢救与修正
+
+- **`TestImportBoundaryRecognizesCoreKeyVariants` 已抢救**到
+  `import_boundary_test.go`。它整份建在 `type: http` 上，测的是 `unsafeOption`
+  对键名变体（`INTERFACE-NAME` / `CA` / `PRIVATE_KEY` / `DIALER_PROXY`）的识别 ——
+  属于保留功能，误删在先，已恢复。教训：按文件删测试前先数清里面有几个 `func Test`。
+- **`TestImportNamesClientOnlyNinjaNodes` 改写**为
+  `TestImportNeverEchoesAnUnsupportedProtocolName`。原测试（`#790`）守的是
+  "只有固定已知名字会被回显为 type"；删掉 `clientOnlyTypes` /
+  `unsupportedCoreTypes` 后该属性变强（任何来源协议名都不回显），测试按更强的
+  版本重写，并加了一条敌意 payload 用例。
+- **`subscriptionNoticeLabel` 的 `1.1.1.1` 分支已删**：它必须靠
+  `type == "vless"` 加显式 `tls: false` 做判别（真实 CDN 节点也用 1.1.1.1:443），
+  VLESS 移除后这条启发式没有安全判据。占位节点识别收窄到 `8.8.8.8:8`。
+- **修复一处自造的 API 契约问题**：`desktopclient/agent.go` 的 `edit-node`
+  仍对外声明接受 `reality_mlkem`，而 workbench 处理器已拒绝该字段。
+  agent 调用会拿到"不支持字段"。已一并去掉。
+- **UI 文案**：6 处仍在让用户"粘贴 v2rayN 分享链接"，已改为只提
+  Clash/Mihomo YAML，`en.json` 同步改键。
+
+### 已知保留项（有意不动）
+
+`dial_failure.go`（22 处）与 `gate_probe.go`（28 处）仍保留 REALITY /
+hysteria / anyTLS 的**日志分类**分支。它们与路由推断逻辑（`hysteriaTCP` map、
+`anyTLS` 标志、peer 检测）交织，而这些协议已无法导入，分支不可达。
+选择记为残留而不做深度手术 —— 改动面大且难以快速复验。
+`diagnostics/redact.go` 的脱敏正则一并保留：旧日志仍需脱敏。
+
+### 验证
+
+`go vet ./...` 干净 · Go 根模块与 `shared/` 模块 0 失败 ·
+eslint 干净 · 前端 522 个单测全过。
 
 ---
 

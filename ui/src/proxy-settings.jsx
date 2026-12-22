@@ -471,18 +471,18 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
   };
   const sources = proxy?.sources || [];
   const editedSource = form?.id && sources.find((s) => s.id === form.id);
-  const editableNodes = editedSource
-    ? editedSource.nodes.filter((node) => editedSource.remote ? node.reality_mlkem : !node.multiple_endpoints)
+  // A subscription's nodes are not editable: only the address of a local
+  // node can change, and a subscription owns its own addresses.
+  const editableNodes = editedSource && !editedSource.remote
+    ? editedSource.nodes.filter((node) => !node.multiple_endpoints)
     : [];
   const editedNode = editableNodes.find((node) => node.id === nodeEdit.id) ?? editableNodes[0];
   const draft = nodeEdit.id === editedNode?.id ? nodeEdit : {};
   const server = draft.server ?? editedNode?.server ?? "";
   const serverPort = draft.port ?? String(editedNode?.port ?? "");
-  const exchange = draft.exchange ?? editedNode?.reality_mlkem;
-  const addressChanged = editedNode && !editedSource.remote &&
+  const addressChanged = editedNode &&
     (server.trim() !== editedNode.server || Number(serverPort) !== Number(editedNode.port));
-  const exchangeChanged = editedNode?.reality_mlkem && exchange !== editedNode.reality_mlkem;
-  const nodeChanged = Boolean(addressChanged || exchangeChanged);
+  const nodeChanged = Boolean(addressChanged);
   const selectEditedNode = async (id) => {
     if (id === editedNode.id) return;
     if (nodeChanged && !(await onConfirm({
@@ -497,7 +497,6 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
     if (!nodeChanged || !addressValid) return;
     const input = { id: editedSource.id, node_id: editedNode.id };
     if (addressChanged) Object.assign(input, { server: server.trim(), server_port: Number(serverPort) });
-    if (exchangeChanged) input.reality_mlkem = exchange;
     mutate("edit-node", input);
   };
   const savedHops = savedHopsFromProxy(proxy);
@@ -928,7 +927,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
               <strong>{tr("订阅链接：")}</strong>{tr("从代理服务商处复制 Clash/Mihomo 格式的 HTTPS 订阅地址，粘贴后点击「导入并验证」。首次还没有可用节点时，勾选「通过主机网络下载这份订阅」；主机需要能访问该地址。")}
             </li>
             <li>
-              <strong>{tr("节点配置")}</strong> · {tr("粘贴 v2rayN 导出的节点分享链接（每行一个），或导入 Clash/Mihomo YAML。")}
+              <strong>{tr("节点配置")}</strong> · {tr("粘贴或导入 Clash/Mihomo YAML 配置。")}
             </li>
             <li>
               <strong>{tr("手动节点：")}</strong>{tr("支持 HTTP CONNECT、SOCKS5 和 SSH。填写节点名称、服务器地址、端口及认证信息；SSH 可选择密码或私钥认证，再点击「导入并验证」。")}
@@ -955,7 +954,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
         </p>
         <strong>{tr("导入失败或无法联网？")}</strong>
         <p>
-          {tr("确认复制的是订阅地址，而非服务商登录页或管理页。可导入 Clash/Mihomo YAML、分享链接列表或其 Base64 编码；暂不支持只引用远程节点列表的配置。无法识别的节点会列在跳过原因中。")}
+          {tr("确认复制的是订阅地址，而非服务商登录页或管理页。订阅需返回 Clash/Mihomo YAML；暂不支持只引用远程节点列表的配置。无法识别的节点会列在跳过原因中。")}
         </p>
         <p>
           {tr("订阅下载失败时，可检查主机是否能访问订阅地址，或改用本地 YAML。节点不可用时，换一个节点并查看「诊断」；更换节点后仍需通过出口 IP 和地区检查。")}
@@ -1840,7 +1839,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                     </div>
                     <div className="proxy-role-primer-item">
                       <span className="proxy-hop-role-tag is-exit">2 · {tr("出口节点")}</span>
-                      <p>{tr("目标网站看到的最终 IP（如住宅 SOCKS5/HTTP/SSH 或分享链接）。")}</p>
+                      <p>{tr("目标网站看到的最终 IP（如住宅 SOCKS5/HTTP/SSH 节点）。")}</p>
                     </div>
                   </div>
                 )}
@@ -1853,7 +1852,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                   <button type="button" className="proxy-method-card" disabled={busy} onClick={() => openImport("file")}>
                     <FileUp size={18} aria-hidden="true" />
                     <strong>{tr("节点配置")}</strong>
-                    <span>{tr("拖入 YAML/JSON 或粘贴分享链接")}</span>
+                    <span>{tr("拖入或粘贴 YAML/JSON 配置")}</span>
                   </button>
                   <button type="button" className="proxy-method-card" disabled={busy} onClick={() => openImport("manual")}>
                     <SlidersHorizontal size={18} aria-hidden="true" />
@@ -1866,7 +1865,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
               <div className="proxy-empty">
                 <Download size={26} />
                 <strong>{tr("添加第一份节点来源")}</strong>
-                <p>{tr("粘贴 v2rayN 导出的节点分享链接（每行一个），或导入 Clash/Mihomo YAML。")}</p>
+                <p>{tr("粘贴或导入 Clash/Mihomo YAML 配置。")}</p>
                 <button
                   type="button"
                   disabled={busy}
@@ -2177,7 +2176,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
               )}
               {editedNode && (
                 <div className="proxy-node-edit">
-                  <strong>{editedNode.reality_mlkem ? tr("节点配置") : tr("修改节点地址")}</strong>
+                  <strong>{tr("修改节点地址")}</strong>
                   <div className="field-row">
                     <label>
                       {tr("节点")}
@@ -2192,23 +2191,8 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                         ))}
                       </InlineSelect>
                     </label>
-                    {editedNode.reality_mlkem && (
-                      <label>
-                        X25519-MLKEM768
-                        <InlineSelect
-                          aria-label="X25519-MLKEM768"
-                          value={exchange}
-                          disabled={busy}
-                          onValueChange={(value) => setNodeEdit({ ...draft, id: editedNode.id, exchange: value })}
-                        >
-                          <option value="source">{tr("跟随来源")}</option>
-                          <option value="on">{tr("始终开启")}</option>
-                          <option value="off">{tr("始终关闭")}</option>
-                        </InlineSelect>
-                      </label>
-                    )}
                   </div>
-                  {!editedSource.remote && (
+                  {(
                     <div className="field-row">
                       <label>
                         {tr("服务器")}
@@ -2220,11 +2204,9 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                       </label>
                     </div>
                   )}
-                  {editedNode.reality_mlkem ?
-                    <p className="field-help">{tr("手动选择会在来源刷新后保留。")}</p> :
-                    <p className="field-help">{tr("只修改服务器和端口，认证信息与协议参数保持不变；修改后需重新通过出口检查。")}</p>}
+                  <p className="field-help">{tr("只修改服务器和端口，认证信息与协议参数保持不变；修改后需重新通过出口检查。")}</p>
                   <button type="button" disabled={busy || !nodeChanged || !addressValid} onClick={saveNode}>
-                    {editedNode.reality_mlkem ? tr("保存节点设置") : tr("保存地址")}
+                    {tr("保存地址")}
                   </button>
                 </div>
               )}

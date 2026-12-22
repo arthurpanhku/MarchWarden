@@ -113,13 +113,13 @@ func TestWireGuardUDPStaysOnOnlyForExplicitTrue(t *testing.T) {
  - {name: omit, type: wireguard, server: 203.0.113.12, port: 51820, ip: 10.0.0.4, private-key: "` + key + `"}
  - {name: upper, type: wireguard, server: 203.0.113.13, port: 51820, ip: 10.0.0.5, private-key: "` + key + `", UDP: true}
  - {name: http, type: http, server: 203.0.113.14, port: 8080, udp: true}
- - {name: vless, type: vless, server: 203.0.113.15, port: 443, uuid: 00000000-0000-4000-8000-000000000000, udp: true}
+ - {name: socks, type: socks5, server: 203.0.113.15, port: 1080, udp: true}
 `
 	s, _ := Load(t.TempDir())
 	if err := s.Import("udp", "", []byte(data), "udp", 0, ""); err != nil || s.Count() != 6 {
 		t.Fatalf("count=%d err=%v skipped=%+v", s.Count(), err, s.Sources[0].Skipped)
 	}
-	want := map[string]any{"on": true, "off": false, "omit": false, "upper": true, "http": false, "vless": false}
+	want := map[string]any{"on": true, "off": false, "omit": false, "upper": true, "http": false, "socks": false}
 	for _, n := range s.Sources[0].Nodes {
 		if n.Config["udp"] != want[n.Name] || n.Config["UDP"] != nil {
 			t.Fatalf("%s udp=%v UDP=%v, want %v", n.Name, n.Config["udp"], n.Config["UDP"], want[n.Name])

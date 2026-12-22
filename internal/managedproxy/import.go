@@ -6,12 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"net/http"
 	"strconv"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
-	"golang.org/x/net/http/httpguts"
 )
 
 // NodeIssue contains display metadata only, never node credentials or field values.
@@ -20,22 +18,6 @@ type NodeIssue struct {
 	Name   string `json:"name,omitempty"`
 	Type   string `json:"type,omitempty"`
 	Reason string `json:"reason"`
-}
-
-// clientOnlyTypes are node types that only a client's own modified core
-// understands. The bundled Mihomo cannot parse them, so the skip reason names
-// the client and the migration path instead of a generic unsupported protocol.
-var clientOnlyTypes = map[string]string{
-	"ninja": "Clash Verge Ninja 专用的 ninja 协议，Warden 随附的标准 Mihomo 核心无法解析，请向服务商获取同一出口的标准 Mihomo 节点后重新导入",
-	"nexo":  "Clash Neo 专用的 nexo 协议，Warden 随附的标准 Mihomo 核心无法解析，请向服务商获取同一出口的标准 Mihomo 节点后重新导入",
-}
-
-// unsupportedCoreTypes are standard Mihomo types that Warden deliberately does
-// not import. masque needs an inline ECDSA private-key, which the import
-// boundary rejects as a possible local file reference, and runs its own
-// userspace network stack.
-var unsupportedCoreTypes = map[string]string{
-	"masque": "MASQUE 节点暂不支持：Warden 目前不能导入 masque 协议节点，请向服务商获取同一出口的其他协议节点后重新导入",
 }
 
 // Parse enforces Warden's import boundaries. Call Validate before committing a
@@ -79,25 +61,21 @@ func parseSourceNodes(data []byte, sourceID string, relays map[string]*RelayGrou
 	}
 	if len(proxies) == 0 {
 		if yamlErr == nil && input.Outbounds.Kind == yaml.SequenceNode {
-			return nil, nil, errors.New("暂不支持直接导入含 outbounds 的原生 JSON。粘贴 v2rayN 导出的节点分享链接（每行一个），或导入 Clash/Mihomo YAML。")
+			return nil, nil, errors.New("暂不支持直接导入含 outbounds 的原生 JSON。请导入 Clash/Mihomo YAML。")
 		}
-		// Share-link lists, plain or Base64, are a YAML scalar or an error.
-		if links, reasons, ok := shareLinkNodes(data); ok {
-			proxies, presetReasons, input.Groups = links, reasons, nil
-		} else if nodes, reasons, ok := quantumultNodes(data); ok {
-			proxies, presetReasons, input.Groups = nodes, reasons, nil
-		} else if yamlErr != nil {
-			return nil, nil, errors.New("无法读取订阅内容：需要 Clash/Mihomo YAML、分享链接列表或其 Base64 编码")
+		if yamlErr != nil {
+			return nil, nil, errors.New("无法读取订阅内容：需要 Clash/Mihomo YAML 配置")
 		}
 	}
 	if len(proxies) == 0 || len(proxies) > 3000 {
 		return nil, nil, errors.New("配置需要包含 1–3000 个 proxies 节点；仅含远程 provider 的配置请改为导入节点订阅链接")
 	}
 	types := map[string]bool{}
-	// wireguard, including amnezia-wg-option, is parsed by the bundled core.
-	// Surge's [WireGuard] section stays unsupported until that segment can be
-	// converted into one of these inline nodes.
-	for _, k := range strings.Fields("http socks5 ss ssr vmess vless trojan hysteria hysteria2 tuic anytls mieru ssh wireguard") {
+	// Warden imports the protocols an operator can account for: an ordinary
+	// HTTP or SOCKS5 proxy, SSH, and WireGuard (amnezia-wg-option included),
+	// all parsed by the bundled core. Protocols whose purpose is to make
+	// traffic hard to identify are deliberately not imported.
+	for _, k := range strings.Fields("http socks5 ssh wireguard") {
 		types[k] = true
 	}
 	counts := map[string]int{}
@@ -146,36 +124,21 @@ func parseSourceNodes(data []byte, sourceID string, relays map[string]*RelayGrou
 		case counts[name] > 1:
 			issue.Reason = "节点名称重复，无法确定代理链引用"
 		case !types[typ]:
-			issue.Reason = "节点协议暂不支持"
-			// A known client-only type is a fixed name, safe to report.
-			if known := strings.ToLower(typ); clientOnlyTypes[known] != "" {
-				issue.Type, issue.Reason = known, clientOnlyTypes[known]
-			} else if unsupportedCoreTypes[known] != "" {
-				issue.Type, issue.Reason = known, unsupportedCoreTypes[known]
-			}
+			// The type string comes from the source, so it is never echoed
+			// back: the message names the set Warden does import instead.
+			issue.Reason = "节点协议暂不支持，Warden 只导入 HTTP、SOCKS5、SSH、WireGuard 节点"
 		case peerErr != nil:
 			issue.Reason = peerErr.Error()
 		case len(server) > 253 || len(servers) == 0 || (typ != "wireguard" && server == ""):
 			issue.Reason = "节点服务器缺失或过长"
 		default:
-			if err := normalizeProxyUserID(p); err != nil {
-				issue.Reason = err.Error()
-			} else if err := normalizeWebSocket(p); err != nil {
-				issue.Reason = err.Error()
-			} else if typ == "ssh" && sshPrivateKeyPath(p) {
+			if typ == "ssh" && sshPrivateKeyPath(p) {
 				issue.Reason = "SSH 节点的 private-key 必须直接填写私钥内容，不能引用本机文件"
 			} else if err := normalizeWireGuardPrivateKey(typ, p); err != nil {
 				issue.Reason = err.Error()
 			} else if unsafeOption(withoutProtocolPrivateKey(typ, p)) {
 				issue.Reason = "节点不能引用本机文件、网络接口或额外路由"
-			} else if err := checkECHOptions(p); err != nil {
-				issue.Reason = err.Error()
-			} else if typ == "hysteria2" {
-				if err := normalizeHysteria2(p); err != nil {
-					issue.Reason = err.Error()
-				}
 			}
-			defaultRealityFingerprint(p)
 		}
 		if issue.Reason == "" {
 			// Check local addresses after IDNA conversion. Keep checking an
@@ -295,20 +258,6 @@ func parseSourceNodes(data []byte, sourceID string, relays map[string]*RelayGrou
 		}
 	}
 	return out, skipped, nil
-}
-
-// defaultRealityFingerprint gives a REALITY node without client-fingerprint
-// the Chrome ClientHello. The core otherwise sends Go's own ClientHello, which
-// REALITY servers accept but never forward data for (#1260). Shadowrocket,
-// Surge and Xray clients send a browser fingerprint by default, so their
-// exports omit it. Every import path ends here, so the default is set once.
-func defaultRealityFingerprint(p map[string]any) {
-	if _, reality := p["reality-opts"]; !reality {
-		return
-	}
-	if fp, _ := p["client-fingerprint"].(string); fp == "" {
-		p["client-fingerprint"] = "chrome"
-	}
 }
 
 // A pending node retains an explicit rejecting dialer in every generated
@@ -481,19 +430,13 @@ func optionKey(key string) string {
 	return strings.ToLower(strings.ReplaceAll(key, "_", "-"))
 }
 
-// Require a known notice label as well as a placeholder endpoint. Real
-// CDN nodes can share 1.1.1.1:443, so require explicit non-TLS VLESS there.
+// Require a known notice label as well as the placeholder endpoint. Only
+// 8.8.8.8:8 qualifies: an address a real node never dials.
 func subscriptionNoticeLabel(name, server string, config map[string]any) string {
 	var port int
 	switch server {
 	case "8.8.8.8":
 		port = 8
-	case "1.1.1.1":
-		tls := importKeys(config, "tls")
-		if config["type"] != "vless" || len(tls) != 1 || config[tls[0]] != false {
-			return ""
-		}
-		port = 443
 	default:
 		return ""
 	}
@@ -516,35 +459,6 @@ func subscriptionNoticeLabel(name, server string, config map[string]any) string 
 		}
 	}
 	return ""
-}
-
-// normalizeProxyUserID copies a VLESS or VMess user id stored as uid into
-// uuid. Mihomo ignores the unknown uid field, so a missing uuid still passes
-// a config test and fails only when the core dials. A uuid field that is
-// already present, including another spelling of that key, is left as written.
-func normalizeProxyUserID(p map[string]any) error {
-	typ, _ := p["type"].(string)
-	if typ != "vless" && typ != "vmess" {
-		return nil
-	}
-	if len(importKeys(p, "uuid")) > 0 {
-		return nil
-	}
-	keys := importKeys(p, "uid")
-	if len(keys) == 0 {
-		return nil
-	}
-	if len(keys) > 1 {
-		return fmt.Errorf("节点字段 %s 存在重复写法，请仅保留一种", "uid")
-	}
-	raw, ok := p[keys[0]].(string)
-	value := strings.TrimSpace(raw)
-	if !ok || value == "" {
-		return nil
-	}
-	p["uuid"] = value
-	delete(p, keys[0])
-	return nil
 }
 
 func importKeys(p map[string]any, canonical string) []string {
@@ -648,162 +562,3 @@ func withoutProtocolPrivateKey(typ string, p map[string]any) map[string]any {
 	return clone
 }
 
-func normalizeHysteria2(p map[string]any) error {
-	if err := normalizeImportKeys(p, "mport", "ports", "pinSHA256", "fingerprint"); err != nil {
-		return err
-	}
-	for _, alias := range []struct {
-		from, to  string
-		normalize func(any) (string, error)
-	}{
-		{"mport", "ports", hysteria2Ports},
-		{"pinSHA256", "fingerprint", hysteria2Pin},
-	} {
-		raw, exists := p[alias.from]
-		if !exists {
-			continue
-		}
-		value, err := alias.normalize(raw)
-		if err != nil {
-			return fmt.Errorf("Hysteria2 字段 %s 无效，未忽略该字段", alias.from)
-		}
-		if current, exists := p[alias.to]; exists {
-			canonical, err := alias.normalize(current)
-			if err != nil || canonical != value {
-				return fmt.Errorf("Hysteria2 字段 %s 与 %s 冲突", alias.from, alias.to)
-			}
-		}
-		p[alias.to] = value
-		delete(p, alias.from)
-	}
-	return nil
-}
-
-// Legacy WebSocket fields are accepted by the core but ignored by its transport.
-// Normalize only nodes carrying aliases, leaving other protocol options alone.
-func normalizeWebSocket(p map[string]any) error {
-	legacy := false
-	for key := range p {
-		if optionKey(key) == "ws-path" || optionKey(key) == "ws-headers" {
-			legacy = true
-		}
-	}
-	if !legacy {
-		return nil
-	}
-	if err := normalizeImportKeys(p, "ws-path", "ws-headers", "ws-opts", "network"); err != nil {
-		return err
-	}
-	if p["type"] != "vmess" && p["type"] != "vless" && p["type"] != "trojan" {
-		return errors.New("旧 WebSocket 字段仅适用于 VMess、VLESS 或 Trojan 节点")
-	}
-	if p["network"] != "ws" {
-		return errors.New("旧 WebSocket 字段需要显式设置 network: ws，请核对节点传输方式")
-	}
-	opts := map[string]any{}
-	if raw, exists := p["ws-opts"]; exists {
-		current, ok := raw.(map[string]any)
-		if !ok {
-			return errors.New("WebSocket 字段 ws-opts 无效，未忽略旧字段")
-		}
-		opts = maps.Clone(current)
-	}
-	if err := normalizeImportKeys(opts, "path", "headers"); err != nil {
-		return err
-	}
-	if raw, exists := p["ws-path"]; exists {
-		path, ok := raw.(string)
-		if !ok {
-			return errors.New("WebSocket 字段 ws-path 无效，未忽略该字段")
-		}
-		if current, exists := opts["path"]; exists && current != path {
-			return errors.New("WebSocket 字段 ws-path 与 ws-opts.path 冲突")
-		}
-		opts["path"] = path
-		delete(p, "ws-path")
-	}
-	if raw, exists := p["ws-headers"]; exists {
-		headers, err := webSocketHeaders(raw)
-		if err != nil {
-			return err
-		}
-		if current, exists := opts["headers"]; exists {
-			modern, err := webSocketHeaders(current)
-			if err != nil {
-				return err
-			}
-			for key, value := range modern {
-				if previous, exists := headers[key]; exists && previous != value {
-					return errors.New("WebSocket 字段 ws-headers 与 ws-opts.headers 冲突")
-				}
-				headers[key] = value
-			}
-		}
-		opts["headers"] = headers
-		delete(p, "ws-headers")
-	}
-	p["ws-opts"] = opts
-	return nil
-}
-
-func webSocketHeaders(raw any) (map[string]any, error) {
-	input, ok := raw.(map[string]any)
-	if !ok {
-		return nil, errors.New("WebSocket 请求头必须为字符串映射，未忽略该字段")
-	}
-	headers := make(map[string]any, len(input))
-	for key, rawValue := range input {
-		value, ok := rawValue.(string)
-		if !ok || !httpguts.ValidHeaderFieldName(key) || !httpguts.ValidHeaderFieldValue(value) {
-			return nil, errors.New("WebSocket 请求头无效，未忽略该字段")
-		}
-		key = http.CanonicalHeaderKey(key)
-		if previous, exists := headers[key]; exists && previous != value {
-			return nil, errors.New("WebSocket 请求头存在大小写不同的冲突写法")
-		}
-		headers[key] = value
-	}
-	return headers, nil
-}
-
-func hysteria2Ports(raw any) (string, error) {
-	var ports string
-	switch v := raw.(type) {
-	case string:
-		ports = strings.TrimSpace(v)
-	case int:
-		ports = strconv.Itoa(v)
-	}
-	parts := strings.Split(strings.ReplaceAll(ports, "/", ","), ",")
-	if ports == "" || len(parts) > 28 {
-		return "", errors.New("invalid ports")
-	}
-	for i, part := range parts {
-		rangeParts := strings.Split(strings.TrimSpace(part), "-")
-		if len(rangeParts) > 2 {
-			return "", errors.New("invalid port range")
-		}
-		for j, port := range rangeParts {
-			n, err := strconv.Atoi(strings.TrimSpace(port))
-			if err != nil || n < 1 || n > 65535 {
-				return "", errors.New("invalid port")
-			}
-			rangeParts[j] = strconv.Itoa(n)
-		}
-		parts[i] = strings.Join(rangeParts, "-")
-	}
-	return strings.Join(parts, ","), nil
-}
-
-func hysteria2Pin(raw any) (string, error) {
-	value, ok := raw.(string)
-	if !ok {
-		return "", errors.New("invalid pin")
-	}
-	value = strings.TrimSpace(strings.ReplaceAll(value, ":", ""))
-	pin, err := hex.DecodeString(value)
-	if err != nil || len(pin) != sha256.Size {
-		return "", errors.New("invalid pin")
-	}
-	return hex.EncodeToString(pin), nil
-}

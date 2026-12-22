@@ -358,7 +358,7 @@ func TestNodeHostsPreserveTransportAndRejectUnsafeTargets(t *testing.T) {
   other.test: loop.test
 proxies:
   - {name: exact, type: http, server: EXACT.relay.test., tls: true, port: 443}
-  - {name: wildcard, type: trojan, server: a.relay.test, sni: cert.example, port: 443}
+  - {name: wildcard, type: http, server: a.relay.test, sni: cert.example, port: 443}
   - {name: suffix, type: http, server: a.b.relay.test, port: 80}
   - {name: unsafe, type: http, server: bad.test, port: 80}
   - {name: private, type: http, server: private.test, port: 80}
