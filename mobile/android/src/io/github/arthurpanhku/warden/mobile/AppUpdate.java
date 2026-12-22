@@ -224,7 +224,7 @@ final class AppUpdate {
             detail = ((UpdateDownload.Failure) e).detail(activity);
         } else if ("更新源返回了无效的版本信息".equals(detail)) {
             detail = activity.getString(R.string.invalid_update_metadata);
-        } else if ("ru".equals(activity.getString(R.string.ui_language))
+        } else if ("en".equals(activity.getString(R.string.ui_language))
                 || detail == null || !detail.matches("[\\p{IsHan}].{0,100}")) {
             detail = activity.getString(R.string.check_network_retry);
         }

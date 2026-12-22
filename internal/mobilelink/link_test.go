@@ -355,19 +355,19 @@ func TestLocalBrowserSessionAndHostHeaders(t *testing.T) {
 	if res := call("GET", "/link-bootstrap?page=other", "", nil, nil); res.StatusCode != 401 {
 		t.Fatal("unexpected native bootstrap query accepted")
 	}
-	russian, err := http.NewRequest("GET", origin+"/link-bootstrap?page=archived", nil)
+	english, err := http.NewRequest("GET", origin+"/link-bootstrap?page=archived", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	russian.Header.Set("User-Agent", "Android WebView WardenMobile/1 WardenLocale/ru")
-	boot, err := web.Client().Do(russian)
+	english.Header.Set("User-Agent", "Android WebView WardenMobile/1 WardenLocale/en")
+	boot, err := web.Client().Do(english)
 	if err != nil {
 		t.Fatal(err)
 	}
-	bodyRU, err := io.ReadAll(boot.Body)
+	bodyEN, err := io.ReadAll(boot.Body)
 	boot.Body.Close()
-	if err != nil || boot.StatusCode != 200 || !strings.Contains(string(bodyRU), `lang="ru"`) || len(boot.Cookies()) != 0 {
-		t.Fatalf("Russian bootstrap changed session state or did not localize: status=%d err=%v", boot.StatusCode, err)
+	if err != nil || boot.StatusCode != 200 || !strings.Contains(string(bodyEN), `lang="en"`) || len(boot.Cookies()) != 0 {
+		t.Fatalf("English bootstrap changed session state or did not localize: status=%d err=%v", boot.StatusCode, err)
 	}
 	if res := call("POST", "/link-session", "https://untrusted.invalid", nil, body); res.StatusCode != 403 {
 		t.Fatal("cross-origin browser obtained session")

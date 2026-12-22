@@ -987,7 +987,7 @@ public final class MainActivity extends Activity {
         connected.view = view;
         WebView.setWebContentsDebuggingEnabled(false);
         WebSettings settings = view.getSettings(); settings.setJavaScriptEnabled(true); settings.setAllowFileAccess(false); settings.setAllowContentAccess(false);
-        String language = "ru".equals(getString(R.string.ui_language)) ? " WardenLocale/ru" : "";
+        String language = "en".equals(getString(R.string.ui_language)) ? " WardenLocale/en" : "";
         settings.setUserAgentString(settings.getUserAgentString() + " WardenMobile/1" + language);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         CookieManager.getInstance().setAcceptThirdPartyCookies(view,false);

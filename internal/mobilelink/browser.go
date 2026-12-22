@@ -22,8 +22,8 @@ const bootstrapJS = `(async()=>{try {
  const token=location.hash.slice(1); history.replaceState(null,"",location.pathname);
  const res=await fetch("/link-session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})});
  if (!res.ok) throw Error(); location.replace(destination);
-}catch{document.body.textContent=document.documentElement.lang==="ru"
- ? "Срок действия ссылки истёк. Откройте Warden заново."
+}catch{document.body.textContent=document.documentElement.lang==="en"
+ ? "This entry point is no longer valid. Use a newly generated one from the computer."
  : "连接入口已失效，请使用本机新生成的入口。";}})();`
 
 type Browser struct {
@@ -94,8 +94,8 @@ func (b *Browser) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/link-bootstrap":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			if strings.HasSuffix(r.UserAgent(), " WardenMobile/1 WardenLocale/ru") {
-				_, _ = w.Write([]byte(`<!doctype html><html lang="ru"><meta charset="utf-8"><title>Warden</title><body>Подключение к Warden…<script src="/link-bootstrap.js"></script></body></html>`))
+			if strings.HasSuffix(r.UserAgent(), " WardenMobile/1 WardenLocale/en") {
+				_, _ = w.Write([]byte(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Warden</title><body>Connecting to Warden…<script src="/link-bootstrap.js"></script></body></html>`))
 				return
 			}
 			_, _ = w.Write([]byte(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Warden</title><body>正在连接 Warden…<script src="/link-bootstrap.js"></script></body></html>`))

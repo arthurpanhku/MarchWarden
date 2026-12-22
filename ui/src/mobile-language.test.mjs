@@ -4,9 +4,9 @@ import test from "node:test";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("the Russian mobile catalog covers mobile labels and preserves interpolation", () => {
-  const mobile = JSON.parse(read("./mobile-cli/ru.json"));
-  const desktop = JSON.parse(read("./locales/ru.json"));
+test("the English mobile catalog covers mobile labels and preserves interpolation", () => {
+  const mobile = JSON.parse(read("./mobile-cli/en.json"));
+  const desktop = JSON.parse(read("./locales/en.json"));
   const catalog = { ...desktop, ...mobile };
   const args = message => (message.match(/\{\d+\}/g) || []).sort();
   for (const [source, value] of Object.entries(mobile)) {
