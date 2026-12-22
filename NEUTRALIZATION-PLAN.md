@@ -1,0 +1,377 @@
+# Warden 技术中性化 / 企业出口管控 改造计划
+
+> 2026-12-22：项目已从 Cage 全量改名为 **Warden**（约 22,000 处，已定稿）。
+> 本文档中早期阶段描述里的 `internal/cage`、`cmd/cage`、`CLAUDE_CAGE_CONFIG`
+> 等路径与标识，现分别对应 `internal/warden`、`cmd/warden`、`WARDEN_CONFIG`。
+
+## 命名
+
+**Warden** —— 看守，管进出。隐喻对应产品实质（受控出口而非囚禁），
+企业语境下与 conditional access / egress control 同一语族，CISO 可直接理解。
+
+已落地：Go module `github.com/arthurpanhku/Warden` · 二进制 `warden` ·
+profile `~/.warden/` · 环境变量 `WARDEN_*` · 代理组 `WARDEN` ·
+guest 用户 `warden` / `warden-browser` · deb 包 `warden` ·
+npm `warden` / `warden-workbench` / `warden-website` ·
+Android 包 `io.github.arthurpanhku.warden.mobile` · `Warden.app` / `Warden.exe`。
+
+### 「Claude」不随之改名
+
+全仓库 7,723 处 `Claude`，分三类，只有第三类该动：
+
+| 类别 | 处数 | 处置 |
+|---|---|---|
+| 产品品牌（Claude Cage） | 0 | 改名时已清空 |
+| **指向真实 Claude 产品**：`claude.ai`、`~/.claude/`、`ANTHROPIC_API_KEY`、`Claude Code`、`Claude Desktop`、被执行的 `claude` 命令 | ~2,000 | **必须保留**，改了产品直接失效 |
+| 把 Claude 当唯一 agent 的硬编码：`ClaudeAccount*`、`claude_accounts.json`、`claude_desktop`、`accountBrowserClaudePage` | ~1,400 | 泛化重构，见下 |
+
+### 多 Provider 泛化（独立阶段，排在阶段五之后）
+
+不是改名，是行为变更：
+
+```
+ClaudeAccount            → Account { Provider: "anthropic" | "openai" | ... }
+claude_accounts.json     → accounts.json（带 provider 字段）
+accountBrowserClaudePage → 各 provider 自己的登录页
+warden claude <args>     → warden agent <name> <args>，claude 为其中一个
+```
+
+⚠️ 必须排在阶段五（删账号轮换）之后 —— 否则泛化的账号代码会被阶段五删掉一部分，白做。
+
+目标定位：**面向企业内部的 agent 网络管控** —— 保留 VM 隔离与 EgressGate，
+提供白名单/黑名单出口控制与网络环境符合性检测，删除无法技术中性化的功能。
+
+基线状态（已验证，2026-12-22）：全部测试通过。
+`internal/cage` 268s · `internal/workbench` 178s · `cmd/*` 全绿 ·
+`limaembed` / `containerenv` / `managedproxy` / `appupdate` 全绿。
+
+> 前置条件：`internal/desktopclient/web/` 需要有内容（`//go:embed web/*`）。
+> 未构建前端时放一个占位 `index.html` 即可，该目录已被 .gitignore 忽略。
+
+---
+
+## 执行原则
+
+1. **每个阶段独立可编译、可测试、可提交、可回滚。** 一个阶段一个分支一个 PR。
+2. **先删耦合最小、信号最强的。** 供应商风险评估里一个 `mieru` 就足以否决，
+   所以优先级按"被看到的代价"排，不按工作量排。
+3. **每阶段结束跑该阶段影响到的包的测试**，不要等到最后一次性验证。
+4. 删除时连带删除其测试文件；不要留 skip 的测试。
+
+验证命令（`go vet` 不可省略 —— 阶段二实测它抓到了 `go build` 漏掉的
+测试辅助函数缺失）：
+
+```bash
+go build ./... && go vet ./cmd/... ./internal/...
+```
+
+```bash
+go test ./internal/cage/ ./internal/workbench/ ./internal/managedproxy/ ./cmd/...
+```
+
+前端（改动 `ui/src` 时必跑）：
+
+```bash
+npm --prefix ui ci --include=dev --no-audit --no-fund && npm run --prefix ui lint && npm run --prefix ui test && npm run --prefix ui build
+```
+
+> **跑 CLI 冒烟前先确认隔离**：环境变量是 `CLAUDE_CAGE_CONFIG`，不是 `CAGE_CONFIG`。
+> 写错会落到 `~/.claude-cage/` 的真实 profile 上。
+
+---
+
+## 进度
+
+| 阶段 | 状态 | 实测 |
+|---|---|---|
+| 一 TLS ClientHello 分段 | ✅ 完成 | 删 ~300 行；修复 1 处自造回归 |
+| 二 客户端目录扫描器 | ✅ 完成 | 删 3,120 行 + UI + 文档 + 350 个 locale 键 |
+| 三 协议集 13→4 | 待办 | — |
+| 四 地理策略 + 检查项 | 待办 | — |
+| 五 账号轮换 | 待办 | — |
+| 六 移动端（可选） | 待办 | — |
+
+一、二阶段合计：42 文件，+38 / −4528 行。
+验证：`go test ./...` 52 包全过 · `go vet` 干净 · eslint 干净 ·
+前端 522 个单测全过 · `npm run build` 通过（36 项资源校验）·
+`cage verify-web-assets` 通过 · CLI 冒烟（version / help / init /
+agent capabilities，102 个 operations）通过。
+
+**尚未验证**：启动虚拟机、应用真实代理节点、跑完整网络检查 —— 需要真实节点，
+只能在本机做。建议每完成一个阶段先在本机跑一次再进下一阶段。
+
+⚠️ 阶段三起会改配置结构与检查项契约（`SafetyPolicyVersion` 升版），
+升级到改造版会使既有安全报告失效、需要重新检测。已有 profile 的用户要有迁移说明。
+
+---
+
+## 阶段一：TLS ClientHello 分段（最优先）
+
+**理由**：定位矛盾最严重。卖"帮企业控制 agent 网络"的产品不能内置挫败网络检测的开关。
+
+| 项目 | 数据 |
+|---|---|
+| 引用总数 | 48 处 / 9 文件 |
+| 测试钉住 | 1 个测试文件 |
+| 耦合 | 低，开关式 |
+
+删除清单：
+
+- `internal/cage/tls_split_conn.go`
+- `internal/cage/tls_split_conn_test.go`
+- `internal/cage/config.go` — `TLSClientHelloSplit` 字段、`loadTLSClientHelloSplit()`
+- `internal/cage/egress.go` — `splitClientHello` 字段、`wrapConn()` 的分支
+- `internal/cage/profile.go` — `Fingerprint()` 里的 `tls_client_hello_split=1`
+- `internal/controlapi/settings.go` — 对应设置项
+- `internal/workbench/server.go` / `settings.go` — 读写该偏好
+- `ui/src/settings.jsx` — 界面开关
+- 全仓库搜索并删除提示文案里的「TLS ClientHello 分段传输兼容模式」
+  （主要在 `internal/cage/gate_probe.go`，4 处长文案）
+
+⚠️ `Fingerprint()` 改动会使所有既有安全报告失效 —— 这是预期行为（配置变更即撤销授权）。
+
+验证：`go test ./internal/cage/ ./internal/workbench/ ./internal/controlapi/`
+
+---
+
+## 阶段二：客户端目录扫描器
+
+**理由**：机制中性（导入配置文件），目标清单不中性（15+ 个消费级客户端目录）。
+
+| 项目 | 数据 |
+|---|---|
+| 包体量 | 3,120 行 |
+| 非测试 importer | **1 个**（`internal/workbench/proxy_import.go`） |
+| 测试钉住 | 4 个测试文件 |
+
+这是整个计划里最干净的一刀。
+
+删除清单：
+
+- `internal/proxyimport/` 整个包
+- `internal/workbench/proxy_import.go` 中调用 `proxyimport.Discover` / `Scan` 的部分
+- `internal/workbench/proxy_local_config_test.go`
+- UI：`ui/src/local-config-import.jsx` / `.css`，以及"本机列表"相关界面
+- API 路由：`/api/proxy/local-configs`（`server.go`）
+
+**保留**：从文件/粘贴导入 Clash YAML 的路径（`managedproxy.Parse`），
+这条是中性的，企业导入 PAC / 代理配置要用。
+
+验证：`go test ./internal/workbench/ ./internal/managedproxy/`
+
+---
+
+## 阶段三：协议集收缩
+
+**理由**：13 个协议里 9 个在企业网络中无正当用途。
+
+当前（`internal/managedproxy/import.go:100`）：
+
+```
+http socks5 ss ssr vmess vless trojan hysteria hysteria2 tuic anytls mieru ssh wireguard
+```
+
+改为：
+
+```
+http socks5 ssh wireguard
+```
+
+连带删除：
+
+- `internal/managedproxy/sharelink.go` + test（分享链接解析，仅服务于被删协议）
+- `internal/managedproxy/quantumult.go` + test
+- `internal/managedproxy/ech.go` + test（ECH 仅用于被删协议）
+- 以上三项合计 **1,137 行**
+- `import.go` 中的 `clientOnlyTypes`（`ninja` / `nexo`）、`unsupportedCoreTypes`（`masque`）
+- `defaultRealityFingerprint()`、`normalizeHysteria2()`、`normalizeProxyUserID()`、
+  `normalizeWebSocket()`、`checkECHOptions()` 等协议专属归一化
+- REALITY / X25519-MLKEM768 相关：`RealityMLKEM` 字段、`SupportsRealityMLKEM()`、
+  `retainRealityOverrides()`
+- 全部 `client-fingerprint` 提示文案（`gate_probe.go` 多处）
+- UI 中对应的节点编辑项
+
+引用面参考（非测试文件数）：vless 9 · reality 6 · trojan 5 · anytls 5 · vmess 4 ·
+tuic 3 · hysteria 2 · mieru 1 · ssr 1
+
+验证：`go test ./internal/managedproxy/ ./internal/cage/`
+
+---
+
+## 阶段四：地理策略 + 检查项语义（必须一起做）
+
+**理由**：`exit_consistency` 检查项依赖 `CheckExitCountry`，两者耦合，分开改会留下
+不一致的中间状态。
+
+### 4a. 删除内嵌网段库
+
+| 项目 | 数据 |
+|---|---|
+| 调用点 | 6 处（2 处包内 + 4 处包外） |
+| 测试钉住 | 5 个测试文件 |
+
+- `internal/exitpolicy/data/mainland-ipv4.txt` —— 删
+- `internal/exitpolicy/country.go` —— 删（含 `CheckExitCountry`、`parseMainlandPrefixes`）
+- 调用点清理：
+  - `internal/exitpolicy/policy.go:87` 和 `:114`
+  - `internal/workbench/runtime.go:863`
+  - `internal/workbench/settings.go:227` 和 `:235`
+  - `internal/workbench/safety.go:254`
+- 删除错误文案「Cage 禁止使用大陆出口」及相关
+
+**保留** `internal/exitpolicy` 包的其余部分 —— 它将成为通用策略引擎
+（`Policy` / `Evaluate` / `State` / `Location` 都是中性的）。
+
+### 4b. 检查项换语义
+
+两个数组要同步改：
+
+- `internal/cage/safety.go:50` —— `requiredSafetyChecks`
+- `internal/workbench/safety.go:1186` —— 展示清单
+
+| 当前 | 处置 |
+|---|---|
+| `proxy_transport` · `dns_transport` | 删（代理语义） |
+| `guest_settings` · `browser_settings`（时区语言） | 降为非 critical，或保留为"环境一致性" |
+| `exit_consistency`（出口国家地区） | **改为 `network_posture`**（见阶段七新增） |
+| `egress_policy` · `fail_closed` · `udp_policy` · `ipv6_policy` | **保留** |
+| `filesystem_boundary` · `management_boundary` | **保留，升为核心** |
+| — | 新增 `egress_allowlist`（白名单已生效且与策略一致） |
+
+`SafetyPolicyVersion` 从 `cage-safety/3` 升到 `cage-safety/4`。
+
+需同步修改的测试（8 个）：`internal/cage/gate_test.go` · `proxy_revision_test.go` ·
+`safety_message_test.go` · `internal/workbench/safety_expiry_recovery_test.go` ·
+`network_recovery_test.go` · `initialization_test.go` · `initialization_wait_test.go` ·
+`environment_versions_test.go`
+
+验证：`go test ./internal/cage/ ./internal/exitpolicy/ ./internal/workbench/`
+
+---
+
+## 阶段五：账号轮换
+
+**理由**：席位管理中性，但"同一会话切换账号接续历史"是轮换。
+
+| 项目 | 数据 |
+|---|---|
+| 体量 | 1,446 行 |
+| 测试钉住 | 4 个测试文件 |
+
+- `internal/workbench/token_usage.go` / `token_usage.py` / 相关测试 —— 删
+- `internal/workbench/claude_accounts_usage.go` —— 删
+- `internal/workbench/account_epoch.go` —— 评估后删或改
+- `internal/workbench/account_recovery.go` —— 保留"恢复"，删"换账号接续"
+- API：`/api/token-usage`
+- UI：`ui/src/token-usage.jsx` / `.css` / `.mjs` + 测试
+
+**保留**：多身份 profile 管理本身（团队每人一个账号是正当场景），
+只删"额度查看 + 自动分配 + 跨账号接续"。
+
+验证：`go test ./internal/workbench/`
+
+---
+
+## 阶段六：移动端（可选，风险最高，放最后）
+
+**理由**：不是合规问题，是维护成本问题。企业场景用不上。
+
+| 项目 | 数据 |
+|---|---|
+| 体量 | 7,331 行 |
+| 测试钉住 | **22 个测试文件** ← 全计划最高 |
+| workbench 内耦合 | `mobile_*.go` 多个文件 + `notifications.go` + `settings.go` |
+
+- `mobile/`（android + ios + bindings）
+- `internal/mobilelink/`
+- `cmd/cage-mobile-link/`
+- `internal/workbench/mobile_*.go`（约 6 个非测试文件）
+- `notifications.go` / `settings.go` 中的手机相关部分
+- UI：`ui/src/mobile-*.jsx` / `mobile-pair-settings.jsx` / `ui/mobile.html`
+
+⚠️ 这一步耦合最广，**确认企业版确实不需要再做**。如果不确定，先跳过 ——
+它不影响合规定位。
+
+验证：`go build ./... && go test ./internal/workbench/ ./cmd/...`
+
+---
+
+## 阶段七：中性化改绑定（不删代码）
+
+| 现状 | 改成 |
+|---|---|
+| `accountBrowserClaudePage = "https://claude.ai/"`（`account_browser.go:17`） | 可配置的默认首页 |
+| `account_browser.go` / `account_device.go` 围绕 Claude 账号生命周期 | 通用 identity profile |
+| 时区/语言随出口同步（`guestprofile`） | **保留，本身中性**，改叙事为"环境一致性" |
+| `cli.Command = "claude-cage"` 等品牌字符串 | 新产品名 |
+| 15 种语言 README | 砍到英文 + 中文，重写叙事 |
+| 文案中的「封号」「指纹」「出口 IP」 | posture / egress control / allowlist |
+
+---
+
+## 新增（删完之后要补的）
+
+删除是减法，产品要靠这些立住：
+
+### N1. 出口白名单 UI（后端已存在）
+
+`internal/netguard` 已实现策略文件格式：
+
+```
+allow 192.168.1.0/24
+allow 10.0.0.5:8080
+domain github.com
+```
+
+有 `domain` 条目时只有列出的域名可达，其余全拒 —— 这就是 fail-closed 白名单。
+
+要做的：工作台界面、策略热加载、拒绝事件的可视化（`GateCounters` 已有计数）。
+
+### N2. 网络环境符合性（posture）
+
+复用 `locationProbeGate` + `probeEnvironmentLocation` + `ExitPolicy.Evaluate` 的形状，
+把判定维度从"出口国家"换成：
+
+- 出口 IP 是否在管理员定义的企业网段内
+- 内网 DNS 是否可解析
+- 企业网关 / 内部服务是否可达
+
+不符即不放行（`closeProxyGate`）。企业术语对应 **conditional access / named location /
+device posture**。
+
+### N3. 出站审计导出
+
+`SafetyReport` 已是签名凭证的形状（policy 版本 + runID + 配置指纹 + 逐项证据 +
+时间戳 + 24h 有效期）。要做：
+
+- `cage attest --export` 导出报告
+- `cage verify <report>` 离线验证
+- OTel / CEF 格式往 SIEM 发（`internal/diagnostics` 有基础，已带 `Redact()`）
+
+### N4. 企业接入（后续）
+
+OIDC / SAML · MDM 可下发的托管策略 · 多租户策略服务器。
+
+---
+
+## 工作量与风险
+
+| 阶段 | 删除行数（约） | 风险 |
+|---|---|---|
+| 一 TLS 分段 | 300 | 低 |
+| 二 扫描器 | 3,120 | **极低**（单一 importer） |
+| 三 协议集 | 1,137+ | 中（协议归一化散落） |
+| 四 地理策略+检查项 | 1,200 | 中（8 个测试文件要改） |
+| 五 账号轮换 | 1,446 | 低 |
+| 六 移动端 | 7,331 | **高**（22 个测试文件） |
+
+一到五合计约 **7,200 行**，加阶段六约 **1.45 万行**。
+`internal/managedproxy` 余下的部分（HTTP/SOCKS5/WireGuard 路径）保留。
+
+---
+
+## 不能折中的一条
+
+一级清单（阶段一到四）里**任何一项留着，整个企业定位都不成立**。
+评估人员只需要看到一个 `mieru`、一个内嵌国家网段库、或一个 ClientHello 分段开关，
+就会把整个产品归类为规避工具。这件事没有部分通过。

@@ -1,0 +1,17 @@
+[Unit]
+Description=Warden cloud control service
+Requires=warden-container-engine.service
+After=warden-container-engine.service
+
+[Service]
+Environment=WARDEN_CONFIG=%h/.warden/config.json
+Environment=PATH=%h/.local/lib/warden:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=%h
+ExecStart=%h/.local/lib/warden/warden serve
+KillMode=mixed
+TimeoutStopSec=120
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

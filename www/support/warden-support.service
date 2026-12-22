@@ -1,0 +1,23 @@
+[Unit]
+Description=Website support assistant
+After=network-online.target
+
+[Service]
+User=warden-support
+Group=warden-support
+Environment=HOME=/var/lib/warden-support
+Environment=SUPPORT_LEARNING_DIR=/var/lib/warden-support/knowledge
+Environment=SUPPORT_FEISHU_CLI=/opt/warden-support/lark-cli
+EnvironmentFile=-/etc/warden-support/feishu.env
+WorkingDirectory=/opt/warden-support
+EnvironmentFile=/etc/warden-support/model.env
+ExecStart=/opt/warden-support/server
+Restart=on-failure
+RestartSec=4
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

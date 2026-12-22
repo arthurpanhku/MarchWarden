@@ -1,0 +1,114 @@
+package workbench
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"slices"
+
+	"github.com/arthurpanhku/Warden/internal/hostbridge"
+	"github.com/arthurpanhku/Warden/internal/version"
+)
+
+// These are ArchivePlugin content digests (paths and uncompressed file bytes).
+// Review the market package before adding its digest and exact HTTPS origins.
+type desktopAppReview struct {
+	appID      string
+	digests    []string
+	httpsHosts []string
+}
+
+var reviewedDesktopApps = map[string]desktopAppReview{
+	"adspower-app": {
+		appID: "adspower",
+		digests: []string{
+			"6ce44e87fbb3741a53af6d4b2b8a6844ea2f293bd694fd0a5eac7771a684864b", // 0.1.0 linux-x64
+		},
+		httpsHosts: []string{"api.adspower.com", "version-v2.adspower.net"},
+	},
+	"chrome-app": {
+		appID: "chrome",
+		digests: []string{
+			"09c69732bb0191c4662666b74108a3c1b3160f515dbdaf1539523516263edafd", // 0.1.0
+		},
+		httpsHosts: []string{"dl.google.com"},
+	},
+	"firefox-app": {
+		appID: "firefox",
+		digests: []string{
+			"adf83265de95ae7b0d0f23ed98c10de3fe6d75ca9b16abe686a8edd56428bddc", // 0.1.0
+		},
+		httpsHosts: []string{"packages.mozilla.org"},
+	},
+	"codex-app": {
+		appID: "codex",
+		digests: []string{
+			"47d6c55653f1108aebe49ee675e18ee5f41256dada662323395664cf3ef932b9", // 0.1.0
+			"3904bea2b5496794389fc337290997f17b49e48a8dc56eb8dda6421a760e7f32", // 0.1.1
+		},
+		httpsHosts: []string{"persistent.oaistatic.com"},
+	},
+	"antigravity-app": {
+		appID: "antigravity",
+		digests: []string{
+			"6bb9f74d083e7cf6051491f5f4c16d7004d1b2af85759197d1cb32047a4a2d1e", // 0.1.0
+			"bb98aab794de583f07cf55eaaa4dafbbc3c11652e78e15e4830202fdcae502d3", // 0.1.1
+			"ef97c92feeed39e70b9ae3319aafa1ac0c36b6e4efe599df204288ebd4a10a6c", // 0.1.2
+		},
+		httpsHosts: []string{"antigravity-hub-auto-updater-974169037036.us-central1.run.app", "storage.googleapis.com"},
+	},
+}
+
+type desktopAppInstallPlan struct {
+	script           string
+	httpsHosts       []string
+	allowedAPTAppID  string
+	unreviewedPlugin string
+}
+
+func prepareDesktopAppInstall(t desktopAppTarget, review desktopAppReview) (desktopAppInstallPlan, error) {
+	var plan desktopAppInstallPlan
+	if review.appID == t.app.ID && review.appID != "" {
+		archive, digest, err := hostbridge.ArchivePlugin(t.dir, t.plugin)
+		if err == nil && slices.Contains(review.digests, digest) {
+			// The installed files may be updated while the operation is queued.
+			// Take every installer input, including the resolver, from the verified bytes.
+			root, err := os.MkdirTemp("", "desktop-install-*")
+			if err != nil {
+				return plan, err
+			}
+			defer os.RemoveAll(root)
+			manifest, err := hostbridge.InstallArchive(archive, t.plugin, root, version.Version)
+			if err != nil {
+				return plan, err
+			}
+			if manifest.Kind != hostbridge.KindGuest || manifest.Contributes == nil {
+				return plan, errors.New("插件未提供已审核的桌面应用")
+			}
+			idx := slices.IndexFunc(manifest.Contributes.DesktopApps, func(app hostbridge.DesktopApp) bool { return app.ID == review.appID })
+			if idx < 0 {
+				return plan, errors.New("插件未提供已审核的桌面应用")
+			}
+			t.app = manifest.Contributes.DesktopApps[idx]
+			t.dir = filepath.Join(root, t.plugin)
+			// Google's 2.42.0 Linux archives renamed the executable on both
+			// architectures. Keep the installed 0.1.x manifest and its digest.
+			if t.plugin == "antigravity-app" && t.app.ID == "antigravity" &&
+				t.app.Source.Type == hostbridge.SourceArchive && t.app.Command[0] == "antigravity" {
+				t.archiveLauncher = "antigravity-app"
+			}
+			plan.httpsHosts = review.httpsHosts
+		} else {
+			plan.unreviewedPlugin = t.plugin
+		}
+	}
+	if t.app.Source.Type == hostbridge.SourceApt {
+		plan.allowedAPTAppID = t.id
+	}
+	script, err := desktopAppInstallScript(t)
+	if err != nil {
+		return plan, err
+	}
+	plan.script = script
+	return plan, nil
+}
