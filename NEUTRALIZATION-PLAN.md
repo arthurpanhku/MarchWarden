@@ -25,6 +25,27 @@ Android 包 `io.github.arthurpanhku.warden.mobile` · `Warden.app` / `Warden.exe
 | **指向真实 Claude 产品**：`claude.ai`、`~/.claude/`、`ANTHROPIC_API_KEY`、`Claude Code`、`Claude Desktop`、被执行的 `claude` 命令 | ~2,000 | **必须保留**，改了产品直接失效 |
 | 把 Claude 当唯一 agent 的硬编码：`ClaudeAccount*`、`claude_accounts.json`、`claude_desktop`、`accountBrowserClaudePage` | ~1,400 | 泛化重构，见下 |
 
+### 插件市场：暂用上游（已决定）
+
+`CommunityMarket` 的五个 URL 指向上游 `Lee-xeo/cage-plugins`，不自建。
+
+依据：其 36 个插件只声明通用权限（`files` / `commands` / `network`），
+索引里的 cage 字样全是仓库 URL 本身，抽查的插件包内无 Cage 专属标识；
+`Engines.Range()` 同时接受 `engines.cage` 与 `engines.warden`，
+实测 36/36 可读。
+
+代价：插件来源不受控 —— 上游改动或删除会直接影响用户，且无法策展。
+
+**切换到自建市场的条件**（满足其一即应自建）：
+
+- 要做企业版 —— 供应商评估会追问插件来源与审计
+- 上游停止维护或出现不兼容改动
+- 需要自己策展或签名插件
+
+**切换成本**：改 `internal/hostbridge/market.go` 里那五个 URL（注释已标明），
+外加建仓库、fork 插件、维护 `index.json` 与 release 流程。
+`engines.cage` 兼容层让切换不影响已安装的插件。
+
 ### 多 Provider 泛化（独立阶段，排在阶段五之后）
 
 不是改名，是行为变更：
