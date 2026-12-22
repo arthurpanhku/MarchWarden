@@ -33,7 +33,7 @@ import {
   Trash2,
   UsersRound,
 } from "lucide-react";
-import logo from "./logo.png";
+import logo from "./logo.svg";
 import claudeLogo from "./claude-logo.svg";
 import { dropAfter, isClientProjectPath, moveItem, orderedProjects as sortProjects, projectAppearance, projectName } from "./workspace-state.mjs";
 import { ProjectAppearanceDialog, ProjectIcon } from "./project-appearance";

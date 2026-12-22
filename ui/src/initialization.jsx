@@ -19,7 +19,7 @@ import { needsEnvironmentRestart, needsProxySetup } from "./onboarding-state.mjs
 import { beginInstall, formatSpeed, mirrorNames } from "./debian-mirrors.mjs";
 import { networkState } from "./safety-state.mjs";
 import { useSSHNavigation } from "./remote-hosts";
-import logo from "./logo.png";
+import logo from "./logo.svg";
 import "./initialization.css";
 import { useTranslation } from "./interface-language.mjs";
 import { LanguageSettings } from "./language-settings";

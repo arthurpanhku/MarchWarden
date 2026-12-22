@@ -115,6 +115,11 @@ export async function createWorkbench({
     const body = request.headers()["content-type"]?.includes("application/json") ? request.postDataJSON() : undefined;
     state.requests.push({ path, method: request.method(), body: path.startsWith("/account") ? undefined : body });
     if (clientRequest && path.startsWith("/client/") && path !== "/client/approvals/events") return clientRequest(route, path, body);
+    // These scripts assert against the Chinese source strings. Pin the
+    // interface language so they do not depend on the host's locale: on an
+    // English host the workbench would otherwise render the en catalog and
+    // every Chinese locator would miss.
+    if (path === "/client/language") return route.fulfill({ json: { language: "zh-CN", active: "zh-CN" } });
     if (path === "/client/context") return route.fulfill({ json: clientContext });
     if (path === "/environment/initialization") {
       if (body?.action === "install") state.initialization.started = true;

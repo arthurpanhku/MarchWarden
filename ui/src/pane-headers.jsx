@@ -4,7 +4,7 @@ import { Columns2, Rows2, Archive, ChevronRight, FolderOpen,
   Maximize2, PanelLeftOpen, X } from "lucide-react";
 import { tabName } from "./workspace-state.mjs";
 import { isMac, shortcut } from "./platform.mjs";
-import logo from "./logo.png";
+import logo from "./logo.svg";
 import { useTranslation } from "./interface-language.mjs";
 
 export const ExpandSidebar = ({ onClick }) => { const tr = useTranslation(); return  <button className="icon-button sidebar-expand"

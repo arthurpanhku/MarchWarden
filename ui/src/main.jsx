@@ -14,7 +14,7 @@ import {
   maxSidebarWidth,
   nextSidebarWidth,
 } from "./sidebar-width.mjs";
-import logo from "./logo.png";
+import logo from "./logo.svg";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Clock3,
