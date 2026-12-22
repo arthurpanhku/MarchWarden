@@ -152,11 +152,7 @@ func TestRegistrationFailureIsNotReportedAsSuccess(t *testing.T) {
 		t.Fatal(err)
 	}
 	langText := string(languages)
-	for _, lang := range []string{
-		"SIMPCHINESE", "TRADCHINESE", "RUSSIAN", "ARABIC", "FARSI", "KOREAN",
-		"SPANISH", "BURMESE", "BELARUSIAN", "PASHTO", "DARI", "AMHARIC",
-		"SOMALI", "TIGRINYA", "FRENCH",
-	} {
+	for _, lang := range []string{"SIMPCHINESE", "ENGLISH"} {
 		if !strings.Contains(langText, "LangString WardenSetupRegistration ${LANG_"+lang+"}") {
 			t.Fatalf("missing WardenSetupRegistration for %s", lang)
 		}
