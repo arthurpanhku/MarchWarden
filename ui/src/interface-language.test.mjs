@@ -5,12 +5,19 @@ import { backendMessageKeys } from "./backend-message.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("Warden's desktop language list and first-run translations match the README", () => {
-  const readme = read("../../README.md");
-  const documented = [...readme.matchAll(/\[([^\]]+)\]\(README(?:\.([\w-]+))?\.md\)/g)]
-    .map(([, name, id]) => [id ?? "zh-CN", name]);
+// The README used to carry one translation per shipped interface language, and
+// this test read the list from its links. The README is now English and Simplified
+// Chinese only, while the desktop still ships every language, so the list is
+// checked against the catalogs that actually exist instead.
+test("Warden's desktop language list and first-run translations match the catalogs", () => {
   const languages = JSON.parse(read("../../internal/uilocale/languages.json"));
-  assert.deepEqual(languages.map(({ id, name }) => [id, name]), documented);
+  assert.equal(languages[0].id, "zh-CN", "the source language comes first and has no catalog");
+  const shipped = languages.slice(1).map(({ id }) => id).sort();
+  const catalogs = readdirSync(new URL("./locales", import.meta.url))
+    .filter(name => name.endsWith(".json"))
+    .map(name => name.replace(/\.json$/, ""))
+    .sort();
+  assert.deepEqual(shipped, catalogs, "every shipped language needs a catalog, and no catalog is orphaned");
   const native = JSON.parse(read("../../internal/uilocale/native.json"));
   for (const { id } of languages.slice(1)) {
     const catalog = JSON.parse(read(`./locales/${id}.json`));
