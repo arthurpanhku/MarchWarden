@@ -58,32 +58,11 @@ func Match(preferred []string) string {
 		tag, _, _ = strings.Cut(tag, "@")
 		tag = strings.ToLower(strings.ReplaceAll(strings.TrimSpace(tag), "_", "-"))
 		parts := strings.Split(tag, "-")
-		switch parts[0] {
-		case "zh":
-			for _, part := range parts[1:] {
-				switch part {
-				case "hant":
-					return "zh-TW"
-				case "hans":
-					return Default
-				}
-			}
-			for _, part := range parts[1:] {
-				switch part {
-				case "hk", "mo", "tw", "cht":
-					return "zh-TW"
-				}
-			}
+		// Every Chinese variant takes the source language: Warden no longer
+		// ships a Traditional Chinese catalog, and zh-CN is closer to zh-Hant
+		// than the only other shipped language is.
+		if parts[0] == "zh" {
 			return Default
-		case "fa":
-			for _, part := range parts[1:] {
-				if part == "af" {
-					return "prs"
-				}
-			}
-			return "fa"
-		case "drw", "gbz":
-			return "prs"
 		}
 		if id, ok := supported[parts[0]]; ok {
 			return id

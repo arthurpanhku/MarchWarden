@@ -275,16 +275,16 @@ Warden 界面会按当前软件界面语言自动展示插件的名称与说明�
     "displayName": "系统状态",
     "description": "在独立页面和 Claude 工具中展示当前环境的处理器负载、内存与磁盘使用情况。"
   },
-  "zh-TW": {
-    "displayName": "系統狀態",
-    "description": "在獨立頁面與 Claude 工具中顯示目前環境的處理器負載、記憶體與磁碟使用情況。"
+  "en": {
+    "displayName": "System status",
+    "description": "Shows the processor load, memory and disk usage of the current environment on its own page and through Claude tools."
   }
 }
 ```
 
 - 每个语言条目支持 `displayName`（可选，最多 80 字符）和 `description`（必需，最多 600 字符），且不得包含保留词或控制字符。
 - 提交到官方插件市场 [warden-plugins](https://github.com/Lee-xeo/cage-plugins) 时：
-  - `i18n.json` 必须完整覆盖 Warden 支持的全部 15 种界面语言（`zh-CN`、`zh-TW`、`ru`、`ar`、`fa`、`ko`、`es`、`my`、`be`、`ps`、`prs`、`am`、`so`、`ti`、`fr`，与 `internal/uilocale/languages.json` 一致）。
+  - `i18n.json` 必须完整覆盖 Warden 支持的全部 2 种界面语言（`zh-CN`、`en`，与 `internal/uilocale/languages.json` 一致）。
   - 需在市场仓库根目录的 `authors.json` 中登记插件名与贡献者的 GitHub 用户名；市场客户端对官方维护的插件显示「Warden 官方」，对社区贡献插件直接显示 GitHub 用户名。
 
 ### 工具的命名和说明

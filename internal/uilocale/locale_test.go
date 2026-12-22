@@ -45,7 +45,7 @@ func TestNativeCatalogMatchesSourceKeys(t *testing.T) {
 			if strings.TrimSpace(text) == "" || strings.Count(text, "{0}") != strings.Count(source, "{0}") {
 				t.Errorf("%s native message %q has a missing translation or placeholder", language, source)
 			}
-			if language != "zh-TW" && containsHan(text) {
+			if containsHan(text) {
 				t.Errorf("%s native message %q contains untranslated Han characters: %q", language, source, text)
 			}
 		}
@@ -81,19 +81,17 @@ func TestMatchHostDisplayLanguages(t *testing.T) {
 		want      string
 	}{
 		{nil, "zh-CN"},
-		{[]string{"en-US", "de-DE"}, "zh-CN"},
-		{[]string{"de-DE", "fr-CA", "ko-KR"}, "fr"},
-		{[]string{"ru_RU.UTF-8"}, "ru"},
-		{[]string{"zh-Hant-CN"}, "zh-TW"},
+		{[]string{"en-US", "de-DE"}, "en"},
+		{[]string{"en_GB.UTF-8"}, "en"},
+		{[]string{"en"}, "en"},
+		// Languages Warden does not ship fall through to the next preference.
+		{[]string{"de-DE", "fr-CA", "ko-KR"}, "zh-CN"},
+		{[]string{"ru_RU.UTF-8", "en-US"}, "en"},
+		// Every Chinese variant takes the source language.
+		{[]string{"zh-Hant-CN"}, "zh-CN"},
 		{[]string{"zh-Hans-TW"}, "zh-CN"},
-		{[]string{"zh-HK"}, "zh-TW"},
+		{[]string{"zh-HK", "en-US"}, "zh-CN"},
 		{[]string{"zh_SG"}, "zh-CN"},
-		{[]string{"fa-AF"}, "prs"},
-		{[]string{"fa-IR"}, "fa"},
-		{[]string{"prs-Arab-AF"}, "prs"},
-		{[]string{"ps_PK.UTF-8"}, "ps"},
-		{[]string{"ti_ER.UTF-8@saaho"}, "ti"},
-		{[]string{"my-MM"}, "my"},
 	}
 	for _, tc := range tests {
 		if got := Match(tc.preferred); got != tc.want {

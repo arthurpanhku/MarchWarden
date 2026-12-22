@@ -104,9 +104,7 @@ test("dnsEndpointStatusText formats every status and localizes cleanly across al
     for (const sample of samples) {
       const rendered = dnsEndpointStatusText(sample, tr);
       assert.ok(rendered.trim(), `${id}: empty status text for ${JSON.stringify(sample)}`);
-      if (id !== "zh-TW") {
-        assert.doesNotMatch(rendered, /\p{Script=Han}/u, `${id}: Han leak in "${rendered}"`);
-      }
+      assert.doesNotMatch(rendered, /\p{Script=Han}/u, `${id}: Han leak in "${rendered}"`);
     }
   }
 });

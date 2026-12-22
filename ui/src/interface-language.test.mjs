@@ -5,10 +5,9 @@ import { backendMessageKeys } from "./backend-message.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-// The README used to carry one translation per shipped interface language, and
-// this test read the list from its links. The README is now English and Simplified
-// Chinese only, while the desktop still ships every language, so the list is
-// checked against the catalogs that actually exist instead.
+// Warden ships two interface languages: zh-CN, the source language the code is
+// written in, which needs no catalog, and English, which does. The list is checked
+// against the catalogs that actually exist.
 test("Warden's desktop language list and first-run translations match the catalogs", () => {
   const languages = JSON.parse(read("../../internal/uilocale/languages.json"));
   assert.equal(languages[0].id, "zh-CN", "the source language comes first and has no catalog");
@@ -28,14 +27,12 @@ test("Warden's desktop language list and first-run translations match the catalo
     for (const [source, value] of Object.entries(catalog)) {
       const placeholders = text => (text.match(/\{\d+\}/g) ?? []).sort();
       assert.deepEqual(placeholders(value), placeholders(source), `${id}: interpolation for "${source}"`);
-      if (id !== "zh-TW") {
-        assert.doesNotMatch(value, /\p{Script=Han}/u, `${id}: untranslated Han text in "${source}" => "${value}"`);
-      }
+      assert.doesNotMatch(value, /\p{Script=Han}/u, `${id}: untranslated Han text in "${source}" => "${value}"`);
     }
   }
 });
 
-test("all 14 locale catalogs have identical key sets and cover every translated UI and backend text", async () => {
+test("every locale catalog has the same key set and covers all translated UI and backend text", async () => {
   const { tailnetText } = await import("./tailscale-text.mjs");
   const { errorText } = await import("./error-message.mjs");
   const sources = new Set([...Object.values(tailnetText), ...Object.values(errorText), ...backendMessageKeys]);
@@ -68,7 +65,7 @@ test("all 14 locale catalogs have identical key sets and cover every translated 
   assert.deepEqual(parityMismatch, []);
 });
 
-test("all 14 non-zh-CN languages localize Tailscale, proxy intervals, API failures and generated tab names", async () => {
+test("every shipped language localizes Tailscale, proxy intervals, API failures and generated tab names", async () => {
   const { tailnetText } = await import("./tailscale-text.mjs");
   const { formatMessage } = await import("./message-catalog.mjs");
   const { httpErrorMessage, connectionErrorMessage, nativeFailureMessage } = await import("./error-message.mjs");
@@ -83,12 +80,12 @@ test("all 14 non-zh-CN languages localize Tailscale, proxy intervals, API failur
     for (const source of Object.values(tailnetText)) {
       const value = catalog[source] ?? "";
       assert.ok(value.trim(), `${id}: missing Tailscale message: ${source}`);
-      if (id !== "zh-TW") assert.doesNotMatch(value, /\p{Script=Han}/u, `${id}: Han leak in Tailscale message: ${source}`);
+      assert.doesNotMatch(value, /\p{Script=Han}/u, `${id}: Han leak in Tailscale message: ${source}`);
     }
     for (const label of intervals) {
       const value = localize(label);
       assert.ok(value.trim(), `${id}: missing interval label: ${label}`);
-      if (id !== "zh-TW") assert.doesNotMatch(value, /\p{Script=Han}/u, `${id}: Han leak in interval "${label}" => "${value}"`);
+      assert.doesNotMatch(value, /\p{Script=Han}/u, `${id}: Han leak in interval "${label}" => "${value}"`);
     }
 
     const httpMsg = httpErrorMessage("/environment/device-reset", 409, "", "", "GET", localize);
@@ -100,21 +97,19 @@ test("all 14 non-zh-CN languages localize Tailscale, proxy intervals, API failur
 
     assert.ok(httpMsg.includes("409"), `${id}: missing HTTP status in "${httpMsg}"`);
     assert.ok(customTabLabel.includes("我的项目"), `${id}: user tab title should be preserved`);
-    if (id !== "zh-TW") {
-      for (const msg of [httpMsg, connMsg, nativeMsg, desktopOpMsg, tabLabel]) {
-        assert.doesNotMatch(msg, /\p{Script=Han}/u, `${id}: Han leak in "${msg}"`);
-      }
+    for (const msg of [httpMsg, connMsg, nativeMsg, desktopOpMsg, tabLabel]) {
+      assert.doesNotMatch(msg, /\p{Script=Han}/u, `${id}: Han leak in "${msg}"`);
     }
 
-    if (id === "ru") {
-      assert.equal(localize("每天"), "Каждый день");
-      assert.equal(localize(tailnetText.copyDeviceAddress, "laptop"), "Скопировать адрес устройства laptop");
-      assert.equal(localize(tailnetText.onlineCount, 2), "В сети: 2");
-      assert.match(httpMsg, /Чтение состояния переноса.*HTTP 409/u);
-      assert.match(connMsg, /Чтение настроек уведомлений.*Соединение с Warden прервалось/u);
-      assert.match(nativeMsg, /Проверка системных уведомлений/u);
-      assert.equal(tabLabel, "Инкогнито · Файл · demo");
-      assert.equal(customTabLabel, "Инкогнито · 我的项目");
+    if (id === "en") {
+      assert.equal(localize("每天"), "Daily");
+      assert.equal(localize(tailnetText.copyDeviceAddress, "laptop"), "Copy the address of laptop");
+      assert.equal(localize(tailnetText.onlineCount, 2), "2 online");
+      assert.match(httpMsg, /HTTP 409/u);
+      assert.match(connMsg, /“Read the notification settings” failed/u);
+      assert.match(nativeMsg, /“Read the system notification state” failed/u);
+      assert.equal(tabLabel, "Private · Files · demo");
+      assert.equal(customTabLabel, "Private · 我的项目");
     }
   }
 });

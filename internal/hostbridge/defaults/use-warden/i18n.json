@@ -3,60 +3,8 @@
     "displayName": "控制 Warden",
     "description": "让 Claude 在受控边界内查看 Warden 状态、调整外观与显示偏好，并在你逐次确认后启停或重载扩展插件。"
   },
-  "zh-TW": {
-    "displayName": "控制 Warden",
-    "description": "讓 Claude 在受控邊界內查看 Warden 狀態、調整外觀與顯示偏好，並在你逐次確認後啟停或重載擴充外掛。"
-  },
-  "ru": {
-    "displayName": "Управление Warden",
-    "description": "Claude может посмотреть состояние Warden и изменить оформление. Для включения, отключения или перезагрузки плагинов требуется ваше подтверждение."
-  },
-  "ar": {
-    "displayName": "التحكم بـ Warden",
-    "description": "يتيح لـ Claude عرض حالة Warden وتعديل المظهر وتفضيلات العرض وإدارة الإضافات ضمن حدود آمنة وبموافقتك."
-  },
-  "fa": {
-    "displayName": "کنترل Warden",
-    "description": "به Claude امکان می‌دهد در محدوده‌ای امن وضعیت Warden را ببیند، ظاهر و تنظیمات نمایش را تغییر دهد و افزونه‌ها را با تأیید شما مدیریت کند."
-  },
-  "ko": {
-    "displayName": "Warden 제어",
-    "description": "Claude가 안전한 범위 내에서 Warden 상태를 확인하고 테마·표시 설정을 변경하며 확인 후 플러그인을 관리할 수 있게 합니다."
-  },
-  "es": {
-    "displayName": "Usar Warden",
-    "description": "Permite a Claude consultar el estado de Warden, ajustar la apariencia y preferencias de visualización y gestionar complementos bajo límites seguros."
-  },
-  "my": {
-    "displayName": "Warden ထိန်းချုပ်မှု",
-    "description": "Claude သည် လုံခြုံသောကန့်သတ်ချက်အတွင်း Warden အခြေအနေကြည့်ခြင်း၊ အသွင်အပြင်နှင့် ပြသမှုဆက်တင်များပြောင်းခြင်းနှင့် ပလပ်အင်များ စီမံနိုင်စေသည်။"
-  },
-  "be": {
-    "displayName": "Кіраванне Warden",
-    "description": "Дазваляе Claude праглядаць стан Warden, змяняць тэму і налады адлюстравання, а таксама кіраваць плагінамі з пацвярджэннем."
-  },
-  "ps": {
-    "displayName": "د Warden کنټرول",
-    "description": "Claude ته اجازه ورکوي چې په خوندي حدودو کې د Warden حالت وګوري، بڼه او د ښودنې غوره توبونه بدل کړي او ستاسو په تایید سره پلګینونه اداره کړي."
-  },
-  "prs": {
-    "displayName": "کنترول Warden",
-    "description": "به Claude اجازه می‌دهد در محدوده امن وضعیت Warden را ببیند، ظاهر و تنظیمات نمایش را تغییر دهد و با تأیید شما افزونه‌ها را مدیریت کند."
-  },
-  "am": {
-    "displayName": "Warden መቆጣጠሪያ",
-    "description": "Claude በተጠበቀ ወሰን ውስጥ የWarden ሁኔታን እንዲያይ፣ ገጽታና የማሳያ ምርጫዎችን እንዲቀይር እና በፈቃድዎ ተሰኪዎችን እንዲያስተዳድር ያስችላል።"
-  },
-  "so": {
-    "displayName": "Isticmaal Warden",
-    "description": "Wuxuu u oggolaadaa Claude inuu arko xaaladda Warden, beddelo muuqaalka iyo doorbidyada, oo maamulo ku-xirayaasha isagoo ku jira xuduudo ammaan ah."
-  },
-  "ti": {
-    "displayName": "Warden ምቁጽጻር",
-    "description": "Claude ብውሑስ ደረት ኩነታት Warden ክርኢ፣ ትርኢትን ምርጫታትን ከዐሪ ከምኡውን ብፍቓድካ ተሰኪታት ከመሓድር የኽእል።"
-  },
-  "fr": {
-    "displayName": "Contrôler Warden",
-    "description": "Permet à Claude de consulter l’état de Warden, d’ajuster l’apparence et les préférences d’affichage, et de gérer les plugins dans un cadre sécurisé."
+  "en": {
+    "displayName": "Control Warden",
+    "description": "Lets Claude look at Warden's state, adjust its appearance and display preferences, and start, stop or reload plugins within a controlled boundary once you confirm each step."
   }
 }

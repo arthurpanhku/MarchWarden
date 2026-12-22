@@ -37,17 +37,17 @@ test("desktop app progress uses the selected locale and preserves app names", ()
 });
 
 test("the workbench translates manual update notices returned by the native launcher", () => {
-  const catalog = JSON.parse(read("./locales/ru.json"));
+  const catalog = JSON.parse(read("./locales/en.json"));
   const localize = (source, ...values) => formatMessage(catalog[source] ?? source, ...values);
   const linux = localizeBackendMessage("Linux 版本使用系统安装包更新。请保存工作、停止环境并退出 Warden，再安装新版 .deb；用户数据会保留。", localize);
   const client = localizeBackendMessage("轻量客户端使用独立安装包更新。退出客户端后更换程序；连接配置会保留，云端任务继续运行。", localize);
-  assert.match(linux, /установите новый пакет \.deb/u);
-  assert.match(client, /Настройки подключения сохранятся/u);
+  assert.match(linux, /install the new \.deb/u);
+  assert.match(client, /the connection configuration is kept/u);
   assert.doesNotMatch(linux + client, /\p{Script=Han}/u);
 });
 
-test("all check titles in an isolation report have a Russian translation", () => {
-  const catalog = JSON.parse(read("./locales/ru.json"));
+test("all check titles in an isolation report are translated", () => {
+  const catalog = JSON.parse(read("./locales/en.json"));
   const titles = [
     "环境外出站约束", "终端检测通道", "DNS 与解析约束", "系统时区与语言", "浏览器时区与语言",
     "共享文件与宿主私有目录", "宿主管理接口", "代理故障关闭", "UDP 出站约束", "IPv6 出站约束",
@@ -55,13 +55,13 @@ test("all check titles in an isolation report have a Russian translation", () =>
   ];
   for (const title of titles) {
     const translation = localizeBackendMessage(title, source => catalog[source] ?? source);
-    assert.match(translation, /\p{Script=Cyrillic}/u, title);
+    assert.notEqual(translation, title, title);
     assert.doesNotMatch(translation, /\p{Script=Han}/u, title);
   }
 });
 
 test("proxy diagnostics translate the summary and preserve the configured resolvers", () => {
-  const catalog = JSON.parse(read("./locales/ru.json"));
+  const catalog = JSON.parse(read("./locales/en.json"));
   const localize = (source, ...values) => formatMessage(catalog[source] ?? source, ...values);
   const diagnostics = [
     "客机公网 UDP、IPv6、ICMP：阻断",
@@ -78,16 +78,16 @@ test("proxy diagnostics translate the summary and preserve the configured resolv
 });
 
 test("device diagnostics translate check labels and preserve observed hardware fields", () => {
-  const catalog = JSON.parse(read("./locales/ru.json"));
+  const catalog = JSON.parse(read("./locales/en.json"));
   const localize = (source, ...values) => formatMessage(catalog[source] ?? source, ...values);
   const report = ["浏览器 UA 与 Client Hints", "WebGL 渲染正确性", "工作主目录", "实际值：/home/work", "检测到软件渲染：llvmpipe", "虚拟 GPU 驱动：virgl"];
   assert.deepEqual(report.map(message => localizeBackendMessage(message, localize)), [
-    "User-Agent и Client Hints браузера", "Корректность рендеринга WebGL", "Домашний каталог рабочего пользователя",
-    "Фактическое значение — /home/work", "Обнаружен программный рендеринг — llvmpipe", "Драйвер виртуального GPU — virgl",
+    "Browser UA and Client Hints", "WebGL rendering correctness", "Work home directory",
+    "Actual value: /home/work", "Software rendering found: llvmpipe", "Virtual GPU driver: virgl",
   ]);
 });
 
-test("localizeBackendMessage translates ErrLocalProxyNode and dynamic backend errors across all 14 languages", () => {
+test("localizeBackendMessage translates ErrLocalProxyNode and dynamic backend errors in every shipped language", () => {
   const errLocalNode = "本机代理端口不能用作节点。请导入原客户端的具体节点，在 Warden 中按中转到最终出口的顺序重新配置并应用";
   const samples = [
     "Windows 可用物理内存不足 3 GiB（本次瞬时采样：可用物理内存 2.5 GiB，系统提交余量（提交上限减已提交量）18.6 GiB）。自动模式为 Windows 和虚拟机进程预留 1 GiB。请先关闭占用内存的应用。也可在“计算资源”中手动重新输入内存上限 2 GiB 并保存，但电脑可能会卡顿。",
@@ -145,34 +145,28 @@ test("localizeBackendMessage translates ErrLocalProxyNode and dynamic backend er
     for (const sample of samples) {
       const translated = localizeBackendMessage(sample, localize);
       assert.notEqual(translated, sample, `${id} failed to translate: ${sample}`);
-      if (id !== "zh-TW") {
-        assert.doesNotMatch(translated, /\p{Script=Han}/u, `${id} leaked Han characters in: ${translated}`);
-      }
+      assert.doesNotMatch(translated, /\p{Script=Han}/u, `${id} leaked Han characters in: ${translated}`);
     }
 
     // Verify HTTP text/plain and native error bridges also translate backend messages.
     const httpTranslated = httpErrorMessage("/proxy/import", 400, errLocalNode, "text/plain; charset=utf-8", "POST", localize);
     assert.notEqual(httpTranslated, errLocalNode, `${id} httpErrorMessage did not translate ErrLocalProxyNode`);
-    if (id !== "zh-TW") {
-      assert.doesNotMatch(httpTranslated, /\p{Script=Han}/u, `${id} httpErrorMessage leaked Han: ${httpTranslated}`);
-    }
+    assert.doesNotMatch(httpTranslated, /\p{Script=Han}/u, `${id} httpErrorMessage leaked Han: ${httpTranslated}`);
     const nativeTranslated = nativeFailureMessage("uploadHostFiles", "每个文件不能超过 2 GB", localize);
     assert.notEqual(nativeTranslated, "每个文件不能超过 2 GB", `${id} nativeFailureMessage did not translate`);
-    if (id !== "zh-TW") {
-      assert.doesNotMatch(nativeTranslated, /\p{Script=Han}/u, `${id} nativeFailureMessage leaked Han: ${nativeTranslated}`);
-    }
+    assert.doesNotMatch(nativeTranslated, /\p{Script=Han}/u, `${id} nativeFailureMessage leaked Han: ${nativeTranslated}`);
   }
 });
 
-test("Russian ErrLocalProxyNode and daily refresh interval match issue #749 expectations", () => {
-  const catalog = JSON.parse(read("./locales/ru.json"));
+test("the English ErrLocalProxyNode and daily refresh interval match issue #749 expectations", () => {
+  const catalog = JSON.parse(read("./locales/en.json"));
   const localize = (source, ...values) => formatMessage(Object.hasOwn(catalog, source) ? catalog[source] : source, ...values);
 
-  assert.equal(localize("每天"), "Каждый день");
+  assert.equal(localize("每天"), "Daily");
   const errLocalNode = "本机代理端口不能用作节点。请导入原客户端的具体节点，在 Warden 中按中转到最终出口的顺序重新配置并应用";
-  const ruErr = localizeBackendMessage(errLocalNode, localize);
-  assert.match(ruErr, /\p{Script=Cyrillic}/u);
-  assert.doesNotMatch(ruErr, /\p{Script=Han}/u);
+  const localErr = localizeBackendMessage(errLocalNode, localize);
+  assert.match(localErr, /cannot be used as a node/u);
+  assert.doesNotMatch(localErr, /\p{Script=Han}/u);
 });
 
 test("a coded failure is translated under its code and keeps the code", () => {
@@ -214,7 +208,7 @@ test("browser SSH failure codes are localized once per code in every language, w
       for (const operation of operations) {
         const localized = localizeBackendMessage(`${operation}失败：${reason}（代码 ${code}）`, localize);
         assert.equal(localized, `${catalog[code]} (${code})`, `${id}: ${operation} ${code}`);
-        if (id !== "zh-TW") assert.doesNotMatch(localized, /\p{Script=Han}/u, `${id}: Han leak for ${code}`);
+        assert.doesNotMatch(localized, /\p{Script=Han}/u, `${id}: Han leak for ${code}`);
       }
     }
   }
@@ -245,7 +239,7 @@ test("browser control failures during tab open are localized once per code", () 
       assert.ok(catalog[code]?.trim() && catalog[code] !== code, `${id}: missing ${code}`);
       const localized = localizeBackendMessage(samples[code], localize);
       assert.equal(localized, `${catalog[code]} (${code})`, `${id}: ${code}`);
-      if (id !== "zh-TW") assert.doesNotMatch(localized, /\p{Script=Han}/u, `${id}: Han leak for ${code}`);
+      assert.doesNotMatch(localized, /\p{Script=Han}/u, `${id}: Han leak for ${code}`);
     }
   }
 });
@@ -254,7 +248,7 @@ test("country disagreement preserves both samples and labels them by check", () 
   const settings = "ipwho.is · SG · 2026-12-19T10:00:00Z", network = "IP.SB · US · 2026-12-19T10:05:00Z";
   const raw = `检测出口超出允许的国家或地区。同一出口 IP 的定位结果不同（设置检测 ${settings}，联网检查 ${network}）`;
   assert.equal(localizeBackendMessage(raw, formatMessage), raw);
-  const catalog = JSON.parse(read("./locales/ru.json"));
+  const catalog = JSON.parse(read("./locales/en.json"));
   const result = localizeBackendMessage(raw, (source, ...values) => formatMessage(catalog[source] ?? source, ...values));
   assert.ok(result.includes(settings) && result.includes(network));
   assert.doesNotMatch(result, /\p{Script=Han}/u);
