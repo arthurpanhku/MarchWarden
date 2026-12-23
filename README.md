@@ -111,21 +111,46 @@ Run `warden` with no arguments for the command overview.
 
 ## Status
 
-Warden is a fork of [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), being
-repositioned from personal use toward auditable, policy-controlled agent operation.
-Done so far: the TLS-handshake-splitting mode and the local proxy-client scanner are
-removed, and the project is renamed throughout.
+Warden is a fork of [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), repositioned
+from personal use toward auditable, policy-controlled agent operation. The first public
+version is [v0.2.8](https://github.com/arthurpanhku/Warden/releases/tag/v0.2.8) — **source
+only, with no installer**: signed macOS and Windows packages need developer certificates
+this project does not have yet.
 
-In progress:
+Removed, because their purpose was to make traffic hard to identify:
 
-- Narrowing the proxy layer to HTTP / SOCKS5 / WireGuard
-- Replacing geography-based exit rules with administrator-defined network posture
-- Exporting the run report as a verifiable artifact, and shipping it to a SIEM
-- Treating providers equally rather than assuming a single agent vendor
+- The TLS ClientHello splitting mode
+- The scanner that read other proxy clients' configuration directories
+- Nine of the thirteen import protocols. Warden imports the four an operator can account
+  for: HTTP, SOCKS5, SSH and WireGuard
+- The bundled address list for one country's networks. Which countries or regions an
+  environment may exit through is now the operator's configuration, and no region is on a
+  built-in allow or deny list
+- Deriving the environment's time zone and language from the exit node's location
+- Account rotation: quota-weighted allocation across accounts, moving a live session to
+  another account when one runs out, and polling each account's remaining quota
 
-Identity (OIDC/SAML), MDM-delivered managed policy and a multi-tenant policy server are
-**not built**. [NEUTRALIZATION-PLAN.md](NEUTRALIZATION-PLAN.md) carries the sequence and
-its constraints.
+Added: **direct egress**. An environment leaves on this machine's own network, confined by
+the allowlist, so Warden runs without anyone supplying a proxy node. It is the default for
+a new environment; routing through a node is still available when the exit region has to
+be fixed.
+
+Not done:
+
+- The code still assumes a single agent vendor in places. Treating providers equally is
+  the next structural change
+- The run report is produced and checked locally, but is not yet signed, exportable, or
+  shipped to a SIEM
+- Identity (OIDC/SAML), MDM-delivered managed policy and a multi-tenant policy server are
+  **not built**. A policy an operator can centrally own — and that the machine cannot edit
+  — does not exist yet
+
+Not verified: the platform build jobs are currently failing in CI, so no binary has been
+produced or tested; starting the virtual machine and running the full network check
+against a real node have not been exercised on this fork.
+
+[NEUTRALIZATION-PLAN.md](NEUTRALIZATION-PLAN.md) carries the sequence, what each phase
+measured, and the judgements that were corrected along the way.
 
 ## Documentation
 
