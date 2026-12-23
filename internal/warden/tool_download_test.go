@@ -272,6 +272,7 @@ exit 99
 }
 
 func TestToolDownloadRecoversFromSustainedLowSpeed(t *testing.T) {
+	t.Parallel()
 	skipGuestScriptOnWindows(t)
 	for _, mode := range []string{"single", "parallel"} {
 		t.Run(mode, func(t *testing.T) {

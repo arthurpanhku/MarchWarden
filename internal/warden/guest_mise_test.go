@@ -35,6 +35,7 @@ func miseArchive(t *testing.T, member, content string) ([]byte, string) {
 }
 
 func TestMiseArchivesHaveIndependentPinsResumeAndFallback(t *testing.T) {
+	t.Parallel()
 	skipGuestScriptOnWindows(t)
 	for _, tc := range []struct{ arch, mode, sources string }{
 		{"amd64", "fresh", "release:0"}, {"arm64", "fresh", "release:0"},

@@ -199,6 +199,7 @@ func TestDesktopRejectsUnknownAndDifferentBuildsWithoutStoppingThem(t *testing.T
 }
 
 func TestPrepareUpdateDoesNotAcceptUnresponsiveLockedController(t *testing.T) {
+	t.Parallel()
 	profile := t.TempDir()
 	f, err := os.OpenFile(filepath.Join(profile, "control.lock"), os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {

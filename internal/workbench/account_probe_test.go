@@ -43,6 +43,7 @@ func runOfflineNamespaceWrapper(t *testing.T, binDir, payload string) (stdout, s
 }
 
 func TestWrapOfflineAccountNamespacePaths(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX shell namespace wrapper is executed inside the Linux guest")
 	}

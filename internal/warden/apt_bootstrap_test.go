@@ -9,6 +9,7 @@ import (
 )
 
 func TestAPTBootstrapUpgradeFailureAndRetry(t *testing.T) {
+	t.Parallel()
 	skipGuestScriptOnWindows(t)
 	for _, tc := range []struct {
 		mode     string

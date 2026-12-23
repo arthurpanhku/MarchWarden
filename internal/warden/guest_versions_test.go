@@ -250,6 +250,7 @@ warden_download_tool "$DOWNLOAD_URL" "$DOWNLOAD_HASH" "$HOME/package"`)
 }
 
 func TestToolDownloadIdleTimeoutAndManualResume(t *testing.T) {
+	t.Parallel()
 	skipGuestScriptOnWindows(t)
 	for _, tool := range []string{"curl", "python3", "bash", "shasum"} {
 		if _, err := exec.LookPath(tool); err != nil {

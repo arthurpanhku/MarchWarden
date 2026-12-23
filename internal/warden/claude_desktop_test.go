@@ -23,6 +23,7 @@ func TestStandaloneBrowserDesktopCallback(t *testing.T) {
 }
 
 func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
+	t.Parallel()
 	skipGuestScriptOnWindows(t)
 	node, err := exec.LookPath("node")
 	if err != nil {
@@ -397,6 +398,7 @@ esac
 }
 
 func TestGuestOpenRoutesClaudeDesktopUpdateLink(t *testing.T) {
+	t.Parallel()
 	skipGuestScriptOnWindows(t)
 	node, err := exec.LookPath("node")
 	if err != nil {

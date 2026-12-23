@@ -9,6 +9,7 @@ import (
 )
 
 func TestFirefoxPackageMigration(t *testing.T) {
+	t.Parallel()
 	skipGuestScriptOnWindows(t)
 	start := strings.Index(guestStart, "warden_pin_firefox\n")
 	if start < 0 {

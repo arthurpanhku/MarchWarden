@@ -30,6 +30,7 @@ import (
 )
 
 func TestCLIChannelProtocol(t *testing.T) {
+	t.Parallel()
 	python, err := exec.LookPath("python3")
 	if err != nil {
 		t.Skip("python3 unavailable")
@@ -126,6 +127,7 @@ func TestAgentActivityGuestProbe(t *testing.T) {
 }
 
 func TestTerminalJobControl(t *testing.T) {
+	t.Parallel()
 	python, err := exec.LookPath("python3")
 	if err != nil {
 		t.Skip("python3 unavailable")
