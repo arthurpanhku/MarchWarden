@@ -4,8 +4,12 @@ import { Globe2, LoaderCircle } from "lucide-react";
 import { canonicalExitPolicy } from "./safety-state.mjs";
 import { activeInterfaceLanguage, useTranslation } from "./interface-language.mjs";
 
+// Every ISO 3166-1 alpha-2 code. Which of them an environment may exit
+// through is the operator's policy, so the list suggests all of them and
+// favours none; the field itself also accepts a typed code.
 const countries =
-  "US GB CA DE FR NL SE FI IE CH AU NZ JP SG KR HK MO TW IN BR".split(" ");
+  ("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW")
+    .split(" ");
 const regionNamesCache = new Map();
 function regionName(code, locale) {
   let formatter = regionNamesCache.get(locale);
@@ -55,7 +59,7 @@ export function ExitPolicyFields({
     <>
       <div className="section-title">
         <h3>{tr("IP 变化规则")}</h3>
-        <p>{tr("中国大陆出口禁止放行；静态 IP 和不限地区也必须确认出口国家。")}</p>
+        <p>{tr("任何模式都必须能确认出口国家或地区，确认不了就保持外网关闭。")}</p>
       </div>
       <label className="toggle-row">
         <span>
@@ -93,7 +97,7 @@ export function ExitPolicyFields({
               <option value="city">{tr("同一城市")}</option>
               <option value="region">{tr("同一州／省")}</option>
               <option value="country">{tr("同一国家／地区")}</option>
-              <option value="any">{tr("不限地区（中国大陆除外）")}</option>
+              <option value="any">{tr("不限地区")}</option>
             </InlineSelect>
           </label>
           {policy.scope !== "any" && (
@@ -110,7 +114,10 @@ export function ExitPolicyFields({
                   maxLength={2}
                   spellCheck="false"
                 >
-                  {countries.map((code) => (
+                  {countries
+                    .map((code) => [code, regionName(code, activeInterfaceLanguage())])
+                    .sort((a, b) => a[1].localeCompare(b[1], activeInterfaceLanguage()))
+                    .map(([code]) => (
                     <option key={code} value={code}>
                       {regionName(code, activeInterfaceLanguage())}
                     </option>
@@ -186,7 +193,7 @@ export function ExitPolicyFields({
         </div>
       )}
       <p className="footnote">
-        {tr("出口规则按最终出口节点保存，切换节点时自动恢复；首次使用的节点检测后绑定。仅更换中转、重检或重启会保留该节点的基准。命中大陆网段、定位为中国大陆、无法确认出口地区或超出保存范围时暂停外网，离线终端和文件仍可使用。")}
+        {tr("出口规则按最终出口节点保存，切换节点时自动恢复；首次使用的节点检测后绑定。仅更换中转、重检或重启会保留该节点的基准。无法确认出口地区或超出保存范围时暂停外网，离线终端和文件仍可使用。")}
       </p>
       <p className="field-help">
         {tr("范围依据 IP 数据库的近似定位。后台约每 30 秒采样，不能代替代理自身的分流约束。")}

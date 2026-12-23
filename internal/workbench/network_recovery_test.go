@@ -128,7 +128,7 @@ func TestMonitorLocationFailureSchedulesRecoveryButViolationDoesNot(t *testing.T
 		{Mode: "dynamic", Scope: "any"},
 		{Mode: "dynamic", Scope: "country", CountryCode: "US"},
 	} {
-		for _, condition := range []string{"location unavailable", "outside country", "mainland location", "mainland range", "user paused"} {
+		for _, condition := range []string{"location unavailable", "outside country", "user paused"} {
 			if condition == "outside country" && (policy.Mode == "static" || policy.Scope == "any") {
 				continue
 			}
@@ -164,7 +164,7 @@ func TestMonitorLocationFailureSchedulesRecoveryButViolationDoesNot(t *testing.T
 				}
 				state := gate.Status()
 				report := warden.SafetyReport{Policy: warden.SafetyPolicyVersion, ID: "location-monitor", RunID: state.RunID, CheckID: state.CheckID, Configuration: state.Configuration, CreatedAt: time.Now()}
-				for _, id := range []string{"egress_policy", "proxy_transport", "dns_transport", "guest_settings", "browser_settings", "filesystem_boundary", "management_boundary", "fail_closed", "udp_policy", "ipv6_policy", "exit_consistency"} {
+				for _, id := range []string{"egress_policy", "proxy_transport", "dns_transport", "guest_settings", "browser_settings", "filesystem_boundary", "management_boundary", "fail_closed", "udp_policy", "ipv6_policy", "network_posture"} {
 					report.Checks = append(report.Checks, warden.SafetyCheck{ID: id, Title: id, Critical: true, State: warden.CheckPassed, Evidence: "isolated fixture", CheckedAt: report.CreatedAt})
 				}
 				if err := gate.Grant(report); err != nil {
@@ -172,9 +172,6 @@ func TestMonitorLocationFailureSchedulesRecoveryButViolationDoesNot(t *testing.T
 				}
 				s.ready = true
 				s.safety.VerifiedAt = time.Now().Add(-time.Minute)
-				if condition == "mainland location" {
-					s.locations = map[string]Location{"8.8.8.8": {IP: "8.8.8.8", CountryCode: "CN", CheckedAt: time.Now()}}
-				}
 				if condition == "outside country" {
 					s.locations = map[string]Location{"8.8.8.8": {IP: "8.8.8.8", CountryCode: "JP", CheckedAt: time.Now()}}
 				}
@@ -186,9 +183,6 @@ func TestMonitorLocationFailureSchedulesRecoveryButViolationDoesNot(t *testing.T
 				s.monitorSafetyWithProbe(func(context.Context, warden.Config) (string, error) {
 					if condition == "user paused" {
 						t.Fatal("monitor probed while paused")
-					}
-					if condition == "mainland range" {
-						return "223.5.5.5", nil
 					}
 					return "8.8.8.8", nil
 				})

@@ -108,11 +108,11 @@ npm --prefix ui ci --include=dev --no-audit --no-fund && npm run --prefix ui lin
 | 一 TLS ClientHello 分段 | ✅ 完成 | 删 ~300 行；修复 1 处自造回归 |
 | 二 客户端目录扫描器 | ✅ 完成 | 删 3,120 行 + UI + 文档 + 350 个 locale 键 |
 | 三 协议集 13→4 | ✅ 完成 | 删 3,840 行；修 1 处自造 API 契约问题 |
-| 四 地理策略 + 检查项 | 待办 | — |
+| 四 地理策略 + 检查项 | ✅ 完成 | 删 6,739 行；修 1 处改名遗留 |
 | 五 账号轮换 | 待办 | — |
 | 六 移动端（可选） | 待办 | — |
 
-一～三阶段合计：71 文件，+220 / −8,410 行。
+一～四阶段合计：106 文件，+615 / −15,149 行。
 验证：`go test ./...` 52 包全过 · `go vet` 干净 · eslint 干净 ·
 前端 522 个单测全过 · `npm run build` 通过（36 项资源校验）·
 `cage verify-web-assets` 通过 · CLI 冒烟（version / help / init /
@@ -242,54 +242,75 @@ eslint 干净 · 前端 522 个单测全过。
 
 ---
 
-## 阶段四：地理策略 + 检查项语义（必须一起做）
+## 阶段四：地理策略 + 检查项语义 ✅
 
 **理由**：`exit_consistency` 检查项依赖 `CheckExitCountry`，两者耦合，分开改会留下
 不一致的中间状态。
 
-### 4a. 删除内嵌网段库
+### 4a. 内嵌网段库已删
 
-| 项目 | 数据 |
+| 删除项 | 规模 |
 |---|---|
-| 调用点 | 6 处（2 处包内 + 4 处包外） |
-| 测试钉住 | 5 个测试文件 |
+| `internal/exitpolicy/data/`（`mainland-ipv4.txt` 6,204 条网段 + 第三方 MIT 许可） | 96 KB |
+| `internal/exitpolicy/country.go` + `country_test.go` | 5,710 字节 |
+| `scripts/update-exit-country-list.mjs`（维护该列表） | |
+| `THIRD_PARTY_LICENSES` / `scripts/licenses` 中该列表的署名 | |
 
-- `internal/exitpolicy/data/mainland-ipv4.txt` —— 删
-- `internal/exitpolicy/country.go` —— 删（含 `CheckExitCountry`、`parseMainlandPrefixes`）
-- 调用点清理：
-  - `internal/exitpolicy/policy.go:87` 和 `:114`
-  - `internal/workbench/runtime.go:863`
-  - `internal/workbench/settings.go:227` 和 `:235`
-  - `internal/workbench/safety.go:254`
-- 删除错误文案「Cage 禁止使用大陆出口」及相关
+**关键区分**：`CheckExitCountry` 原本做两件事 —— 判定大陆（不中性）与**校验出口证据**
+（中性且必需）。拆分后保留后者为 `CheckExitEvidence`（`evidence.go`）：校验是否为
+公网 IPv4、国家信息是否属于同一地址、代码是否可解析。
 
-**保留** `internal/exitpolicy` 包的其余部分 —— 它将成为通用策略引擎
-（`Policy` / `Evaluate` / `State` / `Location` 都是中性的）。
+它**永不返回 `Failed`**。证据缺失或不可用一律是 `Unknown`，门禁保持关闭 ——
+Warden 无法确认网络环境就不放行。只有已配置的策略才产生 `Failed`。
+这正是"侦测到网络环境不符合定义范围就不允许访问"的实现形态。
+
+`internal/exitpolicy` 的其余部分**本就中性可配置**（`Mode` static/dynamic ×
+`Scope` any/country/region/city），无需改造。
 
 ### 4b. 检查项换语义
 
-两个数组要同步改：
+- `exit_consistency` → **`network_posture`**（"出口符合网络策略"）。
+  语义不变：终端、浏览器与宿主观测到同一出口，且符合已保存的出口规则。
+- `SafetyPolicyVersion` `warden-safety/3` → **`warden-safety/4`**。
+  升级后旧报告不再授权，门禁关闭直至重新检测 —— 预期的 fail-closed 行为。
+- `proxy_transport` / `dns_transport` / `guest_settings` / `browser_settings`
+  **全部保留**。复核后确认：前两者验证流量确实走指定代理与 DNS，属出口控制本身；
+  后两者断言的是"**符合已应用配置**"，即环境处于运维声明的状态，对企业方向有用。
+  计划原先写"降为非 critical"，复核后判断无需降级。
 
-- `internal/cage/safety.go:50` —— `requiredSafetyChecks`
-- `internal/workbench/safety.go:1186` —— 展示清单
+### 4c. UI 的地理策略
 
-| 当前 | 处置 |
+国家建议列表原为写死的 20 个且**不含 CN**（却列了 TW/HK/MO）。
+扩为完整的 249 个 ISO 3166-1 alpha-2 代码，按本地化名称排序。
+该字段本就是可输入的 `InlineSelect editable`，任何代码本来就能手输；
+问题在建议列表本身偏向。冒烟断言从"CN 必须不出现"翻转为"CN 必须出现"。
+
+### 测试处置
+
+| 测试 | 处置 |
 |---|---|
-| `proxy_transport` · `dns_transport` | 删（代理语义） |
-| `guest_settings` · `browser_settings`（时区语言） | 降为非 critical，或保留为"环境一致性" |
-| `exit_consistency`（出口国家地区） | **改为 `network_posture`**（见阶段七新增） |
-| `egress_policy` · `fail_closed` · `udp_policy` · `ipv6_policy` | **保留** |
-| `filesystem_boundary` · `management_boundary` | **保留，升为核心** |
-| — | 新增 `egress_allowlist`（白名单已生效且与策略一致） |
+| `country_test.go` 4 个测试 | 2 个纯属大陆判定 → 删；2 个（初始基准、国家证据）→ 改写进 `evidence_test.go` |
+| `exit_country_test.go` 7 个测试 | 5 个中性门禁机制 → 原样保留；2 个改为按已配置策略判定 |
+| `network_recovery_test.go` | 删 `mainland location` / `mainland range` 两个条件；`outside country` 已覆盖策略违规 |
+| `exit_policy_draft_test.go` | 删"大陆静态 IP 即便离线草稿也拒绝"子测试 |
+| 6 处 `exit_consistency` 字面量 | 改名 |
 
-`SafetyPolicyVersion` 从 `cage-safety/3` 升到 `cage-safety/4`。
+### 过程中发现
 
-需同步修改的测试（8 个）：`internal/cage/gate_test.go` · `proxy_revision_test.go` ·
-`safety_message_test.go` · `internal/workbench/safety_expiry_recovery_test.go` ·
-`network_recovery_test.go` · `initialization_test.go` · `initialization_wait_test.go` ·
-`environment_versions_test.go`
+- **测试抓住了我自己写错的 fixture**：`BindMissing` 拿同一个观测自检，
+  "国家属于另一地址"在那里结构上不可能出现。
+- **配置指纹的保护机制**：改 `cfg.ExitPolicy` 会改变指纹，门禁因此忽略该次观测
+  （"旧观测不能撤销新授权"）。所以策略违规的集成覆盖放在
+  `network_recovery_test.go`，它能在配置落盘前设好策略。
+- **修掉一处改名遗留**：`scripts/licenses` 里"agent-vm is MIT licensed"描述的是
+  本项目，应作 Warden。`agent-vm` 同时是上游项目名（`sylvinus/agent-vm`），
+  README 中的署名是正当的必须保留 —— `AGENT_VM_*` 改名待办要区分二者。
 
-验证：`go test ./internal/cage/ ./internal/exitpolicy/ ./internal/workbench/`
+### 验证
+
+`go vet ./...` 干净 · Go 两个模块 0 失败 · eslint 干净 · 前端 522 个单测全过 ·
+`npm run build` 通过（22 项资源校验）· CLI 冒烟：102 个 operations，
+`proxy.edit-node` 恰为 `id node_id server server_port`，无 reality 相关操作。
 
 ---
 

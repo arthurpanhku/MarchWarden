@@ -12,17 +12,22 @@ import (
 	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
+// An observation that leaves the operator's declared range, or that cannot be
+// read at all, revokes the grant. Which range is declared is configuration;
+// what matters here is that a violation closes the gate and that stale country
+// evidence does not survive the rejection.
 func TestLocationObservationRevokesUnsafeExitAndIgnoresPreviousRoute(t *testing.T) {
-	for _, condition := range []string{"mainland", "listed IP", "unknown", "previous route"} {
+	// A policy violation closes the gate too; that path is covered against a
+	// bound country in TestMonitorLocationFailureSchedulesRecoveryButViolationDoesNot,
+	// which can set the policy before the configuration is fingerprinted.
+	for _, condition := range []string{"unknown", "previous route"} {
 		t.Run(condition, func(t *testing.T) {
 			s, gate := grantedToolUpdateServer(t)
 			cfg, _ := loadConfig(s.configPath)
-			loc := Location{IP: "8.8.8.8", CountryCode: "CN", CheckedAt: time.Now()}
+			loc := Location{IP: "8.8.8.8", CountryCode: "DE", CheckedAt: time.Now()}
 			s.locations = map[string]Location{"8.8.8.8": {IP: "8.8.8.8", CountryCode: "US", CheckedAt: time.Now()}}
 			var probeErr error
 			switch condition {
-			case "listed IP":
-				loc.IP, loc.CountryCode = "223.5.5.5", "US"
 			case "unknown":
 				loc.CountryCode, probeErr = "", errors.New("location unavailable")
 			case "previous route":
@@ -39,7 +44,7 @@ func TestLocationObservationRevokesUnsafeExitAndIgnoresPreviousRoute(t *testing.
 			if gate.Status().Mode != want {
 				t.Fatalf("gate mode=%s want=%s", gate.Status().Mode, want)
 			}
-			if condition == "unknown" || condition == "mainland" {
+			if condition == "unknown" {
 				if _, exists := s.locations["8.8.8.8"]; exists {
 					t.Fatal("stale country evidence survived a new rejection")
 				}
@@ -48,7 +53,9 @@ func TestLocationObservationRevokesUnsafeExitAndIgnoresPreviousRoute(t *testing.
 	}
 }
 
-func TestExitCountryCannotBeSkippedByStaticOrUnrestrictedMode(t *testing.T) {
+// Static and unrestricted modes still need country evidence: they relax which
+// exit is acceptable, never whether Warden can confirm where the exit is.
+func TestExitEvidenceCannotBeSkippedByStaticOrUnrestrictedMode(t *testing.T) {
 	for _, policy := range []warden.ExitPolicy{{Mode: "static", IP: "8.8.8.8"}, {Mode: "dynamic", Scope: "any"}} {
 		t.Run(policy.Mode, func(t *testing.T) {
 			s := testServer(t)
@@ -63,13 +70,13 @@ func TestExitCountryCannotBeSkippedByStaticOrUnrestrictedMode(t *testing.T) {
 			if state, _ := s.checkExitPolicy(context.Background(), cfg, "8.8.8.8"); state != warden.CheckUnknown || calls.Load() == 0 {
 				t.Fatal("unavailable country lookup did not block or bypassed proxy")
 			}
-			s.locations = map[string]Location{"8.8.8.8": {IP: "8.8.8.8", CountryCode: "CN", CheckedAt: time.Now()}}
-			if state, _ := s.checkExitPolicy(context.Background(), cfg, "8.8.8.8"); state != warden.CheckFailed {
-				t.Fatal("mainland geolocation accepted")
+			s.locations = map[string]Location{"8.8.8.8": {IP: "8.8.8.8", CountryCode: "ZZ", CheckedAt: time.Now()}}
+			if state, _ := s.checkExitPolicy(context.Background(), cfg, "8.8.8.8"); state != warden.CheckUnknown {
+				t.Fatal("placeholder country accepted as evidence")
 			}
 			s.locations["8.8.8.8"] = Location{IP: "8.8.8.8", CountryCode: "US", CheckedAt: time.Now()}
 			if state, _ := s.checkExitPolicy(context.Background(), cfg, "8.8.8.8"); state != warden.CheckPassed {
-				t.Fatal("verified non-mainland exit rejected")
+				t.Fatal("verified exit rejected")
 			}
 		})
 	}

@@ -20,7 +20,7 @@ import (
 func fixtureSafetyReport(g *EgressGate) SafetyReport {
 	s := g.Status()
 	r := SafetyReport{Policy: SafetyPolicyVersion, ID: "fixture-only", RunID: s.RunID, CheckID: s.CheckID, Configuration: s.Configuration, CreatedAt: time.Now()}
-	for _, id := range []string{"egress_policy", "proxy_transport", "dns_transport", "guest_settings", "browser_settings", "filesystem_boundary", "management_boundary", "fail_closed", "udp_policy", "ipv6_policy", "exit_consistency"} {
+	for _, id := range []string{"egress_policy", "proxy_transport", "dns_transport", "guest_settings", "browser_settings", "filesystem_boundary", "management_boundary", "fail_closed", "udp_policy", "ipv6_policy", "network_posture"} {
 		r.Checks = append(r.Checks, SafetyCheck{ID: id, Title: id, Critical: true, State: CheckPassed, Evidence: "synthetic unit-test evidence", CheckedAt: r.CreatedAt})
 	}
 	return r

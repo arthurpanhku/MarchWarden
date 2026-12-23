@@ -247,14 +247,14 @@ func TestBootstrapDNSReplacementPreflightsCandidateCoreAndPreservesIsolation(t *
 		}
 	})
 
-	t.Run("unreachable candidate and disallowed country reject save without disturbing active gate or location", func(t *testing.T) {
+	t.Run("unreachable candidate and unconfirmable exit reject save without disturbing active gate or location", func(t *testing.T) {
 		for _, tc := range []struct {
 			name     string
 			loc      Location
 			probeErr error
 		}{
 			{"unreachable candidate", Location{}, errors.New("candidate bootstrap timeout")},
-			{"disallowed mainland exit", Location{IP: "223.5.5.5", CountryCode: "CN", Country: "China", CheckedAt: time.Now()}, nil},
+			{"exit outside the saved rule", Location{IP: "223.5.5.5", CountryCode: "CN", Country: "China", CheckedAt: time.Now()}, nil},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				s, gate := grantedToolUpdateServer(t)

@@ -84,7 +84,7 @@ func (p Policy) NeedsBinding() bool {
 // existing values intact, including when the new observation violates them.
 func (p Policy) BindMissing(location Location) Policy {
 	p = p.Normalized()
-	if state, _ := CheckExitCountry(location.IP, &location); state != Passed {
+	if state, _ := CheckExitEvidence(location.IP, &location); state != Passed {
 		return p
 	}
 	if p.Mode == "static" && p.IP == "" {
@@ -111,10 +111,7 @@ func (p Policy) Evaluate(ip string, location *Location) (State, string) {
 	if err := p.Validate(); err != nil {
 		return Unknown, err.Error()
 	}
-	state, message := CheckExitCountry(ip, location)
-	if state == Failed {
-		return state, message
-	}
+	state, message := CheckExitEvidence(ip, location)
 	// A different valid IPv4 already violates a bound static rule even if
 	// the country lookup is unavailable. A match still needs country evidence.
 	if p.Mode == "static" && p.IP != "" && p.IP != ip {
@@ -135,7 +132,7 @@ func (p Policy) Evaluate(ip string, location *Location) (State, string) {
 		return Passed, "检测出口与绑定的静态 IP 一致"
 	}
 	if p.Scope == "any" {
-		return Passed, "动态 IP 可在非中国大陆地区变化，流量仍须经指定代理"
+		return Passed, "已允许出口在任意国家或地区变化，流量仍须经指定代理"
 	}
 	if !strings.EqualFold(p.CountryCode, location.CountryCode) {
 		return Failed, "检测出口超出允许的国家或地区"

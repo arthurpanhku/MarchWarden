@@ -68,24 +68,6 @@ func TestStaticIPDraftSaveAndFailClosedSecurity(t *testing.T) {
 		}
 	})
 
-	t.Run("mainland static IP is never accepted even as offline draft", func(t *testing.T) {
-		next := baseCfg
-		next.ExitPolicy = warden.ExitPolicy{Mode: "static", Scope: "country", IP: "223.5.5.5"}
-		_, err := s.submitJob("settings", func() error {
-			return s.applyWithOptions(savedProfile{Config: next, Preferences: s.preferences}, true, true)
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-		state := awaitJobIdle(t, &s.jobs)
-		if state.SettingsSaved || state.Recovery != "" || !strings.Contains(state.Error, "静态 IP 基准未保存") {
-			t.Fatalf("mainland static IP draft was not hard-rejected: %+v", state)
-		}
-		saved, err := loadConfig(s.configPath)
-		if err != nil || saved.ExitPolicy != baseCfg.ExitPolicy {
-			t.Fatalf("mainland draft mutated config: %+v %v", saved.ExitPolicy, err)
-		}
-	})
 
 	t.Run("explicit draft save persists pending baseline while staying strictly fail-closed", func(t *testing.T) {
 		// Agent dry_run validates save_static_draft without writing.

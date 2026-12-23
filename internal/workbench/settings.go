@@ -224,15 +224,12 @@ func probeLocation(ctx context.Context, c warden.Config, options exitpolicy.Look
 	if err != nil {
 		return Location{}, err
 	}
-	if state, message := exitpolicy.CheckExitCountry(ip, nil); state == warden.CheckFailed {
-		return Location{IP: ip, CheckedAt: time.Now()}, errors.New(message)
-	}
 	loc, err := probeLocationForIP(ctx, c, ip, options)
 	if err != nil {
 		return Location{IP: ip, CheckedAt: time.Now()}, err
 	}
 	observed := loc.exitLocation()
-	if state, message := exitpolicy.CheckExitCountry(ip, &observed); state != warden.CheckPassed {
+	if state, message := exitpolicy.CheckExitEvidence(ip, &observed); state != warden.CheckPassed {
 		return loc, errors.New(message)
 	}
 	return loc, nil

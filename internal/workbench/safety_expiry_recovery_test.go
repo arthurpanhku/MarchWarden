@@ -24,7 +24,7 @@ func TestExpiredReportIsRecoverableButMismatchIsNot(t *testing.T) {
 		{"egress_policy", true}, {"proxy_transport", true}, {"dns_transport", true},
 		{"guest_settings", true}, {"browser_settings", true}, {"filesystem_boundary", true},
 		{"management_boundary", true}, {"fail_closed", true}, {"udp_policy", true},
-		{"ipv6_policy", true}, {"exit_consistency", true},
+		{"ipv6_policy", true}, {"network_posture", true},
 	} {
 		valid.Checks = append(valid.Checks, warden.SafetyCheck{
 			ID: check.id, Title: check.id, Critical: check.critical,

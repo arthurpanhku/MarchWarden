@@ -20,7 +20,7 @@ try {
     await page.getByRole("button", { name: "网络与代理", exact: true }).click();
   };
   await openSettings();
-  await page.getByText("中国大陆出口禁止放行；静态 IP 和不限地区也必须确认出口国家。", { exact: true }).waitFor();
+  await page.getByText("任何模式都必须能确认出口国家或地区，确认不了就保持外网关闭。", { exact: true }).waitFor();
   const picker = page.getByRole("combobox", { name: "动态 IP 的允许范围", exact: true });
   const layoutTop = locator => locator.evaluate(element => {
     let top = element.getBoundingClientRect().top;
@@ -29,7 +29,7 @@ try {
   });
   const country = page.getByLabel("允许的国家／地区代码", { exact: true });
   await country.click();
-  assert.equal(await page.getByRole("option", { name: "中国", exact: true }).count(), 0, "mainland must not be offered as an allowed exit country");
+  assert.equal(await page.getByRole("option", { name: "中国", exact: true }).count(), 1, "every region must be offered: which one is allowed is the operator's policy");
   await country.press("Escape");
   const before = await layoutTop(country);
   await picker.click();
@@ -67,8 +67,8 @@ try {
   await picker.press("Escape");
   assert.equal(await picker.getAttribute("aria-expanded"), "false");
   await chooseInline(picker, "any");
-  assert.match(await picker.textContent(), /中国大陆除外/);
-  await page.getByText(/命中大陆网段、定位为中国大陆、无法确认出口地区/).waitFor();
+  assert.match(await picker.textContent(), /不限地区/);
+  await page.getByText(/无法确认出口地区或超出保存范围时暂停外网/).waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS: inline mouse/keyboard expansion, region binding, city preservation, save and reload");
 } finally { await browser.close(); }

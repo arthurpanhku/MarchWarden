@@ -251,7 +251,7 @@ func (s *Server) finishLocationProbe(ctx context.Context, observed *warden.GateS
 	}
 
 	measured := loc.exitLocation()
-	state, reason := exitpolicy.CheckExitCountry(loc.IP, &measured)
+	state, reason := exitpolicy.CheckExitEvidence(loc.IP, &measured)
 	if loc.IP != "" && !current.ExitPolicy.NeedsBinding() {
 		state, reason = current.ExitPolicy.Evaluate(loc.IP, &measured)
 	}
@@ -989,7 +989,7 @@ func (s *Server) checkExitPolicy(ctx context.Context, cfg warden.Config, ip stri
 	}
 	loc, err := s.locationForIP(ctx, cfg, ip)
 	if err != nil {
-		return warden.CheckUnknown, "出口定位暂时不可用，无法确认非中国大陆出口，外网保持关闭"
+		return warden.CheckUnknown, "出口定位暂时不可用，无法确认出口国家或地区，外网保持关闭"
 	}
 	observed := loc.exitLocation()
 	state, message := policy.Evaluate(ip, &observed)
@@ -1183,7 +1183,7 @@ func (s *Server) runSafetyCheck() (returned error) {
 			_ = diagnostics.New(s.profile).Record(level, "safety", fmt.Sprintf("check_started=%s check=%s state=%s critical=%t evidence=%s remedy=%s operation_error=%v", report.CreatedAt.UTC().Format(time.RFC3339Nano), check.ID, check.State, check.Critical, check.Evidence, check.Remedy, returned))
 		}
 	}
-	for _, item := range [][2]string{{"egress_policy", "环境外出站约束"}, {"proxy_transport", "终端检测通道"}, {"dns_transport", "DNS 与解析约束"}, {"guest_settings", "系统时区与语言"}, {"browser_settings", "浏览器时区与语言"}, {"filesystem_boundary", "共享文件与宿主私有目录"}, {"management_boundary", "宿主管理接口"}, {"fail_closed", "代理故障关闭"}, {"udp_policy", "UDP 出站约束"}, {"ipv6_policy", "IPv6 出站约束"}, {"exit_consistency", "出口符合已保存规则"}} {
+	for _, item := range [][2]string{{"egress_policy", "环境外出站约束"}, {"proxy_transport", "终端检测通道"}, {"dns_transport", "DNS 与解析约束"}, {"guest_settings", "系统时区与语言"}, {"browser_settings", "浏览器时区与语言"}, {"filesystem_boundary", "共享文件与宿主私有目录"}, {"management_boundary", "宿主管理接口"}, {"fail_closed", "代理故障关闭"}, {"udp_policy", "UDP 出站约束"}, {"ipv6_policy", "IPv6 出站约束"}, {"network_posture", "出口符合网络策略"}} {
 		report.Checks = append(report.Checks, warden.SafetyCheck{ID: item[0], Title: item[1], Critical: true, State: warden.CheckUnknown, Evidence: "尚未取得证据", Remedy: "完成检测后查看结果；未知项目不会自动通过", CheckedAt: report.CreatedAt})
 	}
 	set := func(id string, result warden.CheckState, evidence, remedy string) {
@@ -1377,7 +1377,7 @@ func (s *Server) runSafetyCheck() (returned error) {
 	s.setMessage("正在核对静态 IP 或动态地区范围…")
 	hostIP, hostErr := warden.ProbeExitIP(ctx, cfg)
 	_ = diagnostics.New(s.profile).Record("info", "safety-probe", fmt.Sprintf("stage=host-exit error=%v ip=%s", hostErr, hostIP))
-	result, message := warden.CheckPassed, "终端、浏览器与宿主检测出口均未命中大陆网段，定位为非中国大陆且符合已保存的 IP 变化规则；此结论限于检测采样"
+	result, message := warden.CheckPassed, "终端、浏览器与宿主检测到同一出口，且符合已保存的出口规则；此结论限于检测采样"
 	if missing := incompleteExitSamples(hostIP, hostErr, network.Egress, network.err, browser.Network, browserErr); missing != "" {
 		result, message = warden.CheckUnknown, missing
 	} else {
@@ -1392,7 +1392,7 @@ func (s *Server) runSafetyCheck() (returned error) {
 			}
 		}
 	}
-	set("exit_consistency", result, message, "选择非中国大陆出口，并核对静态 IP 或允许地区；静态 IP 和不限地区均须确认出口国家，已有基准不会随重检改变")
+	set("network_posture", result, message, "核对静态 IP 或允许地区是否与当前出口一致；任何模式都须能确认出口国家或地区，已有基准不会随重检改变")
 	report.Checks = append(report.Checks, warden.SafetyCheck{ID: "third_party_reputation", Title: "第三方 IP 信誉", State: warden.CheckUnknown, CheckedAt: time.Now(), Evidence: "未自动获取社区评分。可在 Warden 浏览器中打开补充检查；结果不替代底层隔离证据。"})
 	s.mu.Lock()
 	autoLanguage, location := s.preferences.AutoLanguage, s.location

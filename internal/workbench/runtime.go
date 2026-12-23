@@ -17,7 +17,6 @@ import (
 	"github.com/arthurpanhku/Warden/internal/containerenv"
 	"github.com/arthurpanhku/Warden/internal/desktopclient"
 	"github.com/arthurpanhku/Warden/internal/diagnostics"
-	"github.com/arthurpanhku/Warden/internal/exitpolicy"
 	"github.com/arthurpanhku/Warden/internal/guestos"
 	"github.com/arthurpanhku/Warden/internal/host"
 	"github.com/arthurpanhku/Warden/internal/hostimage"
@@ -858,15 +857,10 @@ func (s *Server) applyWithOptions(v savedProfile, validate, saveStaticDraft bool
 			if loc.IP == "" {
 				manualStatic := v.Config.ExitPolicy.Mode == "static" && v.Config.ExitPolicy.IP != ""
 				staticChanged := v.Config.ExitPolicy.Mode == "static" && v.Config.ExitPolicy != old.ExitPolicy
-				staticAllowed := false
-				if manualStatic {
-					countryState, countryMsg := exitpolicy.CheckExitCountry(v.Config.ExitPolicy.IP, nil)
-					if countryState == warden.CheckFailed {
-						return errors.New("静态 IP 基准未保存：" + countryMsg)
-					}
-					staticAllowed = true
-				}
-				if saveStaticDraft && staticAllowed {
+				// A manually entered static IP is validated as a public
+				// IPv4 address by Policy.Validate. Which address is acceptable
+				// is the operator's policy, not a property of the address.
+				if saveStaticDraft && manualStatic {
 					// Offline static draft never treats manual input as live
 					// observation evidence and never authorizes outbound traffic.
 					v.Config.Timezone, v.Config.Locale, v.Config.BrowserLanguage = old.Timezone, old.Locale, old.BrowserLanguage
@@ -874,7 +868,7 @@ func (s *Server) applyWithOptions(v savedProfile, validate, saveStaticDraft bool
 				} else {
 					if staticChanged {
 						errMsg := fmt.Errorf("静态 IP 基准未保存，原规则保持不变：%w", e)
-						if staticAllowed {
+						if manualStatic {
 							return &jobRecoveryError{Recovery: "static-ip-draft-available", Err: errMsg}
 						}
 						return errMsg
@@ -892,7 +886,7 @@ func (s *Server) applyWithOptions(v savedProfile, validate, saveStaticDraft bool
 			observed := loc.exitLocation()
 			if result, message := v.Config.ExitPolicy.Evaluate(loc.IP, &observed); result != warden.CheckPassed {
 				if result == warden.CheckUnknown && e != nil && !v.Preferences.AutoTimezone && !v.Preferences.AutoLanguage {
-					return errors.New("时区和语言已选择手动设置，但所有出口仍须确认国家或地区。请重试位置检测或切换节点；静态 IP 和不限地区不能跳过大陆出口检查，原配置保持不变")
+					return errors.New("时区和语言已选择手动设置，但所有出口仍须确认国家或地区。请重试位置检测或切换节点；静态 IP 和不限地区同样不能跳过出口确认，原配置保持不变")
 				}
 				return errors.New(message)
 			}

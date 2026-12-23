@@ -273,7 +273,7 @@ func TestIP2LocationOnlyUsesMeasuredCountryAfterOtherProvidersFail(t *testing.T)
 			if err != nil || loc.CountryCode != "US" || loc.IP != "8.8.8.8" || loc.Country != "United States" || loc.Timezone != "" || loc.Network != nil || loc.CheckedAt.IsZero() {
 				t.Fatalf("country lookup = %+v, %v", loc, err)
 			}
-			if state, _ := CheckExitCountry(loc.IP, &loc); state != Passed {
+			if state, _ := CheckExitEvidence(loc.IP, &loc); state != Passed {
 				t.Fatal("valid country not recognized")
 			}
 			for _, scope := range []string{"region", "city"} {
