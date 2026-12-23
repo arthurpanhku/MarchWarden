@@ -3744,5 +3744,13 @@
   "删除后会从账号管理和 Desktop 列表中移除此账号。请先关闭该账号的终端与 Desktop；虚拟机内的会话历史和资料会保留。": "Removing it takes this account out of account management and the Desktop list. Close its terminals and Desktop first; session history and files inside the virtual machine are kept.",
   "删除后会从账号管理中移除此账号。虚拟机内的会话历史和资料会保留。": "Removing it takes this account out of account management. Session history and files inside the virtual machine are kept.",
   "账号设置": "Account settings",
-  "直接拖动下方账号卡片调整显示顺序。": "Drag the account cards below to change the order they are shown in."
+  "直接拖动下方账号卡片调整显示顺序。": "Drag the account cards below to change the order they are shown in.",
+  "出口方式": "How traffic leaves",
+  "直连，不需要节点": "Direct, no node needed",
+  "经代理节点": "Through a proxy node",
+  "环境经本机网络出网，不需要代理节点。允许清单决定去向：默认可访问公网，到本机和局域网的连接一律拒绝。": "The environment leaves on this machine's network and needs no proxy node. The allowlist decides where it may go: by default it can reach the internet, and every connection to this machine or the local network is refused.",
+  "环境的每条连接都经由内置核心和已导入的节点出网。需要固定出口地区，或要求流量必须经指定网关时用这种。": "Every connection the environment opens goes out through the bundled core and a node you imported. Use this when the exit region must be fixed, or when traffic has to pass a particular gateway.",
+  "两种方式下门禁行为一致：检查未通过就保持外网关闭。直连只是把出口从第三方节点换成本机网络，允许清单与门禁仍须同时放行。": "The gate behaves the same either way: external access stays closed until the checks pass. Direct egress only moves the exit from a third-party node to this machine's network; the allowlist and the gate must still both admit a connection.",
+  "当前为直连出口，下方的节点不参与出网。切回“经代理节点”后才会使用。": "Egress is direct, so the nodes below are not used. They take effect again after switching back to a proxy node.",
+  "当前为直连出口，可以直接开始安装。下方的节点不参与出网，想固定出口地区时再导入。": "Egress is direct, so installation can start right away. The nodes below are not used; import one later if the exit region has to be fixed."
 }

@@ -8,6 +8,7 @@ import { GuestSystemPicker, validGuestChoice } from "./guest-system-picker";
 import { InitializationStorage } from "./initialization-storage";
 import { GuestProfileOptions, guestOptionsForSystem } from "./guest-profile";
 import { ProxySettings } from "./proxy-settings";
+import { InlineSelect } from "./inline-select";
 import { InitializationDNS } from "./initialization-dns";
 import { isInstallDNSFailure } from "./initialization-dns-state.mjs";
 import { SetupProgress } from "./setup-progress";
@@ -74,6 +75,7 @@ function Initialization({ initial, onComplete }) {
   const [step, setStep] = useState(initial.started || account?.guest_system ? "install" : "system");
   const [status, setStatus] = useState(null);
   const [proxy, setProxy] = useState(null);
+  const [settings, setSettings] = useState(null);
   const [choice, setChoice] = useState(undefined);
   const [guestProfile, setGuestProfile] = useState(null);
   const [storage, setStorage] = useState(null);
@@ -120,6 +122,7 @@ function Initialization({ initial, onComplete }) {
         const results = await Promise.allSettled([
           setupApi("/proxy"),
           account?.guest_system ? Promise.resolve(null) : setupApi("/environment/guest-systems"),
+          setupApi("/settings"),
         ]);
         if (!alive.current) return;
         // A successful status read does not mean the related configuration
@@ -127,6 +130,7 @@ function Initialization({ initial, onComplete }) {
         const failedRead = results.find(result => result.status === "rejected");
         setConnectionError(failedRead ? failedRead.reason.message : "");
         if (results[0].status === "fulfilled") setProxy(results[0].value);
+        if (results[2].status === "fulfilled" && results[2].value) setSettings(results[2].value);
         if (results[1].status === "fulfilled") {
           const install = results[1].value;
           setPending(install?.pending || null);
@@ -168,7 +172,7 @@ function Initialization({ initial, onComplete }) {
     return { guest_system: choice.guest_system, ...preferences };
   }
   async function install(mirrorChoice) {
-    if (needsProxySetup(null, status, proxy)) { setError("请先选择并应用代理节点。"); setStep("proxy"); return; }
+    if (needsProxySetup(settings, status, proxy)) { setError("请先选择并应用代理节点。"); setStep("proxy"); return; }
     // Before the first install, measure the Debian sources through the proxy
     // once; the saved choice is reused by later updates and maintenance.
     const checkMirrors = !status?.vm_running && !job.setup_progress;
@@ -283,7 +287,7 @@ function Initialization({ initial, onComplete }) {
   const progress = !status?.ready && job.setup_progress ? { ...job, setup_progress: job.setup_progress } : null;
   const title = step === "system" ? "为 Warden 准备独立环境" : step === "proxy" ? "连接你的网络代理" : showReady ? "Warden 已准备就绪" : !busy && networkPending ? "系统已安装，完成使用检查" : stopped ? "安装已停止，可以继续" : failed ? "继续完成环境安装" : busy ? "正在准备你的环境" : "安装并检查客机环境";
   const index = steps.findIndex(([key]) => key === step);
-  const proxyReadyToInstall = !busy && !proxyDirty && !dnsDirty && !needsProxySetup(null, status, proxy) && !connectionError;
+  const proxyReadyToInstall = !busy && !proxyDirty && !dnsDirty && !needsProxySetup(settings, status, proxy) && !connectionError;
   const proxyFooterHint = (() => {
     if (proxyReadyToInstall) return { ready: true, text: tr("代理已就绪") };
     if (proxySetupState?.sourceDirty) return { ready: false, text: tr("完成或取消当前来源编辑后即可安装") };
@@ -292,7 +296,7 @@ function Initialization({ initial, onComplete }) {
     }
     if (proxyDirty || proxySetupState?.blockReason === "unapplied") return { ready: false, text: tr("请先点击上方「应用代理」生效") };
     if (proxySetupState?.blockReason === "empty") return { ready: false, text: tr("请先导入节点并应用代理，即可开始安装") };
-    if (needsProxySetup(null, status, proxy)) return { ready: false, text: tr("请选择节点并点击「应用代理」，即可开始安装") };
+    if (needsProxySetup(settings, status, proxy)) return { ready: false, text: tr("请选择节点并点击「应用代理」，即可开始安装") };
     if (dnsDirty) return { ready: false, text: tr("有尚未保存的修改") };
     return null;
   })();
@@ -311,6 +315,37 @@ function Initialization({ initial, onComplete }) {
             </>}
           </>}
           {step === "proxy" && <>
+            <div className="settings-card">
+              <div className="settings-row">
+                <div className="settings-row-copy">
+                  <strong>{tr("出口方式")}</strong>
+                  <small>
+                    {(settings?.egress_mode || "proxy") === "direct"
+                      ? tr("环境经本机网络出网，不需要代理节点。允许清单决定去向：默认可访问公网，到本机和局域网的连接一律拒绝。")
+                      : tr("环境的每条连接都经由内置核心和已导入的节点出网。需要固定出口地区，或要求流量必须经指定网关时用这种。")}
+                  </small>
+                </div>
+                <div className="settings-row-control">
+                  <InlineSelect
+                    aria-label={tr("出口方式")}
+                    value={settings?.egress_mode || "proxy"}
+                    disabled={busy || !settings}
+                    onValueChange={async (next) => {
+                      try {
+                        setSettings(await setupApi("/settings", { ...settings, egress_mode: next }));
+                        pollNow.current?.();
+                      } catch (e) { setError(e.message); }
+                    }}
+                  >
+                    <option value="direct">{tr("直连，不需要节点")}</option>
+                    <option value="proxy">{tr("经代理节点")}</option>
+                  </InlineSelect>
+                </div>
+              </div>
+            </div>
+            {(settings?.egress_mode || "proxy") === "direct"
+              ? <p className="field-help">{tr("当前为直连出口，可以直接开始安装。下方的节点不参与出网，想固定出口地区时再导入。")}</p>
+              : null}
             <ProxySettings initializing status={status} onConfirm={confirm} onDirty={setProxyDirty} onSetupState={setProxySetupState} onApplied={async () => { setProxy(await api("/proxy")); pollNow.current?.(); }} />
             <InitializationDNS proxy={proxy} busy={busy} defaultOpen={dnsOpen || dnsFailed} focusNonce={dnsFocusNonce} onDirty={setDnsDirty} onSaved={() => pollNow.current?.()} apiClient={setupApi} />
           </>}
@@ -343,7 +378,7 @@ function Initialization({ initial, onComplete }) {
                   {proxyFooterHint.text}
                 </span>
               )}
-              <button className="primary" disabled={busy || proxyDirty || dnsDirty || !account?.guest_system && !pending && !validGuestChoice(choice) || needsProxySetup(null, status, proxy) || Boolean(connectionError)} onClick={install}>{submitting ? <LoaderCircle size={16} className="spin" /> : null}{tr("开始安装")}</button>
+              <button className="primary" disabled={busy || proxyDirty || dnsDirty || !account?.guest_system && !pending && !validGuestChoice(choice) || needsProxySetup(settings, status, proxy) || Boolean(connectionError)} onClick={install}>{submitting ? <LoaderCircle size={16} className="spin" /> : null}{tr("开始安装")}</button>
             </div>
           )}
           {step === "install" && showReady && <button className="primary" disabled={busy || Boolean(connectionError)} aria-busy={entering} onClick={enter}>{entering && <LoaderCircle size={16} className="spin" />}{tr(entering ? "正在进入…" : "进入工作台")}</button>}

@@ -165,6 +165,7 @@ export function SettingsPanel({
     "locale",
     "browser_language",
     "exit_policy",
+    "egress_mode",
   ].some((k) =>
     k === "exit_policy"
       ? JSON.stringify(canonicalExitPolicy(draft[k])) !==
@@ -349,6 +350,35 @@ export function SettingsPanel({
               : <MobilePairSettings onOpenWakeSettings={localMacVM ? () => setSection("project") : undefined} relay={draft.mobile_relay ?? ""} savedRelay={current.mobile_relay ?? ""} onChange={value => update("mobile_relay",value)} onConfirm={onConfirm} />)}
             {section === "network" && (
               <>
+                <div className="settings-card">
+                  <div className="settings-row">
+                    <div className="settings-row-copy">
+                      <strong>{tr("出口方式")}</strong>
+                      <small>
+                        {(draft.egress_mode || "proxy") === "direct"
+                          ? tr("环境经本机网络出网，不需要代理节点。允许清单决定去向：默认可访问公网，到本机和局域网的连接一律拒绝。")
+                          : tr("环境的每条连接都经由内置核心和已导入的节点出网。需要固定出口地区，或要求流量必须经指定网关时用这种。")}
+                      </small>
+                    </div>
+                    <div className="settings-row-control">
+                      <InlineSelect
+                        aria-label={tr("出口方式")}
+                        value={draft.egress_mode || "proxy"}
+                        disabled={busy}
+                        onValueChange={(next) => update("egress_mode", next)}
+                      >
+                        <option value="direct">{tr("直连，不需要节点")}</option>
+                        <option value="proxy">{tr("经代理节点")}</option>
+                      </InlineSelect>
+                    </div>
+                  </div>
+                  <p className="field-help">
+                    {tr("两种方式下门禁行为一致：检查未通过就保持外网关闭。直连只是把出口从第三方节点换成本机网络，允许清单与门禁仍须同时放行。")}
+                  </p>
+                </div>
+                {(draft.egress_mode || "proxy") === "direct" && (
+                  <p className="field-help">{tr("当前为直连出口，下方的节点不参与出网。切回“经代理节点”后才会使用。")}</p>
+                )}
                 <ProxySettings
                   onDirty={setProxyDirty}
                   status={status}

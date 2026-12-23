@@ -909,7 +909,10 @@ func (s *Server) applyWithOptions(v savedProfile, validate, saveStaticDraft bool
 			}
 		}
 	}
-	if v.Config.RequireManagedProxy(s.profile) == nil {
+	// The exit rule is stored per node, so it is only recorded when a node is
+	// what carries the traffic. A direct environment has none: switching into
+	// direct egress must not be blocked by the node it no longer needs.
+	if !v.Config.DirectEgress() && v.Config.RequireManagedProxy(s.profile) == nil {
 		err = s.saveExitPolicyConfig(v.Config)
 	} else {
 		err = writePrivate(s.configPath, v.Config)

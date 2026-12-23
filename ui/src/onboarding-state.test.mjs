@@ -14,6 +14,18 @@ test("only an applied Warden node completes setup", () => {
   );
 });
 
+// Requiring an applied node is what made a first run impossible for anyone who
+// does not already have a proxy. A direct environment has no node to apply.
+test("direct egress completes setup with no node at all", () => {
+  for (const proxy of [{}, { active: false, selected: "" }, { active: true, selected: "node" }]) {
+    assert.equal(needsProxySetup({ egress_mode: "direct" }, {}, proxy), false);
+  }
+  // Proxy mode keeps the requirement, including when the mode is unset.
+  assert.equal(needsProxySetup({ egress_mode: "proxy" }, {}, {}), true);
+  assert.equal(needsProxySetup({}, {}, {}), true);
+  assert.equal(needsProxySetup(null, {}, {}), true);
+});
+
 test("setup offers restart for a changed environment and explicit recovery", () => {
   const base = { guest_system: "debian-13", vm_running: true, safety: { gate: { mode: "closed" } } };
   for (const state of [

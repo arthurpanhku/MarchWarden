@@ -1,5 +1,9 @@
 // Starting always requires a node applied by the Warden proxy manager.
-export function needsProxySetup(_settings, _status, proxy) {
+// A direct environment leaves on this machine's own network, so there is no
+// node to import or apply: requiring one is what made a first run impossible
+// for anyone who does not already have a proxy.
+export function needsProxySetup(settings, _status, proxy) {
+  if (settings?.egress_mode === "direct") return false;
   return !(proxy?.active && proxy?.selected);
 }
 
