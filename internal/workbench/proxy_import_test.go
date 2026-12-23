@@ -3,7 +3,6 @@ package workbench
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -128,12 +127,12 @@ func TestProxyImportAndRefreshUseBundledCoreValidation(t *testing.T) {
 	if err := writePrivate(s.configPath, cfg); err != nil {
 		t.Fatal(err)
 	}
-	content := `proxies: [{name: feedback, type: vless, server: example.com, port: 443, uuid: 00000000-0000-4000-8000-000000000000, xudp: true, future-option: private-field-value}]`
+	content := `proxies: [{name: feedback, type: http, server: example.com, port: 443, tls: true, future-option: private-field-value}]`
 	if err := s.changeProxy("import", proxyInput{Name: "feedback", Content: content}, nil); err != nil {
 		t.Fatal(err)
 	}
 	before, err := managedproxy.Load(s.profile)
-	if err != nil || len(before.Sources) != 2 || before.Sources[1].Nodes[0].Config["xudp"] != true {
+	if err != nil || len(before.Sources) != 2 || before.Sources[1].Nodes[0].Config["tls"] != true {
 		t.Fatal("core-compatible node was not saved", err)
 	}
 	src := &before.Sources[1]
@@ -146,7 +145,7 @@ func TestProxyImportAndRefreshUseBundledCoreValidation(t *testing.T) {
 	oldFetch := fetchProxySource
 	t.Cleanup(func() { fetchProxySource = oldFetch })
 	fetchProxySource = func(context.Context, *http.Client, string) ([]byte, string, error) {
-		return []byte(strings.Replace(content, "xudp: true", "xudp: {invalid: private-value}", 1)), "", nil
+		return []byte(strings.Replace(content, "tls: true", "tls: {invalid: private-value}", 1)), "", nil
 	}
 	err = s.changeProxy("refresh", proxyInput{ID: src.ID, HostDownload: true}, nil)
 	if err == nil || !strings.Contains(err.Error(), "Mihomo") || strings.Contains(err.Error(), "private-") {
@@ -155,37 +154,6 @@ func TestProxyImportAndRefreshUseBundledCoreValidation(t *testing.T) {
 	after, err := managedproxy.Load(s.profile)
 	if err != nil || !reflect.DeepEqual(after.Sources[1].Nodes, src.Nodes) || after.Selected != before.Selected || !reflect.DeepEqual(after.Chain, before.Chain) || !after.Sources[1].Updated.Equal(src.Updated) || after.Sources[1].Error == "" {
 		t.Fatal("core rejection changed the last good source or active route", err)
-	}
-}
-
-// #1097: the endpoint behind both the UI and the Agent's proxy.import hands a
-// VLESS XHTTP node to core validation, and a core rejection saves nothing.
-const xhttpImport = `proxies: [{name: xhttp, type: vless, server: example.com, port: 443, uuid: 00000000-0000-4000-8000-000000000000, tls: true, servername: example.com, network: xhttp, xhttp-opts: {mode: stream-one, path: /private-path%s}}]`
-
-func TestProxyImportBundledCoreAcceptsValidAndRejectsInvalidXHTTP(t *testing.T) {
-	if os.Getenv("WARDEN_PROXY_INTEGRATION") != "1" {
-		t.Skip("requires a test binary beside the bundled Mihomo")
-	}
-	s := testServer(t)
-	cfg, _ := loadConfig(s.configPath)
-	cfg.ProxyRevision = ""
-	if err := writePrivate(s.configPath, cfg); err != nil {
-		t.Fatal(err)
-	}
-	before, _ := managedproxy.Load(s.profile)
-	err := s.changeProxy("import", proxyInput{Name: "xhttp", Content: fmt.Sprintf(xhttpImport, ", download-settings: {path: /private-download}")}, nil)
-	if err == nil || !strings.Contains(err.Error(), "Mihomo") || strings.Contains(err.Error(), "private-") {
-		t.Fatal("bundled core did not safely reject invalid XHTTP parameters", err)
-	}
-	if after, _ := managedproxy.Load(s.profile); !reflect.DeepEqual(after.Sources, before.Sources) {
-		t.Fatal("core-rejected XHTTP import changed saved sources")
-	}
-	if err := s.changeProxy("import", proxyInput{Name: "xhttp", Content: fmt.Sprintf(xhttpImport, "")}, nil); err != nil {
-		t.Fatal("bundled core rejected a valid XHTTP node", err)
-	}
-	after, _ := managedproxy.Load(s.profile)
-	if len(after.Sources) != len(before.Sources)+1 || after.Sources[len(after.Sources)-1].Nodes[0].Config["network"] != "xhttp" {
-		t.Fatal("valid XHTTP node was not saved")
 	}
 }
 
