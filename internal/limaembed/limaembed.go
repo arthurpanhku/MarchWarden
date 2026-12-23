@@ -5,6 +5,7 @@ package limaembed
 
 import (
 	"context"
+	"github.com/containers/gvisor-tap-vsock/pkg/types"
 	"io"
 	"os"
 	"path/filepath"
@@ -26,12 +27,12 @@ import (
 	"github.com/lima-vm/lima/v2/pkg/osutil"
 	"github.com/lima-vm/sshocker/pkg/reversesshfs"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/diagnostics"
 	"github.com/arthurpanhku/Warden/internal/guard"
 	"github.com/arthurpanhku/Warden/internal/netguard"
 	"github.com/arthurpanhku/Warden/internal/state"
 	"github.com/arthurpanhku/Warden/internal/vmname"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 // Run runs args (os.Args[1:]) when they are a command Lima's libraries start
@@ -98,8 +99,15 @@ func Run(args []string) bool {
 		if err = cfg.RequireManagedProxy(filepath.Dir(path)); err != nil {
 			logrus.Fatal(err)
 		}
-		usernet.Names, usernet.Answered = nil, nil
-		dns.Names, dns.Answered = nil, nil
+		// With a proxy, the node decides what the guest reaches and the
+		// netguard name rules are not consulted. A direct environment has no
+		// node: the allowlist is what confines it, so its address and name
+		// rules stay in force alongside the gate.
+		if !cfg.DirectEgress() {
+			usernet.Names, usernet.Answered = nil, nil
+			dns.Names, dns.Answered = nil, nil
+		}
+		confine := func(gate types.Outbound) types.Outbound { return confineEgress(cfg.DirectEgress(), policy, gate) }
 		name := args[len(args)-1]
 		if name == vmname.Template+"-building" {
 			// The base builder installs trusted tooling before any project is
@@ -108,7 +116,7 @@ func Run(args []string) bool {
 			if err != nil {
 				logrus.Fatal(err)
 			}
-			usernet.Outbound, usernet.GuestDial = egress.Allows, egress.DialContext
+			usernet.Outbound, usernet.GuestDial = confine(egress.Allows), egress.DialContext
 			usernet.DNSExchange, dns.Exchange = egress.ExchangeDNS, egress.ExchangeDNS
 		} else {
 			gate, err := warden.NewEgressGate(cfg)
@@ -118,7 +126,7 @@ func Run(args []string) bool {
 			if stopGateControl, err = warden.StartGateControl(path, filepath.Join(string(st), "lima", name), gate); err != nil {
 				logrus.Fatal(err)
 			}
-			usernet.Outbound, usernet.GuestDial = gate.Allows, gate.DialContext
+			usernet.Outbound, usernet.GuestDial = confine(gate.Allows), gate.DialContext
 			usernet.DNSExchange, dns.Exchange = gate.ExchangeDNS, gate.ExchangeDNS
 		}
 		if err := cfg.RecordRunning(string(st), args[len(args)-1]); err != nil {

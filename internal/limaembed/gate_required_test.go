@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/diagnostics"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 // A Warden environment's host agent carries every connection of the guest

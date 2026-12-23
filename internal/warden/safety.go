@@ -12,7 +12,7 @@ import (
 
 // SafetyPolicyVersion changes when the mandatory evidence contract changes.
 // Reports authorize one running VM with one applied configuration.
-const SafetyPolicyVersion = "warden-safety/4"
+const SafetyPolicyVersion = "warden-safety/5"
 const SafetyReportLifetime = 24 * time.Hour
 
 // ErrReportExpired marks a report whose evidence was valid but has aged out.
@@ -49,7 +49,7 @@ type SafetyReport struct {
 }
 
 var requiredSafetyChecks = [...]string{
-	"egress_policy", "proxy_transport", "dns_transport", "guest_settings",
+	"egress_policy", "egress_transport", "dns_transport", "guest_settings",
 	"browser_settings", "filesystem_boundary", "management_boundary",
 	"fail_closed", "udp_policy", "ipv6_policy", "network_posture",
 }
@@ -105,7 +105,7 @@ func safetyCheckTitle(check SafetyCheck) string {
 		return check.Title
 	}
 	titles := map[string]string{
-		"egress_policy": "环境外出站约束", "proxy_transport": "代理连接", "dns_transport": "DNS 解析", "guest_settings": "系统时区与语言", "browser_settings": "浏览器时区与语言", "filesystem_boundary": "项目目录共享", "management_boundary": "宿主管理接口隔离", "fail_closed": "代理故障断网", "udp_policy": "UDP 出站约束", "ipv6_policy": "IPv6 出站约束", "network_posture": "出口符合网络策略",
+		"egress_policy": "环境外出站约束", "egress_transport": "出口连接", "dns_transport": "DNS 解析", "guest_settings": "系统时区与语言", "browser_settings": "浏览器时区与语言", "filesystem_boundary": "项目目录共享", "management_boundary": "宿主管理接口隔离", "fail_closed": "出口故障断网", "udp_policy": "UDP 出站约束", "ipv6_policy": "IPv6 出站约束", "network_posture": "出口符合网络策略",
 	}
 	if title := titles[check.ID]; title != "" {
 		return title

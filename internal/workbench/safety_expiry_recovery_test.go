@@ -21,7 +21,7 @@ func TestExpiredReportIsRecoverableButMismatchIsNot(t *testing.T) {
 		id       string
 		critical bool
 	}{
-		{"egress_policy", true}, {"proxy_transport", true}, {"dns_transport", true},
+		{"egress_policy", true}, {"egress_transport", true}, {"dns_transport", true},
 		{"guest_settings", true}, {"browser_settings", true}, {"filesystem_boundary", true},
 		{"management_boundary", true}, {"fail_closed", true}, {"udp_policy", true},
 		{"ipv6_policy", true}, {"network_posture", true},

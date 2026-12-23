@@ -154,13 +154,28 @@ func settingsView(c warden.Config, p Preferences) Settings {
 	}
 	p.BrowserHomeURL = browserHomeURL(p)
 	p.ClaudeTerminalCommand = claudeTerminalCommand(p)
-	return Settings{Preferences: p, DNSURL: c.DNSURL, DNSFallbackURLs: nonNil(c.DNS.FallbackURLs()), DNSPublicFallback: c.DNS.PublicFallback, DNSBootstrapURLs: nonNil(c.DNS.BootstrapURLs()), Timezone: c.Timezone, Locale: c.Locale, BrowserLanguage: c.BrowserLanguage, ExitPolicy: c.ExitPolicy.Normalized()}
+	return Settings{Preferences: p, DNSURL: c.DNSURL, DNSFallbackURLs: nonNil(c.DNS.FallbackURLs()), DNSPublicFallback: c.DNS.PublicFallback, DNSBootstrapURLs: nonNil(c.DNS.BootstrapURLs()), Timezone: c.Timezone, Locale: c.Locale, BrowserLanguage: c.BrowserLanguage, ExitPolicy: c.ExitPolicy.Normalized(), EgressMode: egressMode(c)}
+}
+
+// An unset mode reads back as the proxy it actually is, so a client never has
+// to know that the empty value and "proxy" mean the same thing.
+func egressMode(c warden.Config) string {
+	if c.DirectEgress() {
+		return "direct"
+	}
+	return "proxy"
 }
 func proposedSettings(input Settings, old warden.Config, profile string) (warden.Config, Preferences, error) {
 	if input.ExitPolicy == (warden.ExitPolicy{}) {
 		input.ExitPolicy = old.ExitPolicy
 	}
-	c := warden.Config{ProxyURL: old.ProxyURL, ProxyRevision: old.ProxyRevision, DNSURL: input.DNSURL, DNS: warden.NewDNSOptions(input.DNSFallbackURLs, input.DNSBootstrapURLs, input.DNSPublicFallback), Timezone: input.Timezone, Locale: input.Locale, BrowserLanguage: input.BrowserLanguage, ExitPolicy: input.ExitPolicy.Normalized()}
+	if input.EgressMode == "" {
+		input.EgressMode = old.EgressMode
+	}
+	if input.EgressMode == "proxy" {
+		input.EgressMode = ""
+	}
+	c := warden.Config{ProxyURL: old.ProxyURL, ProxyRevision: old.ProxyRevision, DNSURL: input.DNSURL, DNS: warden.NewDNSOptions(input.DNSFallbackURLs, input.DNSBootstrapURLs, input.DNSPublicFallback), Timezone: input.Timezone, Locale: input.Locale, BrowserLanguage: input.BrowserLanguage, ExitPolicy: input.ExitPolicy.Normalized(), EgressMode: input.EgressMode}
 	if err := c.Validate(); err != nil {
 		return c, input.Preferences, err
 	}

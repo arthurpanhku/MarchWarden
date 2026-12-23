@@ -67,7 +67,7 @@ test("all check titles in an isolation report are translated", () => {
   const catalog = JSON.parse(read("./locales/en.json"));
   const titles = [
     "环境外出站约束", "终端检测通道", "DNS 与解析约束", "系统时区与语言", "浏览器时区与语言",
-    "共享文件与宿主私有目录", "宿主管理接口", "代理故障关闭", "UDP 出站约束", "IPv6 出站约束",
+    "共享文件与宿主私有目录", "宿主管理接口", "出口故障关闭", "UDP 出站约束", "IPv6 出站约束",
     "出口符合网络策略", "第三方 IP 信誉",
   ];
   for (const title of titles) {

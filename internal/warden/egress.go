@@ -29,6 +29,10 @@ import (
 // Egress has one upstream and no direct fallback. It lives in the hostagent,
 // outside the VM. The guest never receives the upstream credentials.
 type Egress struct {
+	// direct sends every admitted connection out the machine's own network
+	// instead of through upstream. The allowlist still decides what may be
+	// dialed; only the path changes.
+	direct   bool
 	upstream *url.URL
 	dnsURLs  []string
 	// dnsPreferred is the endpoint that answered last, so a blocked primary
@@ -119,6 +123,7 @@ func NewEgress(c Config) (*Egress, error) {
 	}
 	u, _ := url.Parse(c.ProxyURL)
 	e := &Egress{
+		direct:           c.DirectEgress(),
 		upstream:         u,
 		dnsURLs:          c.DNSEndpoints(),
 		connect:          &net.Dialer{Timeout: 20 * time.Second, KeepAlive: 30 * time.Second},
@@ -191,6 +196,21 @@ func proxyConnectionError(ctx context.Context, action string, err error) error {
 	return usererror.Wrap(action, err, "请检查代理；请求不会改为直连。")
 }
 
+// A direct environment has no proxy to blame: the address was admitted by the
+// allowlist and the machine's own network could not reach it. Warden does not
+// retry through anything else.
+func directConnectionError(ctx context.Context, err error) error {
+	if ctx.Err() != nil {
+		err = ctx.Err()
+	} else if deadline, ok := ctx.Deadline(); ok && !time.Now().Before(deadline) {
+		var timeout net.Error
+		if errors.As(err, &timeout) && timeout.Timeout() {
+			err = errors.Join(context.DeadlineExceeded, err)
+		}
+	}
+	return usererror.Wrap("经本机网络直接连接目标失败", err, "请检查本机网络；Warden 不会改用其他出口。")
+}
+
 // DialContext is used for all guest TCP connections and DoH. DNS names are
 // passed to the proxy without resolving them on the host.
 func (e *Egress) DialContext(ctx context.Context, network, addr string) (net.Conn, error) {
@@ -199,6 +219,15 @@ func (e *Egress) DialContext(ctx context.Context, network, addr string) (net.Con
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
+	if e.direct {
+		// The allowlist already admitted this address; dial it as-is. No
+		// third-party proxy sees the traffic and none is required to run.
+		c, err := e.connect.DialContext(ctx, "tcp", addr)
+		if err != nil {
+			return nil, directConnectionError(ctx, err)
+		}
+		return c, nil
+	}
 	if strings.HasPrefix(e.upstream.Scheme, "socks5") {
 		var auth *proxy.Auth
 		if e.upstream.User != nil {

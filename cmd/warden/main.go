@@ -677,12 +677,19 @@ func run() int {
 		err := checkProxyTransport(ctx, filepath.Dir(path), cfg)
 		cancel()
 		if err != nil {
+			if cfg.DirectEgress() {
+				return fail(fmt.Errorf("direct egress check failed (no proxy fallback): %w", err))
+			}
 			return fail(fmt.Errorf("proxy transport check failed (no direct fallback): %w", err))
 		}
+		path := "Proxy transport OK."
+		if cfg.DirectEgress() {
+			path = "Direct egress OK: traffic leaves on this machine's network, confined by the allowlist."
+		}
 		if warden.ContainerOnly {
-			fmt.Println("Proxy transport OK. Container traffic still requires network acceptance checks.")
+			fmt.Println(path + " Container traffic still requires network acceptance checks.")
 		} else {
-			fmt.Println("Proxy transport OK. Guest traffic still requires VM acceptance checks.")
+			fmt.Println(path + " Guest traffic still requires VM acceptance checks.")
 		}
 		return 0
 	}

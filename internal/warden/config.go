@@ -32,9 +32,20 @@ type Config struct {
 	Locale          string                `json:"locale"`
 	BrowserLanguage string                `json:"browser_language"`
 	ExitPolicy      ExitPolicy            `json:"exit_policy"`
+	// EgressMode is how the environment reaches the internet. Empty and
+	// "proxy" both mean every connection goes through ProxyURL, which is what
+	// profiles written before this field expect. "direct" sends connections
+	// out the machine's own network instead, confined by the netguard
+	// allowlist: no third-party proxy is needed to run Warden at all.
+	EgressMode string `json:"egress_mode,omitempty"`
 	// DNS holds backup and bootstrap resolvers from dns.json beside this file.
 	DNS DNSOptions `json:"-"`
 }
+
+// DirectEgress reports whether this environment leaves the machine directly.
+// An unset mode stays on the proxy so an existing profile keeps its behaviour
+// and its configuration fingerprint.
+func (c Config) DirectEgress() bool { return c.EgressMode == "direct" }
 
 func DefaultConfig() Config {
 	return Config{ProxyURL: "socks5://127.0.0.1:17896", DNSURL: "https://1.1.1.1/dns-query", Timezone: "Etc/UTC", Locale: "en_US.UTF-8", BrowserLanguage: "en-US"}
@@ -68,6 +79,33 @@ func Load(path string) (Config, error) {
 }
 
 func (c Config) Validate() error {
+	if c.EgressMode != "" && c.EgressMode != "proxy" && c.EgressMode != "direct" {
+		return errors.New("egress mode must be proxy or direct")
+	}
+	if err := c.validateEgressEndpoint(); err != nil {
+		return err
+	}
+	if _, err := validDoH(c.DNSURL); err != nil {
+		return err
+	}
+	if err := c.DNS.Validate(); err != nil {
+		return err
+	}
+	if c.Timezone == "" || c.Timezone == "Local" {
+		return errors.New("timezone must be an explicit IANA name, e.g. Etc/UTC")
+	}
+	if _, err := time.LoadLocation(c.Timezone); err != nil {
+		return errors.New("unknown warden timezone")
+	}
+	return c.validateRest()
+}
+
+// A direct environment has no proxy endpoint to check. ProxyURL may still hold
+// the last configured value; it is simply unused until the mode changes back.
+func (c Config) validateEgressEndpoint() error {
+	if c.DirectEgress() {
+		return nil
+	}
 	u, err := url.Parse(c.ProxyURL)
 	if err != nil || u == nil {
 		return errors.New("invalid proxy URL")
@@ -86,18 +124,10 @@ func (c Config) Validate() error {
 	if u.Path != "" || u.RawQuery != "" || u.Fragment != "" {
 		return errors.New("proxy URL must not contain a path, query or fragment")
 	}
-	if _, err := validDoH(c.DNSURL); err != nil {
-		return err
-	}
-	if err := c.DNS.Validate(); err != nil {
-		return err
-	}
-	if c.Timezone == "" || c.Timezone == "Local" {
-		return errors.New("timezone must be an explicit IANA name, e.g. Etc/UTC")
-	}
-	if _, err := time.LoadLocation(c.Timezone); err != nil {
-		return errors.New("unknown warden timezone")
-	}
+	return nil
+}
+
+func (c Config) validateRest() error {
 	if !regexp.MustCompile(`^[A-Za-z]{2,3}_[A-Za-z]{2,3}\.UTF-8$`).MatchString(c.Locale) {
 		return errors.New("locale must have the form en_US.UTF-8")
 	}

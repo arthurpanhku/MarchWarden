@@ -147,7 +147,7 @@ func TestInitializationCompletionRequiresReadyGuestAndCurrentNetworkEvidence(t *
 		t.Fatal(err)
 	}
 	report := warden.SafetyReport{Policy: warden.SafetyPolicyVersion, ID: "initialization", RunID: "test-vm", CheckID: "test-check", Configuration: cfg.Fingerprint(), CreatedAt: time.Now()}
-	for _, id := range []string{"egress_policy", "proxy_transport", "dns_transport", "guest_settings", "browser_settings", "filesystem_boundary", "management_boundary", "fail_closed", "udp_policy", "ipv6_policy", "network_posture"} {
+	for _, id := range []string{"egress_policy", "egress_transport", "dns_transport", "guest_settings", "browser_settings", "filesystem_boundary", "management_boundary", "fail_closed", "udp_policy", "ipv6_policy", "network_posture"} {
 		report.Checks = append(report.Checks, warden.SafetyCheck{ID: id, Critical: true, State: warden.CheckPassed, Evidence: "isolated test", CheckedAt: report.CreatedAt})
 	}
 	s.safety.Gate = &warden.GateStatus{Mode: warden.GateOpen, PolicyVerified: true, RunID: report.RunID, Configuration: cfg.Fingerprint(), Until: time.Now().Add(time.Minute), Report: &report}

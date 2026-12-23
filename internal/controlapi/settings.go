@@ -60,6 +60,10 @@ type Settings struct {
 	Locale            string            `json:"locale"`
 	BrowserLanguage   string            `json:"browser_language"`
 	ExitPolicy        exitpolicy.Policy `json:"exit_policy"`
+	// EgressMode is "proxy" (the default) or "direct". Direct sends the
+	// environment's traffic out this machine's own network, confined by the
+	// netguard allowlist, so no proxy node is needed to run Warden.
+	EgressMode string `json:"egress_mode"`
 }
 
 type AppearanceFonts struct {

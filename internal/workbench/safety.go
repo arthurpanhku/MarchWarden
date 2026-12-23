@@ -1183,7 +1183,7 @@ func (s *Server) runSafetyCheck() (returned error) {
 			_ = diagnostics.New(s.profile).Record(level, "safety", fmt.Sprintf("check_started=%s check=%s state=%s critical=%t evidence=%s remedy=%s operation_error=%v", report.CreatedAt.UTC().Format(time.RFC3339Nano), check.ID, check.State, check.Critical, check.Evidence, check.Remedy, returned))
 		}
 	}
-	for _, item := range [][2]string{{"egress_policy", "环境外出站约束"}, {"proxy_transport", "终端检测通道"}, {"dns_transport", "DNS 与解析约束"}, {"guest_settings", "系统时区与语言"}, {"browser_settings", "浏览器时区与语言"}, {"filesystem_boundary", "共享文件与宿主私有目录"}, {"management_boundary", "宿主管理接口"}, {"fail_closed", "代理故障关闭"}, {"udp_policy", "UDP 出站约束"}, {"ipv6_policy", "IPv6 出站约束"}, {"network_posture", "出口符合网络策略"}} {
+	for _, item := range [][2]string{{"egress_policy", "环境外出站约束"}, {"egress_transport", "终端检测通道"}, {"dns_transport", "DNS 与解析约束"}, {"guest_settings", "系统时区与语言"}, {"browser_settings", "浏览器时区与语言"}, {"filesystem_boundary", "共享文件与宿主私有目录"}, {"management_boundary", "宿主管理接口"}, {"fail_closed", "出口故障关闭"}, {"udp_policy", "UDP 出站约束"}, {"ipv6_policy", "IPv6 出站约束"}, {"network_posture", "出口符合网络策略"}} {
 		report.Checks = append(report.Checks, warden.SafetyCheck{ID: item[0], Title: item[1], Critical: true, State: warden.CheckUnknown, Evidence: "尚未取得证据", Remedy: "完成检测后查看结果；未知项目不会自动通过", CheckedAt: report.CreatedAt})
 	}
 	set := func(id string, result warden.CheckState, evidence, remedy string) {
@@ -1310,7 +1310,11 @@ func (s *Server) runSafetyCheck() (returned error) {
 		return err
 	}
 	if network.proxyVerified {
-		set("proxy_transport", warden.CheckPassed, "终端请求经过 环境网络层的固定检测通道，并由指定代理完成 HTTPS 出口查询；未放开任意网站", "")
+		evidence := "终端请求经过 环境网络层的固定检测通道，并由指定代理完成 HTTPS 出口查询；未放开任意网站"
+		if cfg.DirectEgress() {
+			evidence = "终端请求经过 环境网络层的固定检测通道，并经本机网络完成 HTTPS 出口查询；去向由允许清单裁决，未放开任意网站"
+		}
+		set("egress_transport", warden.CheckPassed, evidence, "")
 	} else {
 		evidence := fmt.Sprintf("环境未能完成代理出口查询（检测通道 HTTP %d），尚不能确认代理连接可用", network.Egress.Status)
 		if detail := diagnosticFailureDetail(network.Egress); detail != "" {
@@ -1322,7 +1326,7 @@ func (s *Server) runSafetyCheck() (returned error) {
 		if network.err != nil {
 			evidence = usererror.Display("读取代理检测结果", network.err, "请确认环境仍在运行。").Error()
 		}
-		set("proxy_transport", warden.CheckUnknown, evidence, "在网络与代理设置中确认节点已应用并能连接；再重新检测")
+		set("egress_transport", warden.CheckUnknown, evidence, "确认出口可用：代理模式下检查节点是否已应用，直连模式下检查本机网络与允许清单；再重新检测")
 	}
 	dnsBypass, dnsBypassConfirmed := dnsBypassIssue(boundary)
 	dnsConstrained := boundaryErr == nil && !boundary.PublicDNSAnswered && after.Counters.DNSDenied > state.Counters.DNSDenied && dnsBypass == ""

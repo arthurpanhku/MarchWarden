@@ -258,7 +258,7 @@ func grantTestGate(t *testing.T, gate *warden.EgressGate) {
 	t.Helper()
 	state := gate.Status()
 	report := warden.SafetyReport{Policy: warden.SafetyPolicyVersion, ID: "tool-update-test", RunID: state.RunID, CheckID: state.CheckID, Configuration: state.Configuration, CreatedAt: time.Now()}
-	for _, id := range []string{"egress_policy", "proxy_transport", "dns_transport", "guest_settings", "browser_settings", "filesystem_boundary", "management_boundary", "fail_closed", "udp_policy", "ipv6_policy", "network_posture"} {
+	for _, id := range []string{"egress_policy", "egress_transport", "dns_transport", "guest_settings", "browser_settings", "filesystem_boundary", "management_boundary", "fail_closed", "udp_policy", "ipv6_policy", "network_posture"} {
 		report.Checks = append(report.Checks, warden.SafetyCheck{ID: id, Title: id, Critical: true, State: warden.CheckPassed, Evidence: "synthetic isolated fixture", CheckedAt: report.CreatedAt})
 	}
 	if err := gate.Grant(report); err != nil {
