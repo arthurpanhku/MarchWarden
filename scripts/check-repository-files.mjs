@@ -7,7 +7,7 @@ const localFiles = new Set([
   "docs/public-releases.md", "docs/releasing.md", "patches/README.md",
   "third_party/SOURCES", "scripts/third-party-sync",
   "tools/tailnet/README.md",
-  "www/README.md", "internal/exitpolicy/data/README.md",
+  "www/README.md",
   "ui/vendor/novnc/README.warden.md", "ui/vendor/novnc/vendor/pako/README.md",
 ]);
 const localDirectories = [
