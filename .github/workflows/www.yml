@@ -37,10 +37,14 @@ jobs:
         with:
           node-version: 24
       - name: Download public assets and verify SHA-256
+        id: assets
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: node www/scripts/sync-release.mjs --tag "$RELEASE_TAG" --output "$RUNNER_TEMP/release.json" --archive-directory "$RUNNER_TEMP/release"
+      # A source-only release has no application to validate. Every release
+      # that does ship one is still verified before the site mentions it.
       - name: Verify the shipped macOS application
+        if: steps.assets.outputs.binaries == 'true'
         run: bash scripts/verify-macos-release.sh "$RUNNER_TEMP/release"
   build:
     needs: verify-release

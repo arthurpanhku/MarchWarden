@@ -1,7 +1,7 @@
 // Public downloads and metadata stay anonymous, including the manifest fallback.
 import { createHash } from 'node:crypto';
 import { createWriteStream, realpathSync } from 'node:fs';
-import { mkdir, writeFile, rm } from 'node:fs/promises';
+import { appendFile, mkdir, writeFile, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Readable, Transform } from 'node:stream';
@@ -69,6 +69,12 @@ export async function publicManifestRelease(tag, fetchImpl = fetch) {
   const release = { tag_name: tag, draft: false, prerelease: version.includes('-'), assets };
   releaseAssets(release);
   return release;
+}
+
+// The distributable names a release carries. None of them means the release
+// publishes source only; it does not mean a check was skipped.
+function sourceOnly(release) {
+  return (release.assets || []).filter(asset => /^Warden-.+\.(?:dmg|exe|deb|apk)$/.test(asset.name));
 }
 
 export function releaseAssets(release) {
@@ -266,6 +272,19 @@ async function main() {
   let releases;
   if (values.tag) {
     release = await (await request(`${apiURL}/tags/${encodeURIComponent(values.tag)}`)).json();
+    // A source-only release publishes no application at all. Recognise that by
+    // the absence of every distributable name, never by a failed check: an
+    // asset that exists but is incomplete, oversized or served from another
+    // repository still has to fail, because that is the supply-chain check.
+    if (!release.draft && !sourceOnly(release).length) {
+      const output = resolve(values.output);
+      await mkdir(dirname(output), { recursive: true });
+      await writeFile(output, `${JSON.stringify({ version: '', releaseURL: release.html_url || `${repoURL}/releases`, platforms: {} }, null, 2)}\n`);
+      console.log(`Website download: ${release.tag_name} publishes source only`);
+      if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'binaries=false\n');
+      return;
+    }
+    if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'binaries=true\n');
     releases = values['archive-directory'] ? [release] : taggedReleaseAndOlder(release);
   } else {
     releases = await publishedReleases();
