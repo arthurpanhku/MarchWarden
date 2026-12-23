@@ -180,7 +180,7 @@ sys.exit(subprocess.call([str(compiler), *arguments]))
     if ($node) {
         $copyProbe = Join-Path $root '中文 路径/licenses'
         Assert-NodeFileCopy $node (Split-Path $PSScriptRoot -Parent) $copyProbe
-        if (-not (Test-Path -LiteralPath (Join-Path $copyProbe 'exit-country-data') -PathType Container)) {
+        if (-not (Test-Path -LiteralPath (Join-Path $copyProbe 'novnc/docs') -PathType Container)) {
             throw 'The Node preflight did not exercise the recursive directory copy.'
         }
     }

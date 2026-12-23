@@ -14,6 +14,11 @@ mkdirSync(target, { recursive: true });
 for (const file of ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES"]) {
   cpSync(join(root, file), join(target, file));
 }
+// Issue #1525: the selected Node must manage a recursive fs.cpSync in this
+// output tree — under a non-ASCII path — before QEMU is involved. The probe
+// copies novnc's licence documents, which the full run copies anyway, so the
+// preflight exercises the real call rather than a stand-in.
+cpSync(join(root, "ui/vendor/novnc/docs"), join(target, "novnc", "docs"), { recursive: true });
 if (preflight) process.exit(0);
 const lock = JSON.parse(readFileSync(join(root, "ui/package-lock.json"), "utf8"));
 const notices = [];
