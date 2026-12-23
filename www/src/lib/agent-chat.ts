@@ -604,7 +604,7 @@ function citation(src: Source, id: number, inline: boolean): HTMLElement {
   }
   if (url.protocol !== "https:") return el("span", cls, prefix);
   const guide =
-    url.hostname === "claude-cage.com" &&
+    url.hostname === "arthurpanhku.me" &&
     guides.find((g) => g.path === url.pathname);
   if (guide) {
     const section = guide.sections.find((h) => h[0] === src.title);

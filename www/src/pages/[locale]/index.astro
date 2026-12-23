@@ -2,7 +2,7 @@
 import WardenHome from '../../components/WardenHome.astro';
 import { languages } from '../../i18n/warden';
 export function getStaticPaths() {
-  return languages.filter(language => language.code !== 'zh').map(language => ({ params: { locale: language.code }, props: { locale: language.code } }));
+  return languages.filter(language => language.code !== 'en').map(language => ({ params: { locale: language.code }, props: { locale: language.code } }));
 }
 const { locale } = Astro.props;
 ---

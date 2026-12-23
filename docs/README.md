@@ -1,10 +1,10 @@
 # Warden 文档入口
 
-Warden 为 Claude 及相关程序提供轻量化的本地 Debian 13 隔离环境，并通过开放插件市场（**插件 = MCP + 扩展**）让 Claude 安全、受控地调用本机能力、定制工作台页面。首次使用 Warden，从安装与代理配置开始；已有环境遇到问题时，直接查故障恢复。公开安装包与版本验收范围见 [GitHub Releases](https://github.com/arthurpanhku/Warden/releases)，产品介绍见[项目主页](https://claude-cage.com/)。
+Warden 为 Claude 及相关程序提供轻量化的本地 Debian 13 隔离环境，并通过开放插件市场（**插件 = MCP + 扩展**）让 Claude 安全、受控地调用本机能力、定制工作台页面。首次使用 Warden，从安装与代理配置开始；已有环境遇到问题时，直接查故障恢复。公开安装包与版本验收范围见 [GitHub Releases](https://github.com/arthurpanhku/Warden/releases)，产品介绍见[项目主页](https://arthurpanhku.me/Warden/)。
 
 ## 使用与反馈
 
-面向日常使用的[官网使用文档](https://claude-cage.com/docs/)提供分类目录、全文搜索和章节链接。内容源位于 [guide/](guide/index.md)，包括插件市场、多账号、浏览器、手机、云端、设置与排障；下表保留安装、插件、平台说明与维护资料的直接入口。
+面向日常使用的[官网使用文档](https://arthurpanhku.me/Warden/docs/)提供分类目录、全文搜索和章节链接。内容源位于 [guide/](guide/index.md)，包括插件市场、多账号、浏览器、手机、云端、设置与排障；下表保留安装、插件、平台说明与维护资料的直接入口。
 
 | 你要做什么 | 从这里开始 |
 |---|---|

@@ -4,7 +4,7 @@
   "description": "Install Warden and run its isolated Claude Code from your terminal",
   "license": "MIT",
   "repository": "github:arthurpanhku/Warden",
-  "homepage": "https://claude-cage.com/",
+  "homepage": "https://arthurpanhku.me/Warden/",
   "engines": {
     "node": ">=20"
   },

@@ -45,7 +45,7 @@ Warden 日常以普通用户运行。不要用 `sudo warden-desktop` 启动工�
 
 ## 安装并开始工作
 
-在[项目主页](https://claude-cage.com/#download)点击“下载应用”并选择 Linux。从对应 Release 下载 `Warden-<版本>-linux-amd64.deb` 与 `SHA256SUMS`，核对该文件的 SHA-256 后安装。只有对应 Release 提供安装包时，才执行下面的安装命令：
+在[项目主页](https://arthurpanhku.me/Warden/#download)点击“下载应用”并选择 Linux。从对应 Release 下载 `Warden-<版本>-linux-amd64.deb` 与 `SHA256SUMS`，核对该文件的 SHA-256 后安装。只有对应 Release 提供安装包时，才执行下面的安装命令：
 
 ```sh
 sudo apt install ./Warden-<版本>-linux-amd64.deb

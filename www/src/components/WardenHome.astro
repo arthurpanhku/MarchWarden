@@ -19,25 +19,19 @@ const downloads = published.platforms;
 const base = import.meta.env.BASE_URL;
 const repo = 'https://github.com/arthurpanhku/Warden';
 const guideLabels: Record<WardenLocale, string> = {
-  zh: '使用文档', 'zh-TW': '使用文件 · 中文', ru: 'Документация · 中文', ar: 'الدليل · 中文', fa: 'راهنما · 中文',
-  ko: '사용 문서 · 中文', es: 'Documentación · 中文', my: 'လမ်းညွှန် · 中文', be: 'Дакументацыя · 中文',
-  ps: 'لارښود · 中文', prs: 'راهنما · 中文', am: 'መመሪያ · 中文', so: 'Hagaha · 中文', ti: 'መምርሒ · 中文', fr: 'Documentation · 中文',
+  en: 'Documentation', zh: '使用文档',
 };
 const guideLabel = guideLabels[locale];
 const pluginGuideLabels: Record<WardenLocale, string> = {
-  zh: '插件与插件市场', 'zh-TW': '外掛與外掛市場', ru: 'Плагины и магазин · 中文', ar: 'الإضافات والسوق · 中文', fa: 'افزونه‌ها و بازار · 中文',
-  ko: '플러그인 및 마켓 · 中文', es: 'Plugins y mercado · 中文', my: 'Plugin စျေးကွက် · 中文', be: 'Плагіны і крама · 中文',
-  ps: 'پلګینونه او بازار · 中文', prs: 'افزونه‌ها و بازار · 中文', am: 'ፕለጊኖች እና ገበያ · 中文', so: 'Plugins iyo suuqa · 中文', ti: 'ፕለጊናትን ዕዳጋን · 中文', fr: 'Plugins et marché · 中文',
+  en: 'Plugins and the plugin market', zh: '插件与插件市场',
 };
 const pluginGuideLabel = pluginGuideLabels[locale];
 const marketNavLabels: Record<WardenLocale, string> = {
-  zh: '插件市场', 'zh-TW': '外掛市場', ru: 'Плагины', ar: 'الإضافات', fa: 'افزونه‌ها',
-  ko: '플러그인', es: 'Plugins', my: 'Plugins', be: 'Плагіны',
-  ps: 'پلګینونه', prs: 'افزونه‌ها', am: 'ፕለጊኖች', so: 'Plugins', ti: 'ፕለጊናት', fr: 'Plugins',
+  en: 'Plugins', zh: '插件市场',
 };
 const marketNavLabel = marketNavLabels[locale];
 const pluginsRepo = 'https://github.com/Lee-xeo/cage-plugins';
-const docHref = (href: string) => href.replace('https://claude-cage.com/docs/', `${base}docs/`);
+const docHref = (href: string) => href.replace('https://arthurpanhku.me/Warden/docs/', `${base}docs/`);
 const platforms = [
   { name: 'macOS', icon: 'apple', requirements: 'Apple Silicon · macOS 14+', format: '.dmg',
     url: downloads.macos?.downloadURL, version: downloads.macos?.version, notes: downloads.macos?.releaseURL, guideURL: `${repo}/blob/main/docs/getting-started.md` },
@@ -57,7 +51,7 @@ const platforms = [
     guideURL: `${base}docs/mobile/` },
 // The Intel Mac entry appears once a release publishes its package.
 ].filter(platform => platform.name !== 'macOS Intel' || platform.url);
-const pathFor = (code: WardenLocale) => `${base}${code === 'zh' ? '' : `${code}/`}`;
+const pathFor = (code: WardenLocale) => `${base}${code === 'en' ? '' : `${code}/`}`;
 const canonical = new URL(pathFor(locale), Astro.site);
 ---
 <!doctype html>
@@ -124,7 +118,7 @@ const canonical = new URL(pathFor(locale), Astro.site);
 
     <section class="license wrap"><h2>{c.licenseTitle}</h2><p>{c.licenseText}</p></section>
   </main>
-  <footer class="wrap"><a class="brand" href={pathFor(locale)}><img src={`${base}warden-icon.png`} width="28" height="28" alt="" />Warden</a><div><a href={`${base}plugins/`}>{marketNavLabel}</a><a href={`${base}docs/`}>{guideLabel}</a><a href={repo}>GitHub ↗</a><a href={`${repo}/blob/main/${locale === 'zh' ? 'README.md' : `README.${locale}.md`}`}>README ↗</a><a href={`${base}privacy/`}>{locale === 'zh' || locale === 'zh-TW' ? '统计与隐私' : 'Privacy'}</a></div><small>{c.independent}</small></footer>
+  <footer class="wrap"><a class="brand" href={pathFor(locale)}><img src={`${base}warden-icon.png`} width="28" height="28" alt="" />Warden</a><div><a href={`${base}plugins/`}>{marketNavLabel}</a><a href={`${base}docs/`}>{guideLabel}</a><a href={repo}>GitHub ↗</a><a href={`${repo}/blob/main/${locale === 'zh' ? 'README.zh-CN.md' : 'README.md'}`}>README ↗</a><a href={`${base}privacy/`}>{locale === 'zh' ? '统计与隐私' : 'Privacy'}</a></div><small>{c.independent}</small></footer>
   <dialog class="download-dialog" aria-labelledby="platform-title">
     <div class="dialog-heading"><h2 id="platform-title">{c.platformLabel}</h2><form method="dialog"><button class="dialog-close" aria-label={c.closeLabel}>×</button></form></div>
     <div class="platform-options">{platforms.map(platform => <article class="platform-option" data-platform={platform.name}>
