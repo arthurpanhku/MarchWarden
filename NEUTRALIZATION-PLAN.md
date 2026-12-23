@@ -110,10 +110,10 @@ npm --prefix ui ci --include=dev --no-audit --no-fund && npm run --prefix ui lin
 | 三 协议集 13→4 | ✅ 完成 | 删 3,840 行；修 1 处自造 API 契约问题 |
 | 四 地理策略 + 检查项 | ✅ 完成 | 删 6,739 行；修 1 处改名遗留 |
 | 四补 时区/语言随出口同步 | ✅ 完成 | 删 534 行；修 1 处阶段四自造缺陷 |
-| 五 账号轮换 | 待办 | — |
+| 五 账号轮换 | ✅ 完成 | 删 3,892 行；纠正计划里 3 处误判 |
 | 六 移动端（可选） | 待办 | — |
 
-一～四阶段（含补）合计：148 文件，+743 / −15,683 行。
+一～五阶段合计：192 文件，+215 / −19,575 行。
 静态验证：`go test ./...` 全过 · `go vet ./...` 干净 · eslint 干净 ·
 前端 523 个单测全过 · `npm run build` 通过（22 项资源校验）·
 CLI 冒烟（version / help / init / agent capabilities，102 个 operations）通过 ·
@@ -427,26 +427,69 @@ Warden 无法确认网络环境就不放行。只有已配置的策略才产生 
 
 ---
 
-## 阶段五：账号轮换
+## 阶段五：账号轮换 ✅
 
 **理由**：席位管理中性，但"同一会话切换账号接续历史"是轮换。
 
-| 项目 | 数据 |
+### 轮换由四件事组成，全部移除
+
+| 项 | 证据 |
 |---|---|
-| 体量 | 1,446 行 |
-| 测试钉住 | 4 个测试文件 |
+| **按额度轮转分配** | `pickClaudeAccount` 的注释："从上次分配的下一个账号开始；在合格账号中优先选活跃会话少的，然后选已知剩余额度窗口最大的"。连同 `allocateClaudeAccount`、`claudeScheduling`（balanced/sequential）、`readClaudeGuestQuotas`、项目亲和一并删除 |
+| **跨账号接续会话** | `claude_switch.go` 整份（532 行）。`maybeSwitchClaudeAccount` 会在当前账号触顶时把**运行中的会话**挪到同组里还有余额的账号 |
+| **逐账号额度轮询** | `claude_accounts_usage.go`（305 行）、`claudeQuota` / `claudeWindow`、`headroom`（读服务商的 5 小时 / 7 天限额窗口剩余百分比）、`mergeQuota` |
+| **`HandoffGroup`** | 授权跨账号转移的分组，及其 UI 表单与 API 字段 |
 
-- `internal/workbench/token_usage.go` / `token_usage.py` / 相关测试 —— 删
-- `internal/workbench/claude_accounts_usage.go` —— 删
-- `internal/workbench/account_epoch.go` —— 评估后删或改
-- `internal/workbench/account_recovery.go` —— 保留"恢复"，删"换账号接续"
-- API：`/api/token-usage`
-- UI：`ui/src/token-usage.jsx` / `.css` / `.mjs` + 测试
+共 44 文件，+215 / −3,892 行（含文档）。
 
-**保留**：多身份 profile 管理本身（团队每人一个账号是正当场景），
-只删"额度查看 + 自动分配 + 跨账号接续"。
+### 计划里三处误判，已纠正
 
-验证：`go test ./internal/workbench/`
+- **`account_epoch.go` 只有 5 行**，是"防止操作从后续解锁窃取权限"的安全机制，
+  与轮换无关。计划写"评估后删或改" —— **整份保留**。按文件名判断是错的。
+- **`account_recovery.go` 整份是恢复密钥与重置口令**，里面没有"换账号接续"。
+  计划写"保留恢复，删换账号接续" —— **整份保留**。
+- **`token_usage.go` / `token_usage.py`（642 行）读的是本机自有的用量计数**
+  （`~/.local/share/workbench` 下的会话文件，像 ccusage），**不参与账号选择**
+  （已验证）。计划写"删" —— **保留**：运维知道自己花了多少 Token 是正当需要。
+
+### 保留
+
+具名多账户及其显式选择、登录登出、按账号的 profile 隔离、重复身份检测、
+身份变更报告（标为 changed 而非静默改绑）、账号列表顺序（降为显示顺序）。
+
+### 发现
+
+- **`accountRegionOverrides` 在生产代码里零调用者**，只有测试在用 ——
+  按账号逐节点覆盖时区语言早已是死代码（阶段四补已删其读取方）。
+- **按账号设置代理路由已被 `errUnsupportedAccountNetwork` 拒绝**，
+  `ProxyNodeID` 上游注释写着"仅保留在磁盘上，所有客户端继承环境网络"。
+  删它属死代码清理不属中性化，**不在本阶段范围**，记备查。
+- **显式选择不做实时探测**（`codeSelection` 把验证留给启动器）。
+  原测试里"选择已消失的默认身份会失败"这条，是 `auto` 路径独有的性质；
+  改写后由面板的探测承担，并把"失败的实时检查应报告为 unavailable"
+  拆成独立测试 `TestClaudeDefaultDetectionReportsAFailedLiveCheck`。
+
+### 过程中两次自造失误
+
+- 用简单的 `cat ui/src/*.jsx` 扫描判定"孤儿词条"，误删 **667 个** en.json 键 ——
+  该扫描没覆盖 `ui/src/mobile-cli/`、`backendMessageKeys`、移动端词表。
+  已还原，只补新增的 10 条译文。**教训与阶段四补的 `sort_keys` 同类：
+  改词表前先确认扫描覆盖面。**
+- `ui/src/mobile-cli/` 子目录没被 `ui/src/*.jsx` 扫到，漏删一处
+  `SessionAccount` 引用，`npm run build` 报 UNRESOLVED_IMPORT 才发现。
+
+### 已知残留
+
+冒烟脚本里还有若干 mock 响应带 `scheduling` / `switch_policy` 字段（UI 会忽略，
+惰性），以及 `account-privacy-smoke.mjs` 两处指向已删会话换账号界面的定位。
+本机没有 Playwright（装它要下载浏览器），**这些脚本未运行**，
+需要在有 Playwright 的机器上重跑。`docs/releases/` 为历史记录，不改写。
+
+### 验证
+
+`go vet ./...` 干净 · Go 两个模块 0 失败 · eslint 干净 ·
+前端 523 个单测全过 · `npm run build` 通过（22 项资源校验）·
+文档相对链接 0 失效。
 
 ---
 

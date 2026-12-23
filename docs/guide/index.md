@@ -26,7 +26,7 @@ macOS、Windows 和 Linux 上统一运行同一个轻量化 Debian 13 环境，�
 2. 在[网络与代理](network.md)中导入自己的节点，应用代理后启动环境，等待关键检查通过。
 3. 按[项目、终端与文件](workbench.md)打开一个项目，在 Warden 内完成 Claude Code 授权，发出第一条消息。
 4. 需要让 Claude 使用本机桌面、文档、本地软件，或为工作台增加扩展页面时，打开侧栏的[插件与插件市场](plugins.md)。
-5. 有多个 Claude 订阅时，继续配置[多账号与额度](accounts.md)。希望离开电脑后继续处理任务，可查看[手机连接与远程会话](mobile.md)。
+5. 有多个 Claude 订阅时，继续配置[多账号](accounts.md)。希望离开电脑后继续处理任务，可查看[手机连接与远程会话](mobile.md)。
 
 ## 按你想做的事查找
 
@@ -38,7 +38,7 @@ macOS、Windows 和 Linux 上统一运行同一个轻量化 Debian 13 环境，�
 | 导入订阅、连接住宅代理、设置出口规则 | [网络与代理](network.md) |
 | 打开项目、启动 Claude 终端、传文件与截图 | [项目、终端与文件](workbench.md) |
 | 在本机项目目录使用 `warden claude` 或按名称选择账号，传入 Claude Code 参数、管道或恢复会话 | [本机终端命令与示例](workbench.md#在本机终端使用-claude-code) |
-| 添加多个订阅、查看额度、分配或接续会话 | [多账号与额度](accounts.md) |
+| 添加多个订阅、为会话指定账号 | [多账号](accounts.md) |
 | 收藏网页、分开使用多个账号、清理 Cookie、安装扩展 | [浏览器与网站数据](browser.md) |
 | 在 Warden 内使用 Claude Desktop | [Claude Desktop](desktop.md) |
 | 从插件市场安装 MCP 与扩展插件、管理主机授权 | [插件与插件市场](plugins.md) |
