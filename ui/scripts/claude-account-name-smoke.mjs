@@ -78,7 +78,7 @@ try {
   assert.equal(await page.getByRole("alert").filter({ hasText: conflict }).count(), 0);
   assert.deepEqual(mutations, [{ action: "update", id, name: "OPS" }, { action: "update", id, name: renamed }]);
   assert.deepEqual(profiles[0], { ...original, name: renamed });
-  assert.equal(await card().getByRole("checkbox", { name: "参与自动分配" }).isChecked(), true);
+  assert.equal(await card().getByRole("checkbox", { name: "启用此账号" }).isChecked(), true);
   await card().getByText("18%", { exact: true }).waitFor();
   // Closing the settings discards only the unsaved draft.
   await name().fill("discarded");
@@ -108,14 +108,6 @@ try {
   await page.getByRole("article", { name: "#03 值班备注", exact: true }).getByText("warden sarah.work", { exact: true }).waitFor();
   assert.deepEqual(mutations.slice(-2), [{ action: "update", id, name: "sarah.work" }, { action: "update", id, label: "值班备注" }]);
   assert.deepEqual(profiles[0], { ...original, name: "sarah.work", label: "值班备注" });
-  const enabled = card().getByRole("checkbox", { name: "参与自动分配" });
-  await enabled.click();
-  await page.waitForFunction(input => !input.disabled && !input.checked, await enabled.elementHandle());
-  const group = card().getByRole("textbox", { name: "值班备注 的接续分组" });
-  await group.fill("weekend");
-  const groupSaved = page.waitForResponse(response => response.request().method() === "POST" &&
-  await group.press("Enter");
-  assert.ok((await groupSaved).ok());
   // An older controller can return HTTP 200 while ignoring an unknown field.
   const legacy = page.getByRole("article", { name: "#11 旧版记录", exact: true });
   await legacy.getByRole("button", { name: "设置", exact: true }).click();

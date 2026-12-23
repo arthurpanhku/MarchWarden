@@ -271,7 +271,6 @@
   "仅允许经节点转发的 IPv4 TCP 和 DNS；公网 UDP、IPv6、ICMP 持续阻断。切换会关闭旧网络连接并重新检查出口。": "Only IPv4 TCP and DNS forwarded through the node are allowed; public UDP, IPv6 and ICMP stay blocked. Switching closes the old connections and checks the exit again.",
   "仅在你的操作下传递文本": "Passes text only when you act",
   "仅手动更新": "Manual updates only",
-  "仅手动选择": "Manual selection only",
   "仅提取时间、模型、入口分类及四类 Token 计数，不保存对话、代码或密钥。总量包含输入、输出、缓存读取和缓存写入；它不能直接换算成订阅剩余额度或实际费用。": "Only the time, model, entry category and four token counts are taken; no conversation, code or key is stored. The total covers input, output, cache reads and cache writes, and does not convert directly into remaining subscription quota or actual cost.",
   "仅本机虚拟机支持调整存储位置": "Only a local virtual machine can change its storage location",
   "仅统计已保存的本地用量，不主动获取普通聊天与云端数据；Cowork 仅纳入标准日志中明确标识的记录。": "Counts only locally saved usage; ordinary chat and cloud data are not fetched. Cowork is included only where the standard logs identify it.",
@@ -518,8 +517,6 @@
   "原生操作超时，请重试": "The native operation timed out. Try again",
   "原项目 FuckClaude 由 LinXiaoTao 创建并持续维护。": "The original project, FuckClaude, was created and is maintained by LinXiaoTao.",
   "原项目官网": "Original project website",
-  "参与分配": "Take part in allocation",
-  "参与自动分配": "Take part in automatic allocation",
   "发现新发行版": "A new release is available",
   "发行版更新（含预发行）": "Release updates (pre-releases included)",
   "取消": "Cancel",
@@ -3752,5 +3749,6 @@
   "环境的每条连接都经由内置核心和已导入的节点出网。需要固定出口地区，或要求流量必须经指定网关时用这种。": "Every connection the environment opens goes out through the bundled core and a node you imported. Use this when the exit region must be fixed, or when traffic has to pass a particular gateway.",
   "两种方式下门禁行为一致：检查未通过就保持外网关闭。直连只是把出口从第三方节点换成本机网络，允许清单与门禁仍须同时放行。": "The gate behaves the same either way: external access stays closed until the checks pass. Direct egress only moves the exit from a third-party node to this machine's network; the allowlist and the gate must still both admit a connection.",
   "当前为直连出口，下方的节点不参与出网。切回“经代理节点”后才会使用。": "Egress is direct, so the nodes below are not used. They take effect again after switching back to a proxy node.",
-  "当前为直连出口，可以直接开始安装。下方的节点不参与出网，想固定出口地区时再导入。": "Egress is direct, so installation can start right away. The nodes below are not used; import one later if the exit region has to be fixed."
+  "当前为直连出口，可以直接开始安装。下方的节点不参与出网，想固定出口地区时再导入。": "Egress is direct, so installation can start right away. The nodes below are not used; import one later if the exit region has to be fixed.",
+  "启用此账号": "Enable this account"
 }

@@ -130,7 +130,7 @@ async function checkLocalCountdown() {
   const updatesBefore = scheduleUpdates().length;
   defaultLogin = { identity: "fresh-session", email: "new@example.test", plan: "Pro" };
   await page.clock.runFor(8000);
-  await page.getByRole("article").filter({hasText:defaultLogin.email}).getByRole("checkbox", {name:"参与自动分配", checked:false}).waitFor();
+  await page.getByRole("article").filter({hasText:defaultLogin.email}).getByRole("checkbox", {name:"启用此账号", checked:false}).waitFor();
   assert.equal(scheduleUpdates().length, updatesBefore, "discovering a new default identity during polling cannot enroll it");
   assert.equal(usageRequests.filter((r) => r.action === "usage_panel").length, wavesBefore, "12-second panel polling cannot start another usage query");
   assert.ok(usageRequests.some((r) => !r.action && r.visible), "a visible panel keeps the existing queue alive via GET");
@@ -403,7 +403,7 @@ try {
   await card.getByText("历史读数", { exact: true }).waitFor();
   await card.getByText("等待更新", { exact: true }).waitFor();
   assert.equal(await card.getByRole("button", { name: "撤销添加" }).count(), 0);
-  await card.getByRole("checkbox", { name: "参与自动分配", checked: false }).waitFor();
+  await card.getByRole("checkbox", { name: "启用此账号", checked: false }).waitFor();
   failRefresh = true;
   await card.getByRole("button", { name: "检查状态" }).click();
   await page.getByRole("alert").filter({ hasText: "暂时无法检查登录" }).waitFor();
@@ -434,8 +434,8 @@ try {
     "a newer query must not make retained quota readings appear fresh");
   assert.equal(await card.getByText(/^(上次查询|最近读数) /).count(), 0);
   heldRefresh = null;
-  await card.getByRole("checkbox", { name: "参与自动分配" }).click();
-  await card.getByRole("checkbox", { name: "参与自动分配", checked: true }).waitFor();
+  await card.getByRole("checkbox", { name: "启用此账号" }).click();
+  await card.getByRole("checkbox", { name: "启用此账号", checked: true }).waitFor();
   await back();
   revokeAtAutoLaunch = true;
   await launchClaude("auto", false, "one");
@@ -451,7 +451,7 @@ try {
   await openAccounts();
   assert.equal(await card.getByRole("button", { name: "重新授权 Code" }).isEnabled(), false);
   const detectedA = profileCard(identityA.email);
-  await detectedA.getByTitle("仅手动选择", { exact: true }).waitFor();
+  await detectedA.getByTitle("已停用", { exact: true }).waitFor();
   const clawd = await readFile(new URL("../src/claude-account-crab.svg", import.meta.url), "utf8");
   assert.ok(await detectedA.locator("img").evaluate(async (img, source) => {
     await img.decode();
@@ -476,10 +476,10 @@ try {
     "accounts without readings fall back to the latest query time");
   assert.equal(await detectedA.getByText("暂无读数", { exact: true }).count(), 2);
   assert.deepEqual(usageRequests.filter((r) => r.action === "refresh").at(-1), { action: "refresh", id: "default-" + identityA.identity, visible: false });
-  await detectedA.getByRole("checkbox", {name:"参与自动分配"}).click();
+  await detectedA.getByRole("checkbox", {name:"启用此账号"}).click();
   await detectedA.getByRole("checkbox", {checked:true}).waitFor();
   assert.equal(scheduleUpdates().at(-1).id, "default-" + identityA.identity);
-  await card.getByRole("checkbox", {name:"参与自动分配"}).click();
+  await card.getByRole("checkbox", {name:"启用此账号"}).click();
   await card.getByRole("checkbox", {checked:true}).waitFor();
   assert.equal(await detectedA.getByRole("button", { name: /授权 Code/ }).count(), 0);
   await rename(identityA.email, "个人");
@@ -497,13 +497,13 @@ try {
   profiles[1].quota = null;
   await openAccounts();
   const nextIdentity = profileCard(defaultLogin.email);
-  await nextIdentity.getByTitle("仅手动选择", { exact: true }).waitFor();
+  await nextIdentity.getByTitle("已停用", { exact: true }).waitFor();
   await profileCard("个人").getByText(/请重新打开工作会话确认身份/).waitFor();
   await nextIdentity.getByRole("checkbox", {checked:false}).waitFor();
   assert.equal(profiles[1].email, identityA.email);
   // Identity changes again while this stale B card remains visible.
   defaultLogin = { identity: "c-in-org", email: "c@example.test", plan: "Pro" };
-  await nextIdentity.getByRole("checkbox", {name:"参与自动分配"}).click();
+  await nextIdentity.getByRole("checkbox", {name:"启用此账号"}).click();
   await page.getByRole("article").filter({hasText:defaultLogin.email}).getByRole("checkbox", {checked:false}).waitFor();
   assert.equal(scheduleUpdates().at(-1).id, "default-b-in-org");
   assert.equal(profiles.length, 4);
@@ -530,7 +530,7 @@ try {
   await page.getByRole("tab", { name: "终端 5 · 个人", exact: true }).waitFor();
   state.terminals.find((t) => t.id === "4").closed = true;
   await openAccounts();
-  await card.getByRole("checkbox", { name: "参与自动分配" }).click();
+  await card.getByRole("checkbox", { name: "启用此账号" }).click();
   await card.getByRole("checkbox", { checked: false }).waitFor();
   const input = Promise.withResolvers();
   let received = "";

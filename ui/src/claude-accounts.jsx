@@ -237,8 +237,8 @@ function ProfileCard({ accountBrowsers, isDefault, profile, index, total, reorde
           </span>}
         </div>
       </div>
-      <label className="check-line claude-participation" title={profile.enabled ? tr("参与分配") : tr("仅手动选择")}>
-        <input type="checkbox" aria-label={tr("参与自动分配")} checked={profile.enabled} disabled={busy}
+      <label className="check-line claude-participation" title={profile.enabled ? tr("已启用") : tr("已停用")}>
+        <input type="checkbox" aria-label={tr("启用此账号")} checked={profile.enabled} disabled={busy}
           onChange={(e) => { const enabled = e.target.checked; perform(() => change({ action: "update", id: profile.id, enabled })); }} />
         <span className="claude-switch-track" aria-hidden="true" />
       </label>
