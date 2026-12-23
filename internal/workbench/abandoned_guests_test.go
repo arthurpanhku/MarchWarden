@@ -192,7 +192,7 @@ func TestExistingUbuntuEnvironmentIsReportedRefusedAndUntouched(t *testing.T) {
 			if s.jobs.snapshot().Running || s.jobs.snapshot().ID != "" {
 				t.Fatal("refused start still launched a job")
 			}
-			if err := s.startEnvironment(false); err == nil || !strings.Contains(err.Error(), "Ubuntu") {
+			if err := s.startEnvironment(); err == nil || !strings.Contains(err.Error(), "Ubuntu") {
 				t.Fatalf("indirect start of the Ubuntu environment: %v", err)
 			}
 			after := profileFilesForTest(t, s.profile)
@@ -234,7 +234,7 @@ func TestPendingUbuntuInstallationIsRefusedAndOnlyWithdrawnUnstarted(t *testing.
 			if s.jobs.snapshot().Running {
 				t.Fatal("refused start still launched a job")
 			}
-			if err := s.startEnvironment(false); err == nil {
+			if err := s.startEnvironment(); err == nil {
 				t.Fatal("pending Ubuntu installation started indirectly")
 			}
 			view, err := s.guestInstallView()
@@ -348,7 +348,7 @@ func TestSettingAsideUbuntuEnvironmentMovesItUnchangedBeforeDebian(t *testing.T)
 	stopped, started := 0, 0
 	s.deviceReset = deviceResetHooks{
 		stopEnv:  func() error { stopped++; return nil },
-		startEnv: func(bool) error { started++; return nil },
+		startEnv: func() error { started++; return nil },
 	}
 	var queried []string
 	s.abandonedVMState = func(_ context.Context, name string) (bool, error) {
@@ -441,7 +441,7 @@ func TestSettingAsideRunningUbuntuEnvironmentChangesNothing(t *testing.T) {
 	before := profileFilesForTest(t, s.profile)
 	s.deviceReset = deviceResetHooks{
 		stopEnv:  func() error { return nil },
-		startEnv: func(bool) error { t.Error("started with the old environment in place"); return nil },
+		startEnv: func() error { t.Error("started with the old environment in place"); return nil },
 	}
 	s.abandonedVMState = func(_ context.Context, name string) (bool, error) { return name == "base", nil }
 	if response := desktopRequestForTest(s, http.MethodPost, "/api/start", []byte(`{"set_aside_abandoned":true}`)); response.Code != http.StatusOK {
@@ -507,7 +507,7 @@ func TestSettingAsideStartedUbuntuInstallation(t *testing.T) {
 	if err := os.WriteFile(disk, []byte("partial"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	s.deviceReset = deviceResetHooks{stopEnv: func() error { return nil }, startEnv: func(bool) error { return nil }}
+	s.deviceReset = deviceResetHooks{stopEnv: func() error { return nil }, startEnv: func() error { return nil }}
 	s.abandonedVMState = func(context.Context, string) (bool, error) { return false, nil }
 	if response := desktopRequestForTest(s, http.MethodPost, "/api/start", []byte(`{"set_aside_abandoned":true}`)); response.Code != http.StatusOK {
 		t.Fatalf("%d %s", response.Code, response.Body.String())

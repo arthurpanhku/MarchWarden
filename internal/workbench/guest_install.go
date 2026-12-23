@@ -225,7 +225,7 @@ func (s *Server) beginGuestInstall(w http.ResponseWriter, r *http.Request, in gu
 		if err := hostimage.WriteLinuxTemplate(filepath.Join(s.profile, "state"), install.Source); err != nil {
 			return err
 		}
-		if err := s.startEnvironment(true); err != nil {
+		if err := s.startEnvironment(); err != nil {
 			return err
 		}
 		return guestos.FinishLinuxInstallation(s.profile, install.ID)

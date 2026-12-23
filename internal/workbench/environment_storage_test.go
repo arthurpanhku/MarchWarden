@@ -178,7 +178,7 @@ func TestDeletedStorageDirectoryCanBeReplaced(t *testing.T) {
 	if !statusMissing() {
 		t.Fatal("reopening with a deleted environment folder did not offer a replacement")
 	}
-	if err := s.startEnvironment(false); !errors.Is(err, warden.ErrStorageMissing) || !strings.Contains(err.Error(), "请选择一个还在的本地文件夹后再启动") {
+	if err := s.startEnvironment(); !errors.Is(err, warden.ErrStorageMissing) || !strings.Contains(err.Error(), "请选择一个还在的本地文件夹后再启动") {
 		t.Fatalf("start did not explain that the folder is gone: %v", err)
 	}
 	if !statusMissing() {

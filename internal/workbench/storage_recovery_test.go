@@ -105,7 +105,7 @@ func TestStorageRecoveryKeepsHostAccessAndBlocksEnvironmentMutations(t *testing.
 	if err := s.attach(); err == nil || !strings.Contains(err.Error(), "synthetic system manager unavailable") {
 		t.Fatal("periodic attach bypassed recovery", err)
 	}
-	if err := s.startEnvironment(false); err == nil || !strings.Contains(err.Error(), "synthetic system manager unavailable") {
+	if err := s.startEnvironment(); err == nil || !strings.Contains(err.Error(), "synthetic system manager unavailable") {
 		t.Fatal("direct start bypassed recovery", err)
 	}
 	if _, err := s.submitJob("network-recovery", func() error { t.Error("background mutation ran"); return nil }); err == nil {
@@ -388,7 +388,7 @@ func TestStorageRecoveryAllowsLocalRebuildAndBlocksQuickReset(t *testing.T) {
 			stopCalled = true
 			return nil
 		},
-		startEnv: func(bool) error {
+		startEnv: func() error {
 			if s.storageRecoveryStatus().Required {
 				return errors.New("storage recovery was still active when startEnv ran")
 			}

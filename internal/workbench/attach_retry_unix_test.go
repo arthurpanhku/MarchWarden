@@ -53,7 +53,7 @@ func TestStartRepairsInterruptedGuestBeforeCheckingRestartedProxy(t *testing.T) 
 	if err := os.WriteFile(s.exe, []byte("#!/bin/sh\n[ \"$1\" = vm-start ] && touch "+shellescape.Quote(marker)+"\nexit 1\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	err = s.startEnvironment(false)
+	err = s.startEnvironment()
 	if _, statErr := os.Stat(marker); statErr != nil || err == nil || gate.Status().Mode != warden.GateClosed {
 		t.Fatalf("repair not reached or failed open: marker=%v err=%v gate=%s", statErr, err, gate.Status().Mode)
 	}

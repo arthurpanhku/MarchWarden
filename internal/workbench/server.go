@@ -189,7 +189,7 @@ func serve(l *desktopclient.Listener, fullConfigPath string) (returned error) {
 		diagnostics.Log("warn", "diagnostics", "legacy log import failed: "+err.Error())
 	}
 	var err error
-	s := &Server{profile: profile, configPath: configPath, exe: exe, origin: l.Origin, token: l.Token, session: l.Session, preferences: Preferences{Keyboard: defaultKeyboard(), AutoTimezone: true, AutoLanguage: true, ProjectFileCache: true}}
+	s := &Server{profile: profile, configPath: configPath, exe: exe, origin: l.Origin, token: l.Token, session: l.Session, preferences: Preferences{Keyboard: defaultKeyboard(), ProjectFileCache: true}}
 	s.desktopEntry = fullConfigPath != ""
 	s.appUpdateConfigPath = configPath
 	if fullConfigPath != "" {
@@ -222,8 +222,6 @@ func serve(l *desktopclient.Listener, fullConfigPath string) (returned error) {
 		defer s.account.lock()
 		defer func() { returned = errors.Join(returned, s.closeService()) }()
 		if b, e := os.ReadFile(filepath.Join(profile, "workbench.json")); e == nil {
-			// Existing profiles without this field used manual language settings.
-			s.preferences.AutoLanguage = false
 			_ = json.Unmarshal(b, &s.preferences)
 		} else if os.IsNotExist(e) {
 			s.preferences.HostPluginsOff = desktopclient.HostCommandsPlugin
@@ -585,7 +583,7 @@ func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 		"local_vm_storage":               localStorage, "project_error": projectError, "project_errors": slices.Clone(s.projectErrors),
 		"storage_recovery": s.storageRecoveryStatusLocked(),
 		"storage_missing":  s.missingStorageDirectory != "",
-		"keyboard":         s.preferences.Keyboard, "auto_timezone": s.preferences.AutoTimezone, "job": s.jobs.snapshot(),
+		"keyboard":         s.preferences.Keyboard, "job": s.jobs.snapshot(),
 		"location": s.location, "network_error": s.currentNetworkErrorLocked(), "can_restore": e == nil,
 		"network_paused": s.networkPaused, "network_open": s.networkOpenLocked(time.Now()),
 		"safety": s.safety, "environment_update_required": s.guestUpdateRequired, "environment_update_error": s.guestUpdateError,
@@ -796,7 +794,7 @@ func (s *Server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	previous := s.preferences
 	s.mu.Unlock()
-	if err == nil && old == v.Config && previous.AutoTimezone == v.Preferences.AutoTimezone && previous.AutoLanguage == v.Preferences.AutoLanguage && previous.Workspace != v.Preferences.Workspace {
+	if err == nil && old == v.Config && previous.Workspace != v.Preferences.Workspace {
 		kind = "project"
 	}
 	s.launchRequest(w, r, kind, func() error {
@@ -822,7 +820,7 @@ func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
 		if err := s.apply(v, false); err != nil {
 			return err
 		}
-		return s.startEnvironment(false)
+		return s.startEnvironment()
 	})
 }
 func (s *Server) start(w http.ResponseWriter, r *http.Request) {
@@ -922,7 +920,7 @@ func (s *Server) start(w http.ResponseWriter, r *http.Request) {
 			if err := s.stopEnvironment(); err != nil {
 				return err
 			}
-			return s.startEnvironmentDisk(true, true)
+			return s.startEnvironmentDisk(true)
 		}
 		if s.vmRunning() {
 			// The network recheck button starts an environment that runs but
@@ -931,7 +929,7 @@ func (s *Server) start(w http.ResponseWriter, r *http.Request) {
 				return err
 			}
 		}
-		return s.hookStartEnv(true)
+		return s.hookStartEnv()
 	})
 }
 
@@ -960,7 +958,7 @@ func (s *Server) startAfterSettingAside(w http.ResponseWriter, r *http.Request, 
 		if err := s.prepareEnvironment(); err != nil {
 			return err
 		}
-		return s.hookStartEnv(true)
+		return s.hookStartEnv()
 	})
 }
 

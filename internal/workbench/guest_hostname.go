@@ -271,7 +271,7 @@ func (s *Server) rollbackHostnameChange(change hostnameChange) error {
 }
 
 func (s *Server) startHostnameEnvironment() error {
-	err := s.hookStartEnv(false)
+	err := s.hookStartEnv()
 	// A failed egress check leaves the guest running with its network gate
 	// closed. The hostname transaction checks the guest and browser itself.
 	var networkErr networkCheckError

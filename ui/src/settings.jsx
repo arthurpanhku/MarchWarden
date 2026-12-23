@@ -164,8 +164,6 @@ export function SettingsPanel({
     "timezone",
     "locale",
     "browser_language",
-    "auto_timezone",
-    "auto_language",
     "exit_policy",
   ].some((k) =>
     k === "exit_policy"
@@ -223,14 +221,6 @@ export function SettingsPanel({
     try {
       const result = await api("/settings/probe", draft);
       setProbe(result);
-      if (draft.auto_timezone && result.timezone)
-        setDraft((previous) => ({ ...previous, timezone: result.timezone }));
-      if (draft.auto_language && result.suggested_locale)
-        setDraft((previous) => ({
-          ...previous,
-          locale: result.suggested_locale,
-          browser_language: result.suggested_browser_language,
-        }));
     } catch (e) {
       setError(e.message);
       setProbeFailed(true);
@@ -557,96 +547,25 @@ export function SettingsPanel({
                   <p>{tr("这些设置作用于 Warden 内的系统、CLI 和浏览器。")}</p>
                 </div>
                 <div className="settings-card">
-                  <label
-                    className="settings-row settings-switch-row"
-                    title={tr("在启动或应用设置时重新查询，不会静默重启正在运行的任务。")}
-                  >
-                    <span className="settings-row-copy">
-                      <strong>{tr("跟随出口 IP 的时区")}</strong>
-                      {draft.auto_timezone && (
-                        <small className="settings-inline-value">
-                          {probe?.timezone || currentLoc?.timezone || draft.timezone}
-                        </small>
-                      )}
-                    </span>
-                    <span className="settings-row-inline">
-                      {draft.auto_timezone && (
-                        <button
-                          type="button"
-                          className="quiet-button"
-                          aria-label={tr("现在检测")}
-                          title={tr("现在检测")}
-                          onClick={check}
-                          disabled={busy}
-                        >
-                          {probing ? <LoaderCircle size={13} className="spin" /> : <RefreshCw size={13} />}
-                          {tr("现在检测")}
-                        </button>
-                      )}
-                      <input
-                        role="switch"
-                        type="checkbox"
-                        checked={draft.auto_timezone}
-                        onChange={(e) => update("auto_timezone", e.target.checked)}
-                      />
-                    </span>
-                  </label>
-                  {!draft.auto_timezone && (
-                    <div className="settings-row">
-                      <div className="settings-row-copy">
-                        <strong>{tr("系统时区")}</strong>
-                      </div>
-                      <div className="settings-row-control settings-row-control--wide">
-                        <InlineSelect
-                          editable
-                          aria-label={tr("系统时区")}
-                          value={draft.timezone}
-                          onValueChange={(next) => update("timezone", next)}
-                        >
-                          {zones.map((zone) => (
-                            <option key={zone} value={zone} />
-                          ))}
-                        </InlineSelect>
-                      </div>
+                  <div className="settings-row">
+                    <div className="settings-row-copy">
+                      <strong>{tr("系统时区")}</strong>
                     </div>
-                  )}
+                    <div className="settings-row-control settings-row-control--wide">
+                      <InlineSelect
+                        editable
+                        aria-label={tr("系统时区")}
+                        value={draft.timezone}
+                        onValueChange={(next) => update("timezone", next)}
+                      >
+                        {zones.map((zone) => (
+                          <option key={zone} value={zone} />
+                        ))}
+                      </InlineSelect>
+                    </div>
+                  </div>
                 </div>
                 <div className="settings-card">
-                  <label className="settings-row settings-switch-row">
-                    <span className="settings-row-copy">
-                      <strong>{tr("跟随出口地区的语言建议")}</strong>
-                      {draft.auto_language && (
-                        <small className="settings-inline-value">
-                          {currentLoc?.suggested_locale
-                            ? `${currentLoc.suggested_locale} / ${currentLoc.suggested_browser_language}`
-                            : `${draft.locale} / ${draft.browser_language}`}
-                        </small>
-                      )}
-                    </span>
-                    <span className="settings-row-inline">
-                      {draft.auto_language && (
-                        <button
-                          type="button"
-                          className="quiet-button"
-                          aria-label={tr("现在检测")}
-                          title={tr("现在检测")}
-                          onClick={check}
-                          disabled={busy}
-                        >
-                          {probing ? <LoaderCircle size={13} className="spin" /> : <RefreshCw size={13} />}
-                          {tr("现在检测")}
-                        </button>
-                      )}
-                      <input
-                        role="switch"
-                        type="checkbox"
-                        checked={Boolean(draft.auto_language)}
-                        onChange={(e) => update("auto_language", e.target.checked)}
-                      />
-                    </span>
-                  </label>
-                  {!draft.auto_language && (
-                    <>
                       <div className="settings-row">
                         <div className="settings-row-copy">
                           <strong>{tr("系统语言")}</strong>
@@ -719,8 +638,6 @@ export function SettingsPanel({
                           </InlineSelect>
                         </div>
                       </div>
-                    </>
-                  )}
                 </div>
               </>
             )}
@@ -971,24 +888,6 @@ export function SettingsPanel({
           {error && (
             <div role="alert" className="error-message">
               <SafetyMessage message={error} />
-              {probeFailed && (draft.auto_timezone || draft.auto_language) && (
-                <button
-                  className="text-button"
-                  disabled={busy}
-                  onClick={() => {
-                    setDraft((previous) => ({
-                      ...previous,
-                      auto_timezone: false,
-                      auto_language: false,
-                    }));
-                    setProbeFailed(false);
-                    setError("");
-                    setSection("region");
-                  }}
-                >
-                  {tr("手动设置时区和语言")}
-                </button>
-              )}
               {(staticDraftOffer || probeFailed) &&
                 draft.exit_policy?.mode === "static" &&
                 Boolean(draft.exit_policy?.ip?.trim()) && (

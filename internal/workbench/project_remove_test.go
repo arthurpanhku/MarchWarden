@@ -34,7 +34,7 @@ func TestProjectRemovalPersistsRevocation(t *testing.T) {
 			if err := os.WriteFile(file, []byte("keep project data"), 0600); err != nil {
 				t.Fatal(err)
 			}
-			s.preferences = Preferences{Workspace: root, Keyboard: "native", AutoLanguage: true}
+			s.preferences = Preferences{Workspace: root, Keyboard: "native"}
 			before := s.preferences
 			for _, path := range []string{root, other} {
 				if err := s.rememberSharedProject(path); err != nil {

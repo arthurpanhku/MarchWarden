@@ -427,8 +427,8 @@ func setupProxyPreflightFailure(cause error) error {
 	return usererror.New("启动环境", reason, detail.Error(), cause)
 }
 
-func (s *Server) startEnvironment(syncTimezone bool) error {
-	return s.startEnvironmentDisk(syncTimezone, false)
+func (s *Server) startEnvironment() error {
+	return s.startEnvironmentDisk(false)
 }
 
 // Startup and component updates can both follow a controller handoff. The
@@ -470,7 +470,7 @@ func (s *Server) prepareEnvironmentProxy(reconnectContainer bool) (warden.Config
 	return loadConfig(s.configPath)
 }
 
-func (s *Server) startEnvironmentDisk(syncTimezone, rebuild bool) error {
+func (s *Server) startEnvironmentDisk(rebuild bool) error {
 	s.desktopViews.reset()
 	s.browserViews.reset()
 	s.link().session.close()
@@ -560,7 +560,6 @@ func (s *Server) startEnvironmentDisk(syncTimezone, rebuild bool) error {
 	}
 	s.mu.Lock()
 	preferences := s.preferences
-	auto := preferences.AutoTimezone || preferences.AutoLanguage
 	s.mu.Unlock()
 	s.setMessage("正在验证代理出口…")
 	ctx := s.operationContext()
@@ -587,25 +586,7 @@ func (s *Server) startEnvironmentDisk(syncTimezone, rebuild bool) error {
 			}
 		}
 	}
-	if auto && syncTimezone && !s.vmRunning() && probeErr == nil {
-		observed := loc.exitLocation()
-		within, _ := cfg.ExitPolicy.Evaluate(loc.IP, &observed)
-		updated := cfg
-		if within == warden.CheckPassed {
-			updated = autoRegionSettings(cfg, preferences, loc)
-		}
-		if updated != cfg {
-			// Changing a live hostagent's profile is forbidden. Stop before replacing it.
-			s.setMessage("正在应用出口所在地的时区与语言建议…")
-			if err = s.stopEnvironment(); err != nil {
-				return err
-			}
-			cfg = updated
-			if err = writePrivate(s.configPath, cfg); err != nil {
-				return err
-			}
-		}
-	} else if probeErr != nil {
+	if probeErr != nil {
 		s.setMessage("代理出口无法通过检查，正在启动离线环境…")
 	}
 	if !containerenv.Configured(s.profile) && !s.limaEnvironmentPrepared() {
@@ -831,7 +812,7 @@ func (s *Server) applyWithOptions(v savedProfile, validate, saveStaticDraft bool
 	}
 	wasReady := vmAlive(s.profile, s.environmentDir())
 	s.mu.Unlock()
-	changed := old != v.Config || oldPrefs.AutoTimezone != v.Preferences.AutoTimezone || oldPrefs.AutoLanguage != v.Preferences.AutoLanguage
+	changed := old != v.Config
 	oldEgress := oldPrefs.EgressInterface
 	newEgress := v.Preferences.EgressInterface
 	if newEgress != "" && newEgress != oldEgress {
@@ -875,18 +856,14 @@ func (s *Server) applyWithOptions(v savedProfile, validate, saveStaticDraft bool
 					}
 					return e
 				}
-			} else if v.Preferences.AutoTimezone || v.Preferences.AutoLanguage {
-				return e
 			}
-		} else {
-			v.Config = autoRegionSettings(v.Config, v.Preferences, loc)
 		}
 		if pendingStaticDraftErr == nil {
 			v.Config.ExitPolicy = v.Config.ExitPolicy.BindMissing(loc.exitLocation())
 			observed := loc.exitLocation()
 			if result, message := v.Config.ExitPolicy.Evaluate(loc.IP, &observed); result != warden.CheckPassed {
-				if result == warden.CheckUnknown && e != nil && !v.Preferences.AutoTimezone && !v.Preferences.AutoLanguage {
-					return errors.New("时区和语言已选择手动设置，但所有出口仍须确认国家或地区。请重试位置检测或切换节点；静态 IP 和不限地区同样不能跳过出口确认，原配置保持不变")
+				if result == warden.CheckUnknown && e != nil {
+					return errors.New("所有出口都须能确认国家或地区。请重试位置检测或切换节点；静态 IP 和不限地区同样不能跳过出口确认，原配置保持不变")
 				}
 				return errors.New(message)
 			}
@@ -959,7 +936,7 @@ func (s *Server) applyWithOptions(v savedProfile, validate, saveStaticDraft bool
 	s.jobs.execution().settingsSaved()
 	if changed && wasReady {
 		s.setMessage("正在重新连接客机…")
-		if err = s.startEnvironment(false); err != nil {
+		if err = s.startEnvironment(); err != nil {
 			var network networkCheckError
 			if errors.As(err, &network) {
 				return fmt.Errorf("设置已保存，环境已启动。外网仍关闭，修复以下问题后可重新检测：%w", err)

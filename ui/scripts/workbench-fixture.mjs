@@ -63,8 +63,6 @@ export async function createWorkbench({
       timezone: "Asia/Shanghai",
       locale: "zh_CN.UTF-8",
       browser_language: "zh-CN",
-      auto_timezone: true,
-      auto_language: false,
       keyboard: "mac",
       exit_policy: { mode: "dynamic", scope: "country", country_code: "US" },
     },

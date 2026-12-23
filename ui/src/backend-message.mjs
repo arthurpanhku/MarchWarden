@@ -143,11 +143,10 @@ export const backendMessageKeys = [
   "代理故障关闭",
   "UDP 出站约束",
   "IPv6 出站约束",
-  "出口符合已保存规则",
+  "出口符合网络策略",
   "检测出口超出允许的国家或地区",
   "同一出口 IP 的定位结果不同（设置检测 {0}，联网检查 {1}）",
   "第三方 IP 信誉",
-  "地区语言建议",
   // Proxy diagnostics summary.
   "客机公网 UDP、IPv6、ICMP：阻断",
   "业务 DNS：经选定节点转发",

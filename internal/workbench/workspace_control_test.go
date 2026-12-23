@@ -75,8 +75,6 @@ func TestWorkspaceControlBridgeSecurityAndEndToEndMCP(t *testing.T) {
 		origin:             "http://localhost:19010",
 		draftStoreOverride: t.TempDir(),
 		preferences: Preferences{
-			AutoTimezone:     true,
-			AutoLanguage:     true,
 			BalancedDisplay:  true,
 			ProjectFileCache: true,
 		},

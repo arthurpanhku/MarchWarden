@@ -69,7 +69,7 @@ func TestTransferMountMigrationRequiresRestartAtEveryEntry(t *testing.T) {
 			case "attach":
 				err = s.attach()
 			case "start":
-				err = s.startEnvironment(false)
+				err = s.startEnvironment()
 			case "vm-start":
 				err = s.runWarden("vm-start")
 			}
@@ -107,7 +107,7 @@ func TestStartRefusesTransferDirectoryLimaCannotShare(t *testing.T) {
 			t.Fatal(err)
 		}
 		s.exe = filepath.Join(t.TempDir(), "must-not-start")
-		err := s.startEnvironment(false)
+		err := s.startEnvironment()
 		refused := err != nil && strings.Contains(err.Error(), "路径含有空格")
 		if refused != strings.Contains(name, " ") {
 			t.Fatalf("%s: %v", name, err)

@@ -109,10 +109,11 @@ npm --prefix ui ci --include=dev --no-audit --no-fund && npm run --prefix ui lin
 | 二 客户端目录扫描器 | ✅ 完成 | 删 3,120 行 + UI + 文档 + 350 个 locale 键 |
 | 三 协议集 13→4 | ✅ 完成 | 删 3,840 行；修 1 处自造 API 契约问题 |
 | 四 地理策略 + 检查项 | ✅ 完成 | 删 6,739 行；修 1 处改名遗留 |
+| 四补 时区/语言随出口同步 | ✅ 完成 | 删 534 行；修 1 处阶段四自造缺陷 |
 | 五 账号轮换 | 待办 | — |
 | 六 移动端（可选） | 待办 | — |
 
-一～四阶段合计：106 文件，+615 / −15,149 行。
+一～四阶段（含补）合计：148 文件，+743 / −15,683 行。
 验证：`go test ./...` 52 包全过 · `go vet` 干净 · eslint 干净 ·
 前端 522 个单测全过 · `npm run build` 通过（36 项资源校验）·
 `cage verify-web-assets` 通过 · CLI 冒烟（version / help / init /
@@ -314,6 +315,65 @@ Warden 无法确认网络环境就不放行。只有已配置的策略才产生 
 
 ---
 
+## 阶段四补：删除时区/语言随出口自动同步 ✅
+
+**为什么推翻原判断**：本计划原先写"时区/语言随出口同步，保留，本身中性"。
+读完 `internal/workbench/region.go` 后认定该判断有误。
+
+运维设定一个时区是中性的。但 `autoRegionSettings` 把客机时区**按出口节点的
+地理位置自动推导**，`accountRegionOverrides` 还能按账号逐节点覆盖浏览器语言，
+`AutoTimezone` / `AutoLanguage` 默认都开。这个功能只有一个用途：消除本会
+暴露代理使用的指纹不一致。企业控制 agent 出口，要的是公司的钟，不是
+跟着当前节点走的钟。
+
+### 删除
+
+| 项 | 说明 |
+|---|---|
+| `internal/workbench/region.go` + `region_test.go` | 整份：`autoRegionSettings`、`accountRegionOverrides`、`languageSuggestion`、`regionLanguage`（40 个地区的语言默认值）、`accountLanguagePattern` |
+| `Preferences.AutoTimezone` / `AutoLanguage` | 偏好开关及其控制接口、状态发布、补丁字段 |
+| `Location.SuggestedLocale` / `SuggestedBrowserLanguage` | 按国家推导的语言建议 |
+| `language_suggestion` 检查项 | "当前地区没有可用的自动语言建议" |
+| `syncTimezone` 参数 | 随之失效，从 `startEnvironment` / `startEnvironmentDisk` / `hookStartEnv` / `deviceReset.startEnv` 全链路移除 |
+| UI 两个开关 | 时区与语言卡片的"跟随出口"开关，手动选择器转为常显 |
+
+共 42 文件，+128 / −534 行。
+
+### 发现
+
+- **`accountRegionOverrides` 在生产代码里零调用者**，只有测试在用 ——
+  按账号逐节点覆盖时区语言早已是死代码。
+- **修掉一处阶段四自造的用户可见缺陷**：阶段四把展示标签从
+  "出口符合已保存规则"改成"出口符合网络策略"，却没更新前端的
+  `backendMessageKeys`，导致新标签在英文界面下显示中文。
+  已有的词表覆盖测试没抓住，因为它只检查**旧**标签还有译文 ——
+  列表与词表彼此一致，但双双落后于 Go 源码。
+  **新增 `backend-message.test.mjs` 的漂移测试**：直接从
+  `internal/workbench/safety.go` 读取检查项标题，断言每条都登记在
+  `backendMessageKeys` 中。已验证该测试在故意改名时失败、还原后通过。
+- **`internal/warden/safety.go` 的 5 条标题未登记翻译**
+  （`代理连接`、`DNS 解析`、`项目目录共享`、`宿主管理接口隔离`、`代理故障断网`）。
+  它们进的是错误消息模板而非展示清单，属**先前就存在**的 i18n 缺口，
+  不在本次改动范围内，记此备查。
+- **`warden.LoadNodeLocation` 失去最后一个读取方**。`saveNodeLocation` 的
+  写入侧来自账号轮换，阶段五会整体删掉 `account_egress.go`，
+  故不在将被删除的文件里来回改动，记为与阶段五绑定的残留。
+
+### 保留
+
+`internal/transfermeta`（传输文件时清除时区、国家等地域元数据）与自动同步无关，
+是中性的隐私功能。`settings.jsx` 的 `check` / `probe` / `currentLoc` 仍由
+出口检测控件使用，非死代码。
+
+### 验证
+
+`go vet ./...` 干净 · Go 两个模块 0 失败 · eslint 干净 · 前端 523 个单测全过
+（新增 1 个）· `npm run build` 通过 · 文档相对链接 0 失效 · CLI 冒烟：
+102 个 operations，`auto_timezone` / `auto_language` / `suggested_locale`
+各出现 0 次。
+
+---
+
 ## 阶段五：账号轮换
 
 **理由**：席位管理中性，但"同一会话切换账号接续历史"是轮换。
@@ -367,7 +427,7 @@ Warden 无法确认网络环境就不放行。只有已配置的策略才产生 
 |---|---|
 | `accountBrowserClaudePage = "https://claude.ai/"`（`account_browser.go:17`） | 可配置的默认首页 |
 | `account_browser.go` / `account_device.go` 围绕 Claude 账号生命周期 | 通用 identity profile |
-| 时区/语言随出口同步（`guestprofile`） | **保留，本身中性**，改叙事为"环境一致性" |
+| 时区/语言随出口同步 | ~~保留，本身中性~~ → **已删除**，判断有误，见阶段四补 |
 | `cli.Command = "claude-cage"` 等品牌字符串 | 新产品名 |
 | 15 种语言 README | 砍到英文 + 中文，重写叙事 |
 | 文案中的「封号」「指纹」「出口 IP」 | posture / egress control / allowlist |

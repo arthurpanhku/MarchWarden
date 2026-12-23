@@ -75,7 +75,7 @@ func TestProjectPickerWorkbenchActivationPreservesOtherPreferences(t *testing.T)
 	s.ready = true
 	root, _ := filepath.EvalSymlinks(t.TempDir())
 	s.projectShares = map[string]*projectShare{root: {done: make(chan struct{})}}
-	s.preferences = Preferences{Workspace: s.environmentDir(), Keyboard: "mac", AutoTimezone: true}
+	s.preferences = Preferences{Workspace: s.environmentDir(), Keyboard: "mac"}
 	original := s.preferences
 	body, _ := json.Marshal(map[string]any{"workspace": root, "add": true, "activate": true})
 	w := request(s, "POST", "/api/projects/open", s.origin, string(body), true)

@@ -209,8 +209,6 @@ func (b *workspaceControlBridge) handleStatus(w http.ResponseWriter, r *http.Req
 		"preferences": map[string]any{
 			"balanced_display":        prefs.BalancedDisplay,
 			"clock_12_hour":           prefs.Clock12Hour,
-			"auto_timezone":           prefs.AutoTimezone,
-			"auto_language":           prefs.AutoLanguage,
 			"project_file_cache":      prefs.ProjectFileCache,
 			"browser_home_url":        browserHomeURL(prefs),
 			"claude_terminal_command": claudeTerminalCommand(prefs),
@@ -309,8 +307,6 @@ func (b *workspaceControlBridge) handlePreferences(w http.ResponseWriter, r *htt
 	var patch struct {
 		BalancedDisplay       *bool   `json:"balanced_display"`
 		Clock12Hour           *bool   `json:"clock_12_hour"`
-		AutoTimezone          *bool   `json:"auto_timezone"`
-		AutoLanguage          *bool   `json:"auto_language"`
 		ProjectFileCache      *bool   `json:"project_file_cache"`
 		BrowserHomeURL        *string `json:"browser_home_url"`
 		ClaudeTerminalCommand *string `json:"claude_terminal_command"`
@@ -346,12 +342,6 @@ func (b *workspaceControlBridge) handlePreferences(w http.ResponseWriter, r *htt
 	if patch.Clock12Hour != nil {
 		next.Clock12Hour = *patch.Clock12Hour
 	}
-	if patch.AutoTimezone != nil {
-		next.AutoTimezone = *patch.AutoTimezone
-	}
-	if patch.AutoLanguage != nil {
-		next.AutoLanguage = *patch.AutoLanguage
-	}
 	if patch.ProjectFileCache != nil {
 		next.ProjectFileCache = *patch.ProjectFileCache
 	}
@@ -376,8 +366,6 @@ func (b *workspaceControlBridge) handlePreferences(w http.ResponseWriter, r *htt
 		"preferences": map[string]any{
 			"balanced_display":        next.BalancedDisplay,
 			"clock_12_hour":           next.Clock12Hour,
-			"auto_timezone":           next.AutoTimezone,
-			"auto_language":           next.AutoLanguage,
 			"project_file_cache":      next.ProjectFileCache,
 			"browser_home_url":        browserHomeURL(next),
 			"claude_terminal_command": claudeTerminalCommand(next),

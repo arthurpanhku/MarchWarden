@@ -121,7 +121,7 @@ func TestHostCLINamedColdStartRejectsReassignedName(t *testing.T) {
 	if err := writePrivate(filepath.Join(s.profile, "initialization.json"), initializationRecord{Version: 1, Completed: true}); err != nil {
 		t.Fatal(err)
 	}
-	s.deviceReset.startEnv = func(bool) error {
+	s.deviceReset.startEnv = func() error {
 		markTestVMRunning(t, s)
 		s.mu.Lock()
 		s.ready = true
@@ -155,7 +155,7 @@ func TestHostCLIStartBootsOnceWithoutSharingOrLoggingIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	boots := 0
-	s.deviceReset.startEnv = func(bool) error {
+	s.deviceReset.startEnv = func() error {
 		markTestVMRunning(t, s)
 		s.mu.Lock()
 		s.ready = true
@@ -210,7 +210,7 @@ func TestHostCLIStartRequiresRunningGuestAndReportsOffline(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	var guestStarts atomic.Bool
-	s.deviceReset.startEnv = func(bool) error {
+	s.deviceReset.startEnv = func() error {
 		if guestStarts.Load() {
 			markTestVMRunning(t, s)
 		}

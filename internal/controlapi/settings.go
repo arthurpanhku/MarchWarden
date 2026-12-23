@@ -21,8 +21,6 @@ type Preferences struct {
 	ClaudeTerminalCommand string `json:"claude_terminal_command"`
 	Keyboard              string `json:"keyboard"`
 	Clock12Hour           bool   `json:"clock_12_hour"`
-	AutoTimezone          bool   `json:"auto_timezone"`
-	AutoLanguage          bool   `json:"auto_language"`
 	// DebianMirror is the APT source policy for Debian guests, chosen in the
 	// install dialog after measuring the sources through the proxy. Empty
 	// keeps the guest default ("auto": official first); "nju" or "ustc" puts

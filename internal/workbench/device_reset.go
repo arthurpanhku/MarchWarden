@@ -152,7 +152,7 @@ type guestResetActionResponse struct {
 type deviceResetHooks struct {
 	runGuestReset  func(context.Context, map[string]any) ([]byte, error)
 	stopEnv        func() error
-	startEnv       func(bool) error
+	startEnv       func() error
 	currentLima    func(context.Context, string) (guestprofile.IdentityInfo, error)
 	rotateLima     func(context.Context, string, *guestidentity.Identity) (*guestidentity.Identity, bool, error)
 	archiveDirSize func(string) int64
@@ -243,11 +243,11 @@ func (s *Server) hookStopEnv() error {
 	return s.stopEnvironment()
 }
 
-func (s *Server) hookStartEnv(syncTimezone bool) error {
+func (s *Server) hookStartEnv() error {
 	if s.deviceReset.startEnv != nil {
-		return s.deviceReset.startEnv(syncTimezone)
+		return s.deviceReset.startEnv()
 	}
-	return s.startEnvironment(syncTimezone)
+	return s.startEnvironment()
 }
 
 func (s *Server) runGuestDeviceReset(ctx context.Context, request map[string]any) ([]byte, error) {
@@ -713,7 +713,7 @@ func (s *Server) executeQuickDeviceReset(items []string, irreversible bool) erro
 	}
 
 	s.setMessage("正在以全新身份重新启动环境…")
-	if err := s.hookStartEnv(false); err != nil {
+	if err := s.hookStartEnv(); err != nil {
 		return fmt.Errorf("环境重新启动后的验证未通过，请核对恢复批次：%w", err)
 	}
 	if err := ctx.Err(); err != nil {
@@ -1010,7 +1010,7 @@ func (s *Server) executeLimaRebuild(ctx context.Context, nextProfile *guestprofi
 	}
 
 	s.setMessage("正在从本地缓存镜像重建全新客机，可能需要数分钟…")
-	if startErr := s.hookStartEnv(false); startErr != nil {
+	if startErr := s.hookStartEnv(); startErr != nil {
 		return rollback(fmt.Errorf("重建新机失败：%w", startErr))
 	}
 	if err := ctx.Err(); err != nil {
@@ -1120,7 +1120,7 @@ func (s *Server) executeContainerRebuild(ctx context.Context, env rebuildContain
 	if err := env.PrepareFresh(ctx, nextProfile, nextIdentity, nil); err != nil {
 		return rollback(fmt.Errorf("创建新容器失败：%w", err))
 	}
-	if startErr := s.hookStartEnv(false); startErr != nil {
+	if startErr := s.hookStartEnv(); startErr != nil {
 		return rollback(fmt.Errorf("启动新容器失败：%w", startErr))
 	}
 	if err := ctx.Err(); err != nil {
@@ -1300,7 +1300,7 @@ func (s *Server) restoreDeviceArchive(archiveID string) error {
 		}
 		_ = os.RemoveAll(archiveDir)
 		s.setMessage("正在启动恢复后的容器环境…")
-		return s.hookStartEnv(false)
+		return s.hookStartEnv()
 	}
 
 	limaHome := s.deviceResetLimaHome()
@@ -1397,7 +1397,7 @@ func (s *Server) restoreDeviceArchive(archiveID string) error {
 	}
 	_ = host.RemoveAllWritable(archiveDir)
 	s.setMessage("正在启动恢复后的旧环境…")
-	return s.hookStartEnv(false)
+	return s.hookStartEnv()
 }
 
 func (s *Server) deviceResetDeleteArchiveHandler(w http.ResponseWriter, r *http.Request) {

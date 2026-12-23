@@ -226,7 +226,7 @@ func (s *Server) applyResources(w http.ResponseWriter, r *http.Request) {
 		if err := s.operationContext().Err(); err != nil {
 			return err
 		}
-		if err := s.startEnvironment(false); err != nil {
+		if err := s.startEnvironment(); err != nil {
 			return err
 		}
 		if configuredDiskBytes > 0 && targetDiskBytes > configuredDiskBytes {
@@ -243,7 +243,7 @@ func (s *Server) applyResources(w http.ResponseWriter, r *http.Request) {
 func (s *Server) shrinkEnvironmentDisk(targetDiskGiB int) error {
 	ctx := s.operationContext()
 	if !s.vmRunning() {
-		if err := s.startEnvironment(false); err != nil {
+		if err := s.startEnvironment(); err != nil {
 			return err
 		}
 	}
@@ -275,7 +275,7 @@ func (s *Server) shrinkEnvironmentDisk(targetDiskGiB int) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if err := s.startEnvironment(false); err != nil {
+	if err := s.startEnvironment(); err != nil {
 		return err
 	}
 
@@ -295,7 +295,7 @@ func (s *Server) shrinkEnvironmentDisk(targetDiskGiB int) error {
 	if err := warden.ShrinkColdDiskImage(ctx, s.instanceDir(), targetDiskGiB); err != nil {
 		return err
 	}
-	if err := s.startEnvironment(false); err != nil {
+	if err := s.startEnvironment(); err != nil {
 		_ = s.stopEnvironment()
 		_ = warden.RollbackDiskShrink(s.instanceDir())
 		return fmt.Errorf("缩小后启动环境失败，已自动恢复原磁盘备份：%w", err)

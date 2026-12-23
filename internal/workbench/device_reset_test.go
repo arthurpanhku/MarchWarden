@@ -132,7 +132,7 @@ func TestDeviceResetQuickModeEndToEnd(t *testing.T) {
 			return oldID, true, nil
 		},
 		stopEnv:  func() error { stopped = true; return nil },
-		startEnv: func(bool) error { restarted = true; return nil },
+		startEnv: func() error { restarted = true; return nil },
 		runGuestReset: func(_ context.Context, req map[string]any) ([]byte, error) {
 			if req["action"] == "inspect" {
 				return json.Marshal(guestResetInspectResponse{
@@ -235,7 +235,7 @@ func TestDeviceResetRebuildRecoverableRestoreAndDelete(t *testing.T) {
 
 	s.deviceReset = deviceResetHooks{
 		stopEnv: func() error { return nil },
-		startEnv: func(bool) error {
+		startEnv: func() error {
 			// Simulate fresh VM created during rebuild
 			_ = os.MkdirAll(instDir, 0700)
 			_ = os.WriteFile(filepath.Join(instDir, "marker.txt"), []byte("new-disk"), 0600)
@@ -297,7 +297,7 @@ func TestDeviceResetRebuildAutoRollbackOnFailure(t *testing.T) {
 
 	s.deviceReset = deviceResetHooks{
 		stopEnv: func() error { return nil },
-		startEnv: func(bool) error {
+		startEnv: func() error {
 			// Simulate partial new VM creation followed by failure
 			_ = os.MkdirAll(instDir, 0700)
 			_ = os.WriteFile(filepath.Join(instDir, "marker.txt"), []byte("broken-new"), 0600)
@@ -353,7 +353,7 @@ func TestDeviceResetRebuildMovesGuestProfileAcrossVolumes(t *testing.T) {
 
 	s.deviceReset = deviceResetHooks{
 		stopEnv: func() error { return nil },
-		startEnv: func(bool) error {
+		startEnv: func() error {
 			return os.MkdirAll(instDir, 0700)
 		},
 	}
@@ -401,7 +401,7 @@ func TestDeviceResetRebuildRollbackRestoresGuestProfileAcrossVolumes(t *testing.
 
 	s.deviceReset = deviceResetHooks{
 		stopEnv:  func() error { return nil },
-		startEnv: func(bool) error { return errors.New("simulated setup failure") },
+		startEnv: func() error { return errors.New("simulated setup failure") },
 	}
 	w := desktopRequestForTest(s, http.MethodPost, "/api/environment/device-reset/execute",
 		[]byte(`{"mode":"rebuild","items":[],"irreversible":false}`))
@@ -457,7 +457,7 @@ func TestDeviceResetRebuildIrreversibleDeletesArchiveAfterSuccess(t *testing.T) 
 
 	s.deviceReset = deviceResetHooks{
 		stopEnv: func() error { return nil },
-		startEnv: func(bool) error {
+		startEnv: func() error {
 			// While startEnv is running, the staging archive must still exist for rollback!
 			entries, _ := os.ReadDir(s.deviceResetArchivesRoot())
 			if len(entries) != 1 {
@@ -493,7 +493,7 @@ func TestDeviceResetStatusPreviewAndDeleteArchive(t *testing.T) {
 
 	s.deviceReset = deviceResetHooks{
 		stopEnv:  func() error { return nil },
-		startEnv: func(bool) error { _ = os.MkdirAll(instDir, 0700); return nil },
+		startEnv: func() error { _ = os.MkdirAll(instDir, 0700); return nil },
 	}
 	// GET status
 	w := desktopRequestForTest(s, http.MethodGet, "/api/environment/device-reset", nil)
@@ -550,7 +550,7 @@ func TestRebuildValidationFailureKeepsOriginalDisk(t *testing.T) {
 				t.Fatal(err)
 			}
 			s.deviceReset.stopEnv = func() error { return nil }
-			s.deviceReset.startEnv = func(bool) error { return networkCheckError{errors.New("validation incomplete")} }
+			s.deviceReset.startEnv = func() error { return networkCheckError{errors.New("validation incomplete")} }
 			err = s.executeRebuildDeviceReset(guestprofile.Options{}, irreversible)
 			if err == nil || !strings.Contains(err.Error(), "回滚") {
 				t.Fatalf("unexpected outcome: %v", err)
@@ -607,7 +607,7 @@ func TestContainerRebuildPreservesDataOnValidationOrCleanupFailure(t *testing.T)
 				t.Fatal(err)
 			}
 			s.deviceReset.stopEnv = func() error { return nil }
-			s.deviceReset.startEnv = func(bool) error {
+			s.deviceReset.startEnv = func() error {
 				if tc.cleanupFailure {
 					return nil
 				}
@@ -671,7 +671,7 @@ func TestQuickMaintenanceRetainsBackupUntilVerified(t *testing.T) {
 				return nil, false, nil
 			}
 			s.deviceReset.stopEnv = func() error { return nil }
-			s.deviceReset.startEnv = func(bool) error {
+			s.deviceReset.startEnv = func() error {
 				if tc.failure == "validation" {
 					return networkCheckError{errors.New("not verified")}
 				}

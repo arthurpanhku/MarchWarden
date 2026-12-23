@@ -25,7 +25,7 @@ func TestGuestHostnameRecoveryRequiresOriginalIdentity(t *testing.T) {
 	s.deviceReset.currentLima = func(context.Context, string) (vm.IdentityInfo, error) {
 		return vm.IdentityInfo{Identity: current}, nil
 	}
-	s.deviceReset.startEnv = func(bool) error { t.Fatal("started the wrong environment"); return nil }
+	s.deviceReset.startEnv = func() error { t.Fatal("started the wrong environment"); return nil }
 	s.deviceReset.stopEnv = func() error { t.Fatal("stopped the wrong environment"); return nil }
 	change := hostnameChange{
 		Instance: warden.InstanceName(s.profile, s.environmentDir()), ProfileHostname: "old",
@@ -60,11 +60,11 @@ func TestGuestHostnameRecoveryRequiresOriginalIdentity(t *testing.T) {
 func TestGuestHostnameStartAcceptsOfflineGuest(t *testing.T) {
 	s := testServer(t)
 	startErr := errors.New("VM failed to start")
-	s.deviceReset.startEnv = func(bool) error { return startErr }
+	s.deviceReset.startEnv = func() error { return startErr }
 	if err := s.startHostnameEnvironment(); !errors.Is(err, startErr) {
 		t.Fatalf("VM startup error lost: %v", err)
 	}
-	s.deviceReset.startEnv = func(bool) error { return networkCheckError{errors.New("network gate closed")} }
+	s.deviceReset.startEnv = func() error { return networkCheckError{errors.New("network gate closed")} }
 	if err := s.startHostnameEnvironment(); err != nil {
 		t.Fatalf("running guest waiting for egress verification: %v", err)
 	}

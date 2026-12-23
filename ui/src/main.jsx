@@ -2811,7 +2811,6 @@ function App() {
             <button onClick={() => openSettings("region")}>
               <Clock3 size={12} />
               {settings.timezone}
-              {settings.auto_timezone ? " " + tr("· 自动") : ""}
             </button>
             <span className="status-divider" />
             <NetworkLatency

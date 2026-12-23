@@ -1394,12 +1394,6 @@ func (s *Server) runSafetyCheck() (returned error) {
 	}
 	set("network_posture", result, message, "核对静态 IP 或允许地区是否与当前出口一致；任何模式都须能确认出口国家或地区，已有基准不会随重检改变")
 	report.Checks = append(report.Checks, warden.SafetyCheck{ID: "third_party_reputation", Title: "第三方 IP 信誉", State: warden.CheckUnknown, CheckedAt: time.Now(), Evidence: "未自动获取社区评分。可在 Warden 浏览器中打开补充检查；结果不替代底层隔离证据。"})
-	s.mu.Lock()
-	autoLanguage, location := s.preferences.AutoLanguage, s.location
-	s.mu.Unlock()
-	if autoLanguage && (location == nil || location.SuggestedLocale == "") {
-		report.Checks = append(report.Checks, warden.SafetyCheck{ID: "language_suggestion", Title: "地区语言建议", State: warden.CheckUnknown, CheckedAt: time.Now(), Evidence: "当前地区没有可用的自动语言建议，已保留配置中的语言。", Remedy: "可在时区与语言设置中关闭自动，并手动选择"})
-	}
 	s.publishReport(report)
 	s.mu.Lock()
 	s.safety.ExitIP = hostIP

@@ -178,8 +178,8 @@ Windows 自动选择带可用 IPv4 和默认路由的硬件网卡，跳过 VPN�
 离线时仍可使用终端、共享文件及环境内的本地服务。浏览器地址栏中的 `localhost` 指当前 Warden 环境；开发服务应在 Warden 终端里启动。
 
 <figure class="guide-shot">
-  <a href="../../www/public/docs/screenshots/region-settings.jpg" target="_blank" rel="noopener" aria-label="查看原图：跟随出口 IP 的时区与语言设置"><img src="../../www/public/docs/screenshots/region-settings.jpg" alt="跟随出口 IP 的时区与语言设置" width="2560" height="1764" loading="lazy" decoding="async" /></a>
-  <figcaption>跟随出口 IP 的时区与语言设置。截图版本：0.1.6-alpha-preview（开发构建） · macOS 原生应用 · 2026-11-07。<a href="../../www/public/docs/screenshots/region-settings.jpg" target="_blank" rel="noopener">查看原图（2560 × 1764） ↗</a></figcaption>
+  <a href="../../www/public/docs/screenshots/region-settings.jpg" target="_blank" rel="noopener" aria-label="查看原图：时区与语言设置"><img src="../../www/public/docs/screenshots/region-settings.jpg" alt="时区与语言设置" width="2560" height="1764" loading="lazy" decoding="async" /></a>
+  <figcaption>时区与语言设置。截图版本：0.1.6-alpha-preview（开发构建） · macOS 原生应用 · 2026-11-07。<a href="../../www/public/docs/screenshots/region-settings.jpg" target="_blank" rel="noopener">查看原图（2560 × 1764） ↗</a></figcaption>
 </figure>
 
 ## 系统镜像的下载网络
@@ -198,7 +198,7 @@ Windows 自动选择带可用 IPv4 和默认路由的硬件网卡，跳过 VPN�
 
 ## 时区、语言与出口规则
 
-在“设置 → 时区与语言”选择跟随出口或手动设置。自动模式通过代理查询出口位置，不使用主机位置替代。位置服务失败时可重试或切换节点；手动设置时区和语言仍须确认出口国家或地区。
+在“设置 → 时区与语言”指定环境的时区与语言。它们不随出口节点变化；出口位置查询只用于核对出口规则。位置服务失败时可重试或切换节点，出口国家或地区仍须能够确认。
 
 网络页的“IP 变化规则”按最终出口节点保存，支持静态 IP，以及动态 IP 的同一城市、同一州／省、同一国家／地区或不限地区。城市模式还检查国家与州省。切换最终出口时自动恢复该节点的规则；首次使用的节点沿用当前的静态或动态模式及允许范围，通过代理检测并确认出口国家或地区后绑定自己的 IP 或地区。仅更换中转、刷新订阅、重新检查或重启会保留该节点的基准。
 
@@ -244,7 +244,7 @@ Windows 自动选择带可用 IPv4 和默认路由的硬件网卡，跳过 VPN�
 五家默认服务都失败后，Warden 仅通过所选代理向已开启的备用服务发送测得的出口 IP。两家都开启时先查 ipinfo.io，成功后就停止。请求不附带账号、Cookie 或项目标识，也不会改用本机直连。
 
 - ipinfo.io 通过 `https://ipinfo.io/<出口IP>/json` 查询国家或地区及时区。
-- IP2Location.io 通过 `https://api.ip2location.io/?ip=<出口IP>` 查询国家或地区。服务返回的时差无法确定具体时区，即使开启了跟随出口时区，也会保留当前设置。
+- IP2Location.io 通过 `https://api.ip2location.io/?ip=<出口IP>` 查询国家或地区。服务返回的时差无法确定具体时区；环境的时区设置不受影响。
 
 备用结果只用于国家或地区判断。若出口规则限定了州、省或城市，只有备用结果时仍会保持外网关闭。
 

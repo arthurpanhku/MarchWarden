@@ -46,12 +46,29 @@ test("the workbench translates manual update notices returned by the native laun
   assert.doesNotMatch(linux + client, /\p{Script=Han}/u);
 });
 
+// The Go side names the checks; this list has to follow it. Renaming a check
+// in internal/workbench/safety.go without registering the new title here left
+// the isolation report showing Chinese on an English interface, and the test
+// above did not notice because the list and the catalog still agreed with each
+// other. Read the titles from the Go source so the two cannot drift again.
+test("every isolation report check title is registered for translation", () => {
+  const source = read("../../internal/workbench/safety.go");
+  const list = source.match(/for _, item := range \[\]\[2\]string\{(.*?)\} \{/s);
+  assert.ok(list, "the isolation report check list was not found in safety.go");
+  const titles = [...list[1].matchAll(/\{"[a-z0-9_]+", "([^"]+)"\}/g)].map(m => m[1]);
+  assert.ok(titles.length >= 10, `found only ${titles.length} check titles`);
+  const registered = new Set(backendMessageKeys);
+  for (const title of titles) {
+    assert.ok(registered.has(title), `${title} is not in backendMessageKeys`);
+  }
+});
+
 test("all check titles in an isolation report are translated", () => {
   const catalog = JSON.parse(read("./locales/en.json"));
   const titles = [
     "环境外出站约束", "终端检测通道", "DNS 与解析约束", "系统时区与语言", "浏览器时区与语言",
     "共享文件与宿主私有目录", "宿主管理接口", "代理故障关闭", "UDP 出站约束", "IPv6 出站约束",
-    "出口符合已保存规则", "第三方 IP 信誉", "地区语言建议",
+    "出口符合网络策略", "第三方 IP 信誉",
   ];
   for (const title of titles) {
     const translation = localizeBackendMessage(title, source => catalog[source] ?? source);

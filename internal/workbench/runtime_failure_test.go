@@ -53,7 +53,7 @@ func firstStartWithIsolatedProxy(t *testing.T) *Server {
 
 func TestFirstStartReportsUnreachableProxyBeforeImageSetup(t *testing.T) {
 	s := firstStartWithIsolatedProxy(t)
-	if _, err := s.submitJob("start", func() error { return s.startEnvironment(false) }); err != nil {
+	if _, err := s.submitJob("start", func() error { return s.startEnvironment() }); err != nil {
 		t.Fatal(err)
 	}
 	s.jobs.workers.Wait()
@@ -72,7 +72,7 @@ func TestFirstStartChecksEncryptedDNSBeforeImageSetup(t *testing.T) {
 	probeEnvironmentLocation = func(context.Context, warden.Config, Preferences) (Location, error) {
 		return Location{IP: "8.8.8.8", CountryCode: "US"}, nil
 	}
-	if _, err := s.submitJob("start", func() error { return s.startEnvironment(false) }); err != nil {
+	if _, err := s.submitJob("start", func() error { return s.startEnvironment() }); err != nil {
 		t.Fatal(err)
 	}
 	s.jobs.workers.Wait()
@@ -91,7 +91,7 @@ func TestFirstStartChecksEncryptedDNSBeforeImageSetup(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := s.submitJob("start", func() error { return s.startEnvironment(false) }); err != nil {
+	if _, err := s.submitJob("start", func() error { return s.startEnvironment() }); err != nil {
 		t.Fatal(err)
 	}
 	s.jobs.workers.Wait()
@@ -115,7 +115,7 @@ func TestStartEnvironmentRejectsLimaSocketPathBeforeProxy(t *testing.T) {
 	}
 	// No configuration or proxy exists yet. The path diagnostic should come
 	// first and never include the private directory.
-	err = s.startEnvironment(false)
+	err = s.startEnvironment()
 	if !errors.Is(err, warden.ErrLimaSocketPathTooLong) || !strings.Contains(err.Error(), "更短的本地目录") ||
 		strings.Contains(err.Error(), profile) {
 		t.Fatalf("start did not report a path-free Lima preflight failure: %v", err)
@@ -123,7 +123,7 @@ func TestStartEnvironmentRejectsLimaSocketPathBeforeProxy(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(profile, "container.json"), []byte("{}"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.startEnvironment(false); err == nil || errors.Is(err, warden.ErrLimaSocketPathTooLong) {
+	if err := s.startEnvironment(); err == nil || errors.Is(err, warden.ErrLimaSocketPathTooLong) {
 		t.Fatalf("container should report its own invalid config without checking Lima: %v", err)
 	}
 }

@@ -76,7 +76,7 @@ func TestLocationFallbackUsesMeasuredIP(t *testing.T) {
 				}
 			})}
 			loc, err := lookupLocation(context.Background(), client, net.ParseIP("8.8.8.8"), exitpolicy.LookupOptions{})
-			if err != nil || loc.IP != "8.8.8.8" || loc.CountryCode != "US" || loc.RegionCode != "CA" || loc.Timezone != "America/Los_Angeles" || loc.SuggestedLocale != "en_US.UTF-8" || loc.CheckedAt.IsZero() {
+			if err != nil || loc.IP != "8.8.8.8" || loc.CountryCode != "US" || loc.RegionCode != "CA" || loc.Timezone != "America/Los_Angeles" || loc.CheckedAt.IsZero() {
 				t.Fatalf("fallback location: %+v, %v", loc, err)
 			}
 			if strings.Join(hosts, ",") != "ipwho.is,api.ip.sb" {
@@ -286,9 +286,6 @@ func TestLocationProvidersLiveIntegration(t *testing.T) {
 		saved, err := warden.Load(s.configPath)
 		if err != nil || saved.Timezone != after.Timezone || saved.Locale != after.Locale || saved.BrowserLanguage != after.BrowserLanguage || saved.ExitPolicy != before.ExitPolicy {
 			t.Fatal("manual settings were not persisted or exit rule changed")
-		}
-		if s.preferences.AutoTimezone || s.preferences.AutoLanguage {
-			t.Fatal("manual mode was not applied")
 		}
 	})
 	for _, host := range []string{"ipwho.is", "api.ip.sb", "ipwhois.app", "get.geojs.io", "ipapi.co"} {

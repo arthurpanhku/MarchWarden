@@ -739,7 +739,7 @@ func (s *Server) applyProxy(p managedproxy.Store, old warden.Config, opt proxyAp
 		return s.runSafetyCheck()
 	}
 	if restartVM {
-		return s.startEnvironment(false)
+		return s.startEnvironment()
 	}
 	if opt.resumeVersion != nil {
 		s.jobs.execution().proxyCheckPending = true
