@@ -151,6 +151,37 @@ CLI 冒烟（version / help / init / agent capabilities，102 个 operations）�
 "Warden 不会改用系统 DNS"，**不含任何已删协议的字样** —— 说明
 `dial_failure.go` 保留的分类逻辑没被改坏。
 
+### 阶段五的端到端验证（2026-12-23）
+
+同样的做法：隔离 profile → `warden serve` → `account.create` →
+经 `warden agent` 走真实处理器。
+
+| # | 验证项 | 结果 |
+|---|---|---|
+| 1 | 账号面板字段 | 真实 `/api/claude-accounts` 只返回 `accounts` / `default_account` / `detection_status`；8 个轮换字段（scheduling、usage_panel_running、quota、handoff_group、usage_status…）**全部消失** |
+| 2 | API 边界 | `auto_handoff` 被真实服务以 `请求格式无效：不支持字段 "auto_handoff"` 拒绝（HTTP 400）；`handoff_group` / `scheduling` 作为 `Unknown input field` 拒绝 |
+| 3 | 前端资源 | 服务实际投送的 11 个 js 资源里，10 条轮换文案（自动选择账号、额度用尽后自动接续、用其他账号继续、接续分组、均衡分配…）**全为 0**，而"添加账号""账号设置""加入账号列表"仍在 |
+| 4 | 多账户管理 | 写入 2 个具名账号的名册，面板完整读回编号、名称、邮箱、状态、启用位，且无额度/调度/接续字段 |
+
+**修掉一处本次验证才发现的残留**：agent 的两条操作描述仍对外宣称
+`claude-accounts.get` 读"quotas, scheduling"、`claude-accounts.change` 支持
+"scheduling, refresh"动作 —— 与阶段三的 `reality_mlkem` 同类的契约问题，
+只有跑真实接口才会暴露。
+
+**清掉 48 个轮换相关的孤儿词表键**。它们不在任何组件里，只存在于构建出的
+英文词表中。这次用的是项目自己 `interface-language.test.mjs` 的扫描逻辑
+（递归 `ui/src`、含 `backendMessageKeys` / `tailnetText` / `errorText`），
+而不是上次那个漏掉子目录的 `cat ui/src/*.jsx`。词表里另有约 1,230 个
+历史孤儿键，非本次改动造成，未动。
+
+**第一轮的 0 是假的**：只抓了 302 KB 的入口包，账号面板那块根本没在里面，
+11 个"0 次"什么也没证明。加了"应当存在的字符串"做对照才发现。
+**教训：残留检查必须带阳性对照。**
+
+**未验证**：虚拟机未启动，所以账号动作层面（`scheduling` 等已删动作是否
+返回"未知操作"）无法与"环境未就绪"区分 —— 处理器先检查环境状态。
+冒烟脚本仍未运行（本机无 Playwright）。
+
 ### 验证方法本身的两次失误
 
 - 第一版"协议名是否被回显"的检查把**节点名**当成了协议名（fixture 故意命名为
