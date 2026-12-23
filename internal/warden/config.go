@@ -47,8 +47,21 @@ type Config struct {
 // and its configuration fingerprint.
 func (c Config) DirectEgress() bool { return c.EgressMode == "direct" }
 
+// DefaultConfig is the baseline every code path starts from. Its egress mode
+// is unset, which means the proxy: that is what a profile written before the
+// mode existed expects, so loading one never changes how it behaves.
 func DefaultConfig() Config {
 	return Config{ProxyURL: "socks5://127.0.0.1:17896", DNSURL: "https://1.1.1.1/dns-query", Timezone: "Etc/UTC", Locale: "en_US.UTF-8", BrowserLanguage: "en-US"}
+}
+
+// InitialConfig is what a brand-new profile is created with. It differs from
+// DefaultConfig in one way: egress is direct, so a first run works without
+// anyone having to supply a proxy node. Existing profiles are untouched —
+// they keep whatever their own file says, and an absent mode is the proxy.
+func InitialConfig() Config {
+	c := DefaultConfig()
+	c.EgressMode = "direct"
+	return c
 }
 
 func Load(path string) (Config, error) {

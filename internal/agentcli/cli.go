@@ -40,7 +40,7 @@ func (localWorkload) Init(path string) (any, error) {
 	if err := host.EnsurePrivateDir(filepath.Dir(path)); err != nil {
 		return nil, err
 	}
-	data, err := json.Marshal(warden.DefaultConfig())
+	data, err := json.Marshal(warden.InitialConfig())
 	if err == nil {
 		err = host.CreatePrivateFile(path, append(data, '\n'))
 	}

@@ -587,7 +587,7 @@ func run() int {
 		if err = host.EnsurePrivateDir(filepath.Dir(path)); err != nil {
 			return fail(err)
 		}
-		data, err := json.MarshalIndent(warden.DefaultConfig(), "", "  ")
+		data, err := json.MarshalIndent(warden.InitialConfig(), "", "  ")
 		if err == nil {
 			err = host.CreatePrivateFile(path, append(data, '\n'))
 		}

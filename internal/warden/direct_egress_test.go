@@ -158,3 +158,30 @@ func TestDirectEgressStillRefusesPrivateAndNonTCPDestinations(t *testing.T) {
 		t.Fatal("direct egress refused an ordinary public destination")
 	}
 }
+
+// A brand-new profile is created direct, so a first run works with nothing
+// configured. DefaultConfig stays on the proxy because an existing profile
+// that predates the mode expects exactly that, and because changing the
+// in-code baseline would quietly move every proxy test onto the direct path.
+func TestANewProfileIsCreatedDirectWhileTheBaselineStaysOnTheProxy(t *testing.T) {
+	if !InitialConfig().DirectEgress() {
+		t.Fatal("a new profile was not created with direct egress")
+	}
+	if DefaultConfig().DirectEgress() {
+		t.Fatal("the baseline configuration moved off the proxy")
+	}
+	// The two differ in the mode and nothing else.
+	baseline := DefaultConfig()
+	baseline.EgressMode = "direct"
+	if baseline != InitialConfig() {
+		t.Fatalf("a new profile differs from the baseline by more than the mode:\n%+v\n%+v", InitialConfig(), baseline)
+	}
+	// What a new profile is created with must be a configuration that loads.
+	if err := InitialConfig().Validate(); err != nil {
+		t.Fatalf("a new profile is not valid: %v", err)
+	}
+	// And it needs no node, which is the point.
+	if err := InitialConfig().RequireManagedProxy(t.TempDir()); err != nil {
+		t.Fatalf("a new profile still demanded a proxy node: %v", err)
+	}
+}
