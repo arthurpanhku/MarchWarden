@@ -27,12 +27,12 @@ const canonical = new URL(guideURL(page.slug), Astro.site);
   <meta name="theme-color" content="#faf8f4" />
   <title>{page.title} · Warden 使用文档</title>
   <link rel="canonical" href={canonical} />
-  <link rel="icon" href={`${base}warden-icon.png`} />
+  <link rel="icon" href={`${base}warden-icon.svg`} />
 </head>
 <body class="guide-page">
   <a class="skip-link" href="#article">跳到正文</a>
   <header class="nav wrap guide-header">
-    <a class="brand" href={base}><img src={`${base}warden-icon.png`} width="36" height="36" alt="" /><span>Warden</span></a>
+    <a class="brand" href={base}><img src={`${base}warden-icon.svg`} width="36" height="36" alt="" /><span>Warden</span></a>
     <nav aria-label="网站导航"><a href={base+"ask/"}>使用答疑</a><a href={`${base}plugins/`}>插件市场</a><a href={base}>官网首页</a><a href={guideURL('index')} aria-current="page">使用文档</a><a class="nav-download" href={`${base}#download`}>下载应用 ↓</a></nav>
   </header>
   <div class="guide-shell wrap">
