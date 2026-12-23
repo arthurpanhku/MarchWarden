@@ -465,13 +465,6 @@ func (s *Server) discoverConversations(ctx context.Context, paths []string, reus
 			terminal = s.terminals.forConversation(item.Connection)
 			if terminal != nil {
 				next.TerminalID = terminal.id
-				// /clear keeps this PTY and starts a new CLI session. The new
-				// record has no switch_policy; keep the authorization the
-				// terminal was already using. An empty policy still falls
-				// back to the global scheduling policy at handoff time.
-				if next.SwitchPolicy == "" {
-					next.SwitchPolicy = inheritedSwitchPolicy(terminal, byID, next.ID)
-				}
 			}
 		}
 		next.UpdatedAt = time.UnixMilli(int64(item.UpdatedAt * 1000)).UTC()
@@ -530,26 +523,6 @@ func (s *Server) discoverConversations(ctx context.Context, paths []string, reus
 	m.desktop = desktop
 	completed = true
 	return nil
-}
-
-// inheritedSwitchPolicy is the switch_policy of the session this terminal
-// served before recordID. The same session, a missing record, or a policy
-// that was never set yields an empty result.
-func inheritedSwitchPolicy(terminal *terminalSession, sessions map[string]*mobileRecord, recordID string) string {
-	if terminal == nil {
-		return ""
-	}
-	terminal.mu.Lock()
-	previousID := terminal.sharedID
-	terminal.mu.Unlock()
-	if previousID == "" || previousID == recordID {
-		return ""
-	}
-	previous := sessions[previousID]
-	if previous == nil || !validSwitchPolicy(previous.SwitchPolicy) {
-		return ""
-	}
-	return previous.SwitchPolicy
 }
 
 func (s *Server) terminalConversationView(ctx context.Context, id string) (mobileSession, error) {
@@ -807,7 +780,7 @@ func (s *Server) terminalConversationAction(ctx context.Context, id string, inpu
 
 // worktree is a validated Claude Code worktree name for a new conversation
 // only; an existing conversation keeps the worktree recorded at its creation.
-func (s *Server) prepareTerminalConversation(workspace string, selection claudeSelection, existing string, autoHandoff *bool, terminalID string, worktree string) (string, *mobileRecord, error) {
+func (s *Server) prepareTerminalConversation(workspace string, selection claudeSelection, existing string, terminalID string, worktree string) (string, *mobileRecord, error) {
 	if worktree != "" && (existing != "" || !validTerminalWorktree(worktree)) {
 		return "", nil, errTerminalWorktreeKind
 	}
@@ -872,17 +845,8 @@ func (s *Server) prepareTerminalConversation(workspace string, selection claudeS
 	}
 	record.Terminal, record.Account, record.Launcher = true, selection, launcher
 	record.Worktree = probe.Worktree
-	if record.SwitchPolicy == "" {
-		record.SwitchPolicy = list.Scheduling.SwitchPolicy
-		if existing == "" && autoHandoff != nil {
-			record.SwitchPolicy = "wait"
-			if *autoHandoff {
-				record.SwitchPolicy = "allow"
-			}
-		}
-		if a := list.find(selection.ID); a != nil {
-			record.AccountLabel = a.Label
-		}
+	if a := list.find(selection.ID); a != nil {
+		record.AccountLabel = a.Label
 	}
 	record.TerminalID, record.TerminalRunning = "", true
 	record.Paused = false

@@ -6,19 +6,15 @@ import (
 	"net/http"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestRebindClaudeAccountInPlace(t *testing.T) {
-	s, list := usageServer(t, 2)
+	s, list := accountServer(t, 2)
 	a := &list.Accounts[0]
 	a.Name, a.Label, a.Organization = "work", "Work", "old-org"
 	a.BrowserProfile, a.BrowserInstanceID, a.DesktopInstanceID, a.DesktopStatus = true, a.ID, "default", "ready"
-	a.HandoffGroup, a.ProfileID = "team", strings.Repeat("c", 24)
+	a.ProfileID = strings.Repeat("c", 24)
 	a.Enabled = false
-	a.Quota = &claudeQuota{SevenDay: &claudeWindow{UsedPercentage: 100}}
-	a.UsageStatus, a.UsageCheckedAt = "reported", time.Now().Unix()
-	list.Scheduling.ManualUsageOnly = true
 	if err := s.saveClaudeAccounts(list); err != nil {
 		t.Fatal(err)
 	}
@@ -73,13 +69,13 @@ func TestRebindClaudeAccountInPlace(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := current.find(a.ID)
-	if len(current.Accounts) != 2 || got == nil || got.Name != a.Name || got.Label != a.Label || got.Number != a.Number || got.ProfileID != a.ProfileID || got.DesktopInstanceID != "default" || got.BrowserInstanceID != a.ID || got.Enabled || got.HandoffGroup != "team" {
+	if len(current.Accounts) != 2 || got == nil || got.Name != a.Name || got.Label != a.Label || got.Number != a.Number || got.ProfileID != a.ProfileID || got.DesktopInstanceID != "default" || got.BrowserInstanceID != a.ID || got.Enabled {
 		t.Fatalf("lost instance settings: %+v", got)
 	}
 	if got.Rebind == nil || got.Rebind.Desktop != nil {
 		t.Fatal("unchecked import scheduled across accounts")
 	}
-	if got.Status != "ready" || got.subject() != next.subject() || got.Plan != "max" || got.Quota != nil || got.UsageCheckedAt != 0 || got.UsageStatus != "" || got.DesktopStatus == "ready" {
+	if got.Status != "ready" || got.subject() != next.subject() || got.Plan != "max" || got.DesktopStatus == "ready" {
 		t.Fatalf("mixed identity: %+v", got)
 	}
 	for _, foreign := range []claudeSelection{

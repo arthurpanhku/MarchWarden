@@ -42,7 +42,7 @@ func TestTerminalConversationWorktreeLaunchAndReopen(t *testing.T) {
 	}
 
 	// An ordinary terminal is unaffected.
-	script, plain, err := s.prepareTerminalConversation(project, claudeSelection{}, "", nil, "", "")
+	script, plain, err := s.prepareTerminalConversation(project, claudeSelection{}, "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestTerminalConversationWorktreeLaunchAndReopen(t *testing.T) {
 	}
 
 	// Fresh: one literal name in the payload, started from the base tree.
-	script, record, err := s.prepareTerminalConversation(project, claudeSelection{}, "", nil, "", "feature-a")
+	script, record, err := s.prepareTerminalConversation(project, claudeSelection{}, "", "", "feature-a")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestTerminalConversationWorktreeLaunchAndReopen(t *testing.T) {
 	// The SessionStart hook reported the worktree and history exists.
 	stored.GuestWorkspace, stored.Resume = tree, true
 	save(stored)
-	script, _, err = s.prepareTerminalConversation(project, claudeSelection{}, stored.ID, nil, "", "")
+	script, _, err = s.prepareTerminalConversation(project, claudeSelection{}, stored.ID, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func TestTerminalConversationWorktreeLaunchAndReopen(t *testing.T) {
 	stored.Resume, stored.ResumeTranscript = false, filepath.Join(home, "history.jsonl")
 	stored.Switch = &claudeAccountSwitch{ID: uuid.NewString(), Phase: "prepared"}
 	save(stored)
-	script, _, err = s.prepareTerminalConversation(project, claudeSelection{}, stored.ID, nil, "", "")
+	script, _, err = s.prepareTerminalConversation(project, claudeSelection{}, stored.ID, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +95,7 @@ func TestTerminalConversationWorktreeLaunchAndReopen(t *testing.T) {
 	stored.GuestWorkspace, stored.Resume, stored.ResumeTranscript, stored.Switch = base, true, "", nil
 	save(stored)
 	connection := stored.Connection
-	if _, _, err = s.prepareTerminalConversation(project, claudeSelection{}, stored.ID, nil, "", ""); !errors.Is(err, errTerminalWorktreeLost) {
+	if _, _, err = s.prepareTerminalConversation(project, claudeSelection{}, stored.ID, "", ""); !errors.Is(err, errTerminalWorktreeLost) {
 		t.Fatalf("resumed outside the worktree: %v", err)
 	}
 	if again := load(stored.ID); again.Connection != connection || again.GuestWorkspace != base {
@@ -103,7 +103,7 @@ func TestTerminalConversationWorktreeLaunchAndReopen(t *testing.T) {
 	}
 
 	// An existing conversation cannot be given a different worktree.
-	if _, _, err = s.prepareTerminalConversation(project, claudeSelection{}, stored.ID, nil, "", "other"); !errors.Is(err, errTerminalWorktreeKind) {
+	if _, _, err = s.prepareTerminalConversation(project, claudeSelection{}, stored.ID, "", "other"); !errors.Is(err, errTerminalWorktreeKind) {
 		t.Fatalf("existing conversation accepted a new worktree: %v", err)
 	}
 }

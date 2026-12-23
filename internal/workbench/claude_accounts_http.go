@@ -29,19 +29,10 @@ func (e *accountProbeError) Unwrap() error { return e.cause }
 
 var errClaudeAccessLost = errors.New("Warden 已锁定，请先解锁")
 
-type claudeSchedulingUpdate = controlapi.ClaudeSchedulingUpdate
 
 type claudeAccountInput = controlapi.ClaudeAccountInput
 
 func (s *Server) listClaudeAccounts(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Query().Get("panel") == "visible" {
-		m := &s.claudeAccounts
-		m.mu.Lock()
-		if m.panelRunning {
-			m.panelUntil = time.Now().Add(claudePanelLease)
-		}
-		m.mu.Unlock()
-	}
 	view, list, err := s.claudePanelView(r.Context())
 	if err != nil {
 		requestError(w, err)
@@ -77,22 +68,7 @@ func (s *Server) mutateClaudeAccounts(w http.ResponseWriter, r *http.Request) {
 		}
 	case "delete":
 		_, err = s.deleteClaudeAccount(r.Context(), input.ID)
-	case "usage_panel":
-		view, list, viewErr := s.claudePanelView(r.Context())
-		if viewErr != nil {
-			requestError(w, viewErr)
-			return
-		}
-		s.startClaudePanelUsage(list)
-		m := &s.claudeAccounts
-		m.mu.Lock()
-		view.UsagePanelRunning = m.panelRunning
-		m.mu.Unlock()
-		jsonReply(w, view)
-		return
-	case "refresh", "refresh_default":
-		err = s.refreshClaudeUsage(r.Context(), input)
-	case "update", "scheduling":
+	case "update", "order":
 		m := &s.claudeAccounts
 		var list claudeAccountList
 		if input.ProxyNodeID != nil {
@@ -107,21 +83,11 @@ func (s *Server) mutateClaudeAccounts(w http.ResponseWriter, r *http.Request) {
 			m.mu.Lock()
 			list, err = s.loadClaudeAccounts()
 		}
-		if err == nil && input.Action == "scheduling" {
-			update := input.Scheduling
-			if update.Mode != nil {
-				list.Scheduling.Mode = *update.Mode
+		if err == nil && input.Action == "order" {
+			if input.Order == nil {
+				err = errors.New("请提供账号顺序")
 			}
-			if update.SwitchPolicy != nil {
-				list.Scheduling.SwitchPolicy = *update.SwitchPolicy
-			}
-			if update.ManualUsageOnly != nil {
-				list.Scheduling.ManualUsageOnly = *update.ManualUsageOnly
-			}
-			if !list.Scheduling.valid() || (update == (claudeSchedulingUpdate{}) && input.Order == nil) {
-				err = errors.New("请选择有效的调度模式和切换授权")
-			}
-			if err == nil && input.Order != nil {
+			if err == nil {
 				if len(input.Order) != len(list.Accounts) {
 					err = errors.New("账号列表已变化，请刷新后排序")
 				} else {
@@ -288,39 +254,24 @@ func (s *Server) discardUnusedClaudeProfile(ctx context.Context, guestID string)
 // runs unrelated operations can proceed. Both locks are released on error.
 func (s *Server) lockAccountRoute(ctx context.Context, id string, try bool) (claudeAccountList, error) {
 	m := &s.claudeAccounts
-	for {
-		if try {
-			if !s.op.TryLock() {
-				return claudeAccountList{}, errors.New("环境正在处理其他操作，请稍后重试")
-			}
-		} else {
-			s.op.Lock()
+	if try {
+		if !s.op.TryLock() {
+			return claudeAccountList{}, errors.New("环境正在处理其他操作，请稍后重试")
 		}
-		m.mu.Lock()
-		list, err := s.loadClaudeAccounts()
-		if err == nil {
-			err = ctx.Err()
-		}
-		var active *claudeUsageCall
-		if err == nil {
-			if a := list.find(id); a != nil {
-				active = m.usageActive[claudeIdentityHash(a.Email, a.Organization)]
-			}
-			if active == nil {
-				return list, nil
-			}
-		}
-		m.mu.Unlock()
-		s.op.Unlock()
-		if err != nil {
-			return list, err
-		}
-		select {
-		case <-active.done:
-		case <-ctx.Done():
-			return list, errors.New("账号状态检查尚未结束，请稍后重试")
-		}
+	} else {
+		s.op.Lock()
 	}
+	m.mu.Lock()
+	list, err := s.loadClaudeAccounts()
+	if err == nil {
+		err = ctx.Err()
+	}
+	if err == nil {
+		return list, nil
+	}
+	m.mu.Unlock()
+	s.op.Unlock()
+	return list, err
 }
 
 // Removes a Claude account from Warden's registry and scheduling while preserving
@@ -445,7 +396,7 @@ func (s *Server) pollClaudeAccounts(list claudeAccountList) {
 	now := time.Now()
 	m := &s.claudeAccounts
 	m.mu.Lock()
-	if m.panelRunning || len(m.usageActive) > 0 || len(m.refreshing) > 0 {
+	if len(m.refreshing) > 0 {
 		m.mu.Unlock()
 		return
 	}
@@ -466,12 +417,7 @@ func (s *Server) pollClaudeAccounts(list claudeAccountList) {
 			id = a.ID
 			break
 		}
-		// A user-initiated login can still finish in manual mode. Skip
-		// routine checks of other accounts.
-		if list.Scheduling.ManualUsageOnly {
-			continue
-		}
-		if m.usageActive[claudeIdentityHash(a.Email, a.Organization)] == nil && a.Source != "default" && !a.CodeUnlinked && a.Enabled && now.Sub(attempt) >= time.Minute && (id == "" || attempt.Before(oldest)) {
+		if a.Source != "default" && !a.CodeUnlinked && a.Enabled && now.Sub(attempt) >= time.Minute && (id == "" || attempt.Before(oldest)) {
 			id, oldest = a.ID, attempt
 		}
 	}

@@ -72,13 +72,6 @@ type BrowserInput struct {
 	SelectionEnd   int                 `json:"selectionEnd,omitempty"`
 }
 
-// Each control submits only the field it changed. In particular, an older
-// client omitting manual_usage_only must not re-enable automatic queries.
-type ClaudeSchedulingUpdate struct {
-	Mode            *string `json:"mode,omitempty"`
-	SwitchPolicy    *string `json:"switch_policy,omitempty"`
-	ManualUsageOnly *bool   `json:"manual_usage_only,omitempty"`
-}
 
 type ClaudeAccountInput struct {
 	ImportDesktopHistory    bool                   `json:"import_desktop_history,omitempty"`
@@ -90,8 +83,6 @@ type ClaudeAccountInput struct {
 	Name                    *string                `json:"name,omitempty"`
 	Label                   string                 `json:"label"`
 	Enabled                 *bool                  `json:"enabled"`
-	HandoffGroup            *string                `json:"handoff_group"`
-	Scheduling              ClaudeSchedulingUpdate `json:"scheduling"`
 	Order                   []string               `json:"order"`
 }
 
@@ -145,7 +136,6 @@ type TerminalRequest struct {
 	Workspace       string  `json:"workspace"`
 	Kind            string  `json:"kind"`
 	ClaudeAccountID string  `json:"claude_account_id"`
-	AutoHandoff     *bool   `json:"auto_handoff,omitempty"`
 	// Worktree opts a new official Claude Code terminal into its own Git
 	// worktree. Absent means none; "" asks for a generated local name.
 	Worktree *string `json:"worktree,omitempty"`

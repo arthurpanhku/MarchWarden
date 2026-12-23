@@ -13,7 +13,6 @@ import {
   Pin,
   PinOff,
   TerminalSquare,
-  UsersRound,
   X,
 } from "lucide-react";
 import { dropAfter, tabName } from "./workspace-state.mjs";
@@ -32,14 +31,13 @@ export function TabIcon({ kind, favicon, agent, accountNumber, size = 16 }) {
   return <Globe2 size={size} />;
 }
 
-function TerminalRowActions({ tab, title, pinned, busy, opening, onPin, onRename, onClose, onSessionAccount }) {
+function TerminalRowActions({ tab, title, pinned, busy, opening, onPin, onRename, onClose }) {
   const tr = useTranslation();
   const [menu, setMenu] = useState(null);
   const id = React.useId();
   const label = tr("{0} 的操作", title);
   const PinIcon = pinned ? PinOff : Pin;
   const archive = tab.cli_session_id && !tab.closed;
-  const canSwitch = tab.historySession?.account_id && !tab.sessionRunningElsewhere && onSessionAccount;
   return (
     <div className="terminal-row-actions" role="group" aria-label={label}>
       <button className="icon-button" disabled={busy} aria-label={pinned ? tr("取消置顶") : tr("置顶")}
@@ -52,9 +50,6 @@ function TerminalRowActions({ tab, title, pinned, busy, opening, onPin, onRename
         <MoreHorizontal size={15} />
       </button>
       {menu && <SidebarActionMenu id={id} menu={menu} label={label} onClose={() => setMenu(null)}>
-        {canSwitch && <button role="menuitem" disabled={busy || opening} onClick={() => onSessionAccount(tab.historySession)}>
-          <UsersRound size={15} />{tr("用其他账号继续")}
-        </button>}
         <button role="menuitem" disabled={busy} onClick={() => onRename(tab)}>
           <Pencil size={15} />{tr("重命名")}
         </button>
@@ -85,7 +80,6 @@ export function WorkspaceTabs({
   splitDrag,
   openingSession,
   sessionOpenError,
-  onSessionAccount,
 }) {
   const tr = useTranslation();
   const [drag, setDrag] = useState(null);
@@ -286,7 +280,7 @@ export function WorkspaceTabs({
                 </span>}
                 <TerminalRowActions tab={tab} title={title} pinned={saved[tab.id]?.pinned}
                   busy={busy} opening={opening} onPin={onPin} onRename={onRename}
-                  onClose={onClose} onSessionAccount={onSessionAccount} />
+                  onClose={onClose} />
             </div>
             {openError && <p id={errorID} className="sidebar-session-open-error" role="alert">{openError}</p>}
             </React.Fragment>

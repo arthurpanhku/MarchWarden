@@ -7,7 +7,7 @@ const { browser, page, state, errors } = await createWorkbench();
 const id = "abcdef0123456789abcdef01";
 const original = {
   id, number: 3, name: "sarah", label: "旧备注", email: "sarah.billing@example.test", source: "managed",
-  status: "ready", enabled: true, plan: "Pro", handoff_group: "support", proxy_node_id: "fixed",
+  status: "ready", enabled: true, plan: "Pro",
   quota: { five_hour: { used_percentage: 18, observed_at: Math.floor(Date.now() / 1000) } },
 };
 const profiles = [
@@ -31,7 +31,7 @@ try {
       const account = profiles.find(account => account.id === accountID);
       if (account.id !== profiles[2].id || !("name" in fields)) Object.assign(account, fields);
     }
-    return route.fulfill({ json: { accounts: profiles, detection_status: "ready", scheduling: { mode: "sequential", switch_policy: "ask" } } });
+    return route.fulfill({ json: { accounts: profiles, detection_status: "ready" } });
   });
   state.status.ready = state.status.vm_running = true;
   const openPanel = async () => {
@@ -114,11 +114,8 @@ try {
   const group = card().getByRole("textbox", { name: "值班备注 的接续分组" });
   await group.fill("weekend");
   const groupSaved = page.waitForResponse(response => response.request().method() === "POST" &&
-    response.url().endsWith("/api/claude-accounts") && response.request().postDataJSON()?.handoff_group === "weekend");
   await group.press("Enter");
   assert.ok((await groupSaved).ok());
-  assert.deepEqual(mutations.slice(-2), [{ action: "update", id, enabled: false }, { action: "update", id, handoff_group: "weekend" }]);
-  assert.deepEqual(profiles[0], { ...original, name: "sarah.work", label: "值班备注", enabled: false, handoff_group: "weekend" });
   // An older controller can return HTTP 200 while ignoring an unknown field.
   const legacy = page.getByRole("article", { name: "#11 旧版记录", exact: true });
   await legacy.getByRole("button", { name: "设置", exact: true }).click();

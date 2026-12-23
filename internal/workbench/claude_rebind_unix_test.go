@@ -66,7 +66,7 @@ printf '{"configDirectory":"%s","loggedIn":true,"authMethod":"claude.ai","apiPro
 			t.Fatal(err)
 		}
 	}
-	script, resumed, err := s.prepareTerminalConversation(project, record.Account, id, nil, "", "")
+	script, resumed, err := s.prepareTerminalConversation(project, record.Account, id, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ printf '{"configDirectory":"%s","loggedIn":true,"authMethod":"claude.ai","apiPro
 func TestRebindImportsOnlyOnOriginalDesktopLogin(t *testing.T) {
 	for _, instance := range []string{"default", strings.Repeat("d", 24)} {
 		t.Run(instance, func(t *testing.T) {
-			s, list := usageServer(t, 1)
+			s, list := accountServer(t, 1)
 			a := &list.Accounts[0]
 			a.Organization = "00000000-0000-0000-0000-000000000002"
 			a.DesktopInstanceID = instance

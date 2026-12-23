@@ -1,16 +1,5 @@
-export function eligibleAutoAccounts(accounts) {
-  return Array.isArray(accounts)
-    ? accounts.filter((account) => account.enabled && account.status === "ready")
-    : [];
-}
-
-export function autoSelectionUnavailable(accounts) {
-  return Array.isArray(accounts) && eligibleAutoAccounts(accounts).length === 0;
-}
-
 export function defaultTerminalAccount(accounts, defaultAccount) {
   if (!Array.isArray(accounts)) return "";
-  if (defaultAccount === "auto") return accounts.length ? "auto" : "login";
   if (defaultAccount) return accounts.some(a => a.id === defaultAccount) ? defaultAccount : "";
   return accounts.find((account) => account.status === "ready")?.id || "login";
 }
@@ -35,11 +24,6 @@ export function reconcileTerminalAccount({ account, accounts, manual, defaultAcc
   if (!Array.isArray(accounts)) return account;
   if (!manual) return defaultTerminalAccount(accounts, defaultAccount);
   if (account === "login") return "login";
-  if (account === "auto") {
-    return eligibleAutoAccounts(accounts).length > 0
-      ? "auto"
-      : defaultTerminalAccount(accounts, defaultAccount);
-  }
   return accounts.some((item) => item.id === account)
     ? account
     : defaultTerminalAccount(accounts, defaultAccount);

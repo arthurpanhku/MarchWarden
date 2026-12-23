@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  autoSelectionUnavailable,
   defaultTerminalAccount,
   reconcileTerminalAccount,
   terminalWorktreeNameValid,
@@ -21,45 +20,40 @@ test("worktree option sends one typed field and accepts only plain local names",
   }
 });
 
-test("defaultTerminalAccount switches away from auto when refreshed accounts have no assignable candidates", () => {
+test("defaultTerminalAccount names a ready account or falls back to logging in", () => {
   assert.equal(defaultTerminalAccount(null), "");
-  assert.equal(autoSelectionUnavailable(null), false);
 
   const changedOnly = [{ id: "acc-1", enabled: false, status: "changed" }];
   assert.equal(defaultTerminalAccount(changedOnly), "login");
-  assert.equal(autoSelectionUnavailable(changedOnly), true);
 
+  // Participation does not gate an explicit choice: a ready account is named
+  // whether or not it was enabled for anything else.
   const readyNotEnabled = [{ id: "acc-2", enabled: false, status: "ready" }];
   assert.equal(defaultTerminalAccount(readyNotEnabled), "acc-2");
-  assert.equal(autoSelectionUnavailable(readyNotEnabled), true);
 
-  const eligible = [{ id: "acc-3", enabled: true, status: "ready" }];
-  assert.equal(defaultTerminalAccount(eligible), "acc-3");
-  assert.equal(autoSelectionUnavailable(eligible), false);
+  const ready = [{ id: "acc-3", enabled: true, status: "ready" }];
+  assert.equal(defaultTerminalAccount(ready), "acc-3");
 });
 
-test("reconcileTerminalAccount updates untouched auto default after async load or stale cache refresh", () => {
-  // Opened while accounts were still null -> refreshed to only a changed account.
+test("reconcileTerminalAccount updates an untouched default after async load or stale cache refresh", () => {
   assert.equal(
     reconcileTerminalAccount({
-      account: "auto",
+      account: "",
       accounts: [{ id: "acc-1", enabled: false, status: "changed" }],
       manual: false,
     }),
     "login",
   );
 
-  // Opened with stale ready+enabled cache -> refreshed to ready-but-disabled account.
   assert.equal(
     reconcileTerminalAccount({
-      account: "auto",
+      account: "",
       accounts: [{ id: "acc-2", enabled: false, status: "ready" }],
       manual: false,
     }),
     "acc-2",
   );
 
-  // Opened with no accounts -> refreshed to a newly ready+enabled account.
   assert.equal(
     reconcileTerminalAccount({
       account: "login",
@@ -88,20 +82,10 @@ test("reconcileTerminalAccount preserves user manual account choice across refre
     reconcileTerminalAccount({ account: "removed", accounts: refreshed, manual: true }),
     "acc-2",
   );
-  // If manual "auto" loses all assignable accounts after refresh, fall back instead of submitting 400.
-  assert.equal(
-    reconcileTerminalAccount({
-      account: "auto",
-      accounts: [{ id: "acc-1", enabled: false, status: "changed" }],
-      manual: true,
-    }),
-    "login",
-  );
 });
 
-test("global default survives reorder and expiry without opting in to allocation", () => {
+test("the saved default survives reorder and expiry", () => {
   const accounts = [{ id: "b", enabled: true, status: "ready" }, { id: "a", status: "expired" }];
   assert.equal(defaultTerminalAccount(accounts, "a"), "a");
-  assert.equal(defaultTerminalAccount(accounts, "auto"), "auto");
   assert.equal(reconcileTerminalAccount({ accounts, account: "b", manual: false, defaultAccount: "a" }), "a");
 });

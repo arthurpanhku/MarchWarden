@@ -3782,5 +3782,15 @@
   "网络已就绪，可以继续导入账号数据。": "The network is ready; the account data can be imported.",
   "请先配置并应用网络，通过检查后再继续。": "Configure and apply the network, and carry on once the checks pass.",
   "返回导入预览": "Back to the import preview",
-  "下一步：导入账号数据": "Next: import the account data"
+  "下一步：导入账号数据": "Next: import the account data",
+  "加入账号列表": "Add to the account list",
+  "普通终端已换号，此账号暂不可用。新身份将单独归档。": "The plain terminal signed in as someone else, so this account is unavailable. The new identity is filed separately.",
+  "原工作终端仍保留首次绑定的标签。请重新打开工作会话确认身份。": "The original work terminals keep the label they were first bound to. Reopen those sessions to confirm the identity.",
+  "请先显示账号名以确认要绑定的账号。": "Show account names first to confirm which account to bind.",
+  "同一订阅只登记一次。请在此位置登录另一个账号。": "A subscription is registered once. Sign in with a different account in this slot.",
+  "这是列表中的最后一个账号。删除后会从账号管理中移除，新建 Claude 终端将沿用环境原有的登录。虚拟机内的会话历史和资料会保留。": "This is the last account in the list. Removing it takes it out of account management, and a new Claude terminal will use the environment's own sign-in. Session history and files inside the virtual machine are kept.",
+  "删除后会从账号管理和 Desktop 列表中移除此账号。请先关闭该账号的终端与 Desktop；虚拟机内的会话历史和资料会保留。": "Removing it takes this account out of account management and the Desktop list. Close its terminals and Desktop first; session history and files inside the virtual machine are kept.",
+  "删除后会从账号管理中移除此账号。虚拟机内的会话历史和资料会保留。": "Removing it takes this account out of account management. Session history and files inside the virtual machine are kept.",
+  "账号设置": "Account settings",
+  "直接拖动下方账号卡片调整显示顺序。": "Drag the account cards below to change the order they are shown in."
 }

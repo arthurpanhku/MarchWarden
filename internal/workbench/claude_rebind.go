@@ -130,7 +130,6 @@ func (s *Server) rebindClaudeAccount(parent context.Context, input claudeAccount
 		a.Label = preview.Email
 	}
 	a.Email, a.Organization, a.CodeUnlinked = preview.Email, preview.Organization, false
-	a.Quota, a.UsageStatus, a.UsageCheckedAt = nil, "", 0
 	if a.DesktopStatus == "ready" {
 		a.DesktopStatus = "identity_conflict"
 	}

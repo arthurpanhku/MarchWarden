@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -88,134 +87,23 @@ func TestClaudeAccountOnlyEmptyRegistryFallsBack(t *testing.T) {
 	}
 }
 
-func TestClaudeGuestIdentityAndPartialQuota(t *testing.T) {
+// Identity binding is what the registry protects: the same signed-in
+// subscription must not be counted twice, and a changed identity must be
+// reported rather than silently replacing the binding.
+func TestClaudeGuestIdentityIsBoundNotSilentlyReplaced(t *testing.T) {
 	now := time.Unix(1700000000, 0)
 	list := claudeAccountList{Accounts: []claudeAccount{{ID: "one"}, {ID: "two"}}}
-	first := claudeGuestSnapshot{LoggedIn: true, Email: "Work@example.org", Organization: "work", Quota: &claudeQuota{
-		FiveHour: &claudeWindow{UsedPercentage: 80, ResetsAt: now.Add(time.Hour).Unix()}, SevenDay: &claudeWindow{UsedPercentage: 100, ResetsAt: now.Add(48 * time.Hour).Unix()}, ObservedAt: now.Unix(),
-	}}
+	first := claudeGuestSnapshot{LoggedIn: true, Email: "Work@example.org", Organization: "work"}
 	_ = list.observe("one", first, now)
 	_ = list.observe("two", first, now)
-	if list.Accounts[0].Status != "ready" || list.Accounts[1].Status != "duplicate" || list.Accounts[1].Quota != nil {
+	if list.Accounts[0].Status != "ready" || list.Accounts[1].Status != "duplicate" {
 		t.Fatalf("same signed-in subscription counted twice: %+v", list)
-	}
-	first.Quota = &claudeQuota{FiveHour: &claudeWindow{UsedPercentage: 32, ResetsAt: now.Add(3 * time.Hour).Unix()}, ObservedAt: now.Add(time.Hour).Unix()}
-	_ = list.observe("one", first, now.Add(time.Hour))
-	// A batched response can also carry an older weekly window together
-	// with the new short-window timestamp.
-	first.Quota.SevenDay = &claudeWindow{UsedPercentage: 100, ResetsAt: now.Add(48 * time.Hour).Unix(), ObservedAt: now.Unix()}
-	_ = list.observe("one", first, now.Add(time.Hour))
-	if list.Accounts[0].Quota.SevenDay.ObservedAt != now.Unix() {
-		t.Fatal("missing weekly window updated its timestamp")
-	}
-	if _, eligible := list.Accounts[0].headroom(now.Add(time.Hour)); eligible {
-		t.Fatal("stale exhausted weekly window became available")
-	}
-	if score, eligible := list.Accounts[0].headroom(now.Add(49 * time.Hour)); !eligible || score != -1 {
-		t.Fatal("reset became a fabricated live reading", score, eligible)
 	}
 	first.Email = "new@example.org"
 	_ = list.observe("one", first, now.Add(time.Hour))
-	if list.Accounts[0].Status != "changed" || list.Accounts[0].Quota == nil || list.Accounts[0].Email != "work@example.org" {
+	if list.Accounts[0].Status != "changed" || list.Accounts[0].Email != "work@example.org" {
 		t.Fatal("silent replacement of a bound identity", list.Accounts[0])
 	}
-}
-
-func TestClaudeAllocationReadsGuestWithoutOpeningPanel(t *testing.T) {
-	s := testServer(t)
-	list := claudeAccountList{Accounts: []claudeAccount{
-		{ID: strings.Repeat("a", 24), Label: "A", Enabled: true, Status: "ready", Email: "a@example.org"},
-		{ID: strings.Repeat("b", 24), Label: "B", Enabled: true, Status: "ready", Email: "b@example.org"},
-		{ID: strings.Repeat("c", 24), Label: "C", Enabled: false, Status: "ready"},
-	}}
-	if err := s.saveClaudeAccounts(list); err != nil {
-		t.Fatal(err)
-	}
-	now := time.Now()
-	var calls int
-	read := func(ctx context.Context, ids []string) (map[string]claudeGuestQuota, error) {
-		calls++
-		if !sort.StringsAreSorted(ids) || len(ids) != 2 {
-			t.Fatalf("expected one batch of participating profiles: %v", ids)
-		}
-		q := claudeQuota{FiveHour: &claudeWindow{UsedPercentage: 100, ResetsAt: now.Add(time.Hour).Unix()}, ObservedAt: now.Unix()}
-		return map[string]claudeGuestQuota{
-			ids[0]: {claudeQuota: q, Identity: claudeIdentityHash("a@example.org", "")},
-			ids[1]: {claudeQuota: q, Identity: claudeIdentityHash("someoneelse@example.org", "")},
-		}, nil
-	}
-	want := list.Accounts[1].ID
-	id, err := s.allocateClaudeAccount(list, "", read)
-	if err != nil || id.ID != want || calls != 1 {
-		t.Fatalf("did not react to A's new quota or accepted another identity's reading: %q %v", id, err)
-	}
-	id, err = s.allocateClaudeAccount(list, "", func(context.Context, []string) (map[string]claudeGuestQuota, error) {
-		return nil, errors.New("VM temporarily unavailable")
-	})
-	if err != nil || id.ID != want {
-		t.Fatalf("guest failure erased confirmed exhaustion: %q %v", id, err)
-	}
-	saved, _ := s.loadClaudeAccounts()
-	if saved.Accounts[1].Quota != nil || saved.Accounts[0].Quota.FiveHour.UsedPercentage != 100 {
-		t.Fatal("new observations did not persist with their source identity")
-	}
-}
-
-func TestClaudeAccountRotationReservesActiveSessions(t *testing.T) {
-	list := claudeAccountList{Accounts: []claudeAccount{{ID: "one", Enabled: true, Status: "ready"}, {ID: "two", Enabled: true, Status: "ready"}}}
-	now := time.Now()
-	if id := pickClaudeAccount(list, map[string]int{"one": 1}, nil, "two", "", now); id != "two" {
-		t.Fatal("did not account for occupied terminal", id)
-	}
-	if id := pickClaudeAccount(list, nil, nil, "one", "", now); id != "two" {
-		t.Fatal("equal profiles did not rotate", id)
-	}
-	if id := pickClaudeAccount(list, nil, map[string]bool{"two": true}, "one", "", now); id != "one" {
-		t.Fatal("assigned profile currently signing in", id)
-	}
-}
-
-func TestClaudeQuotaWireFormat(t *testing.T) {
-	var q claudeGuestQuota
-	if err := json.Unmarshal([]byte(`{"identity":"digest","five_hour":{"used_percentage":39,"resets_at":150},"observed_at":100}`), &q); err != nil || q.FiveHour == nil || q.FiveHour.UsedPercentage != 39 || q.Identity != "digest" {
-		t.Fatalf("guest/host envelope mismatch: %+v %v", q, err)
-	}
-}
-
-func TestClaudeProjectAffinityYieldsToAvailabilityAndLoad(t *testing.T) {
-	s := testServer(t)
-	list := claudeAccountList{Accounts: []claudeAccount{
-		{ID: strings.Repeat("a", 24), Enabled: true, Status: "ready"},
-		{ID: strings.Repeat("b", 24), Enabled: true, Status: "ready"},
-	}}
-	if err := s.saveClaudeAccounts(list); err != nil {
-		t.Fatal(err)
-	}
-	noReadings := func(context.Context, []string) (map[string]claudeGuestQuota, error) { return nil, nil }
-	a, b := list.Accounts[0].ID, list.Accounts[1].ID
-	s.noteClaudeSelection(a, "/project")
-	check := func(project, want string) {
-		t.Helper()
-		if id, err := s.allocateClaudeAccount(list, project, noReadings); err != nil || id.ID != want {
-			t.Fatalf("project %q selected %q, want %q (%v)", project, id, want, err)
-		}
-	}
-	check("/project", a)
-	check("/other", b)
-	if id := pickClaudeAccount(list, map[string]int{a: 1}, nil, a, a, time.Now()); id != b {
-		t.Fatal("affinity overrode a busier terminal", id)
-	}
-	list.Accounts[0].Enabled = false
-	if err := s.saveClaudeAccounts(list); err != nil {
-		t.Fatal(err)
-	}
-	check("/project", b)
-	list.Accounts[0].Enabled = true
-	if err := s.saveClaudeAccounts(list); err != nil {
-		t.Fatal(err)
-	}
-	s.claudeAccounts.recent["/project"] = claudeProjectPick{id: a, at: time.Now().Add(-2 * claudeProjectAffinity)}
-	check("/project", b)
 }
 
 func TestClaudeDraftCancellationRespectsAdmissionsAndBoundIdentities(t *testing.T) {

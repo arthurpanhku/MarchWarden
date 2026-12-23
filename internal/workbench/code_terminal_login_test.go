@@ -56,8 +56,9 @@ func TestCodeLoginReturnsToEachInitiatingTerminal(t *testing.T) {
 	})
 	t.Cleanup(func() { s.beginClose(); s.terminals.close(); s.activities.Wait() })
 	var logins []*terminalSession
-	for _, allow := range []bool{false, true} {
-		payload, _ := json.Marshal(map[string]any{"kind": "claude", "workspace": project, "claude_account_id": "login", "auto_handoff": allow})
+	// Two logins: each returns to the terminal that started it.
+	for range []int{0, 1} {
+		payload, _ := json.Marshal(map[string]any{"kind": "claude", "workspace": project, "claude_account_id": "login"})
 		w := request(s, "POST", "/api/terminals", s.origin, string(payload), true)
 		var result struct{ ID, Kind, Workspace string }
 		if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &result) != nil || result.Kind != "claude-login" || result.Workspace != project {
@@ -68,7 +69,7 @@ func TestCodeLoginReturnsToEachInitiatingTerminal(t *testing.T) {
 	if logins[0].browserInstanceID != logins[0].loginGuestID || logins[1].browserInstanceID != logins[1].loginGuestID || logins[0].loginGuestID == logins[1].loginGuestID || !validClaudeID(logins[0].loginGuestID) {
 		t.Fatal("login drafts were shared")
 	}
-	for i, login := range logins {
+	for _, login := range logins {
 		if err := login.enqueueInput(t.Context(), "confirmed\r"); err != nil {
 			t.Fatal(err)
 		}
@@ -90,9 +91,8 @@ func TestCodeLoginReturnsToEachInitiatingTerminal(t *testing.T) {
 		if record == nil {
 			t.Fatal("Code did not replace completed login", login.summary())
 		}
-		want := []string{"wait", "allow"}[i]
-		if record.SwitchPolicy != want || record.Account.ID != id || record.Account.GuestID != id || record.Workspace != project {
-			t.Fatalf("wrong startup binding or quota policy: %+v", record)
+		if record.Account.ID != id || record.Account.GuestID != id || record.Workspace != project {
+			t.Fatalf("wrong startup binding: %+v", record)
 		}
 	}
 	if discarded.Load() != 0 {
@@ -182,8 +182,8 @@ func TestObservedLoginPreservesSiblingSession(t *testing.T) {
 	s, id, project := metadataFixture(t)
 	a, b := strings.Repeat("a", 24), strings.Repeat("b", 24)
 	accounts := claudeAccountList{Accounts: []claudeAccount{
-		{ID: a, Email: "a@example.org", Source: "managed", Status: "ready", HandoffGroup: "test"},
-		{ID: b, Email: "b@example.org", Source: "managed", Status: "ready", HandoffGroup: "test", Enabled: true}}}
+		{ID: a, Email: "a@example.org", Source: "managed", Status: "ready"},
+		{ID: b, Email: "b@example.org", Source: "managed", Status: "ready", Enabled: true}}}
 	if err := s.saveClaudeAccounts(accounts); err != nil {
 		t.Fatal(err)
 	}

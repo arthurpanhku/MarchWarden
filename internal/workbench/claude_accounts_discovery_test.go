@@ -12,14 +12,12 @@ import (
 	"sync/atomic"
 	"testing"
 	"testing/synctest"
-	"time"
 )
 
 func TestClaudeDefaultDiscoveryJoinAndLiveIdentity(t *testing.T) {
 	s := testServer(t)
 	s.ready = true
-	at := time.Now().Unix()
-	a := claudeGuestSnapshot{LoggedIn: true, Email: "a@example.org", Organization: "personal", Quota: &claudeQuota{ObservedAt: at, FiveHour: &claudeWindow{UsedPercentage: 37, ResetsAt: at + 300}}}
+	a := claudeGuestSnapshot{LoggedIn: true, Email: "a@example.org", Organization: "personal"}
 	b := claudeGuestSnapshot{LoggedIn: true, Email: "b@example.org", Organization: "work"}
 	current := a
 	var unavailable bool
@@ -64,34 +62,50 @@ func TestClaudeDefaultDiscoveryJoinAndLiveIdentity(t *testing.T) {
 	join(a, 409)
 	current = a
 	join(a, 200)
-	choice, err := s.selectClaudeAccount("auto", false, "/p")
+	// Warden no longer picks an account on its own; name the discovered one.
+	first := panel().Accounts[0].ID
+	choice, err := s.selectClaudeAccount(first, false, "/p")
 	if err != nil || choice.Subject != a.subject() || choice.GuestID != "default" || !validClaudeID(choice.ID) {
 		t.Fatal(choice, err)
 	}
 	current = b
-	if _, err = s.selectClaudeAccount("auto", false, "/p"); err == nil {
-		t.Fatal("selected a default identity that was no longer present")
-	}
-	if v := panel(); len(v.Accounts) != 2 || v.Accounts[1].Email != b.Email || v.Accounts[1].Enabled || v.Accounts[0].Status != "changed" {
+	// The panel's live probe is what notices the default identity changed: the
+	// new identity is archived as its own disabled entry rather than quietly
+	// taking over the original binding. An explicit choice is not re-probed
+	// here; the official runner checks the subject in the launch directory.
+	if v := panel(); len(v.Accounts) != 2 || v.Accounts[1].Email != b.Email || v.Accounts[1].Enabled || v.Accounts[1].Status != "changed" {
 		t.Fatal(v)
 	}
 	join(b, 200)
-	joined, err := s.selectClaudeAccount("auto", false, "/p")
+	second := panel().Accounts[1].ID
+	joined, err := s.selectClaudeAccount(second, false, "/p")
 	if err != nil || joined.ID == choice.ID || joined.Subject != b.subject() || choice.Subject != a.subject() {
 		t.Fatalf("selection lost the original snapshot: %+v %+v %v", choice, joined, err)
 	}
-	if v := panel(); v.Detected != nil || len(v.Accounts) != 2 || v.Accounts[1].Quota != nil {
-		t.Fatalf("inherited A's quota or registered B twice: %+v", v)
-	}
-	unavailable = true
-	if _, err = s.selectClaudeAccount("auto", false, "/p"); err == nil {
-		t.Fatal("stale default identity passed a failed live check")
-	}
-	if v := panel(); v.DetectionStatus != "unavailable" || v.DetectionError == "" || v.Detected != nil {
-		t.Fatal(v)
+	if v := panel(); v.Detected != nil || len(v.Accounts) != 2 {
+		t.Fatalf("registered B twice: %+v", v)
 	}
 	if _, err = s.selectClaudeAccount(choice.ID, true, ""); err == nil {
 		t.Fatal("login tool could mutate default credentials")
+	}
+}
+
+// A failed live check is reported rather than guessed at: the panel says the
+// detection is unavailable and offers no detected identity. This used to be
+// asserted at the tail of the discovery test, where the automatic allocator
+// forced a probe; with allocation gone it needs its own clean server.
+func TestClaudeDefaultDetectionReportsAFailedLiveCheck(t *testing.T) {
+	s := testServer(t)
+	s.ready = true
+	s.claudeAccounts.probe = func(context.Context, string) (claudeGuestSnapshot, error) {
+		return claudeGuestSnapshot{}, errors.New("SSH unavailable")
+	}
+	v, _, err := s.claudePanelView(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.DetectionStatus != "unavailable" || v.DetectionError == "" || v.Detected != nil {
+		t.Fatalf("a failed probe was not reported as unavailable: %+v", v)
 	}
 }
 
@@ -114,8 +128,7 @@ func TestClaudeDefaultManagedDuplicateAndFallback(t *testing.T) {
 	if err = s.joinClaudeDefault(context.Background(), read.subject()); err != nil {
 		t.Fatal(err)
 	}
-	noReadings := func(context.Context, []string) (map[string]claudeGuestQuota, error) { return nil, nil }
-	selection, err := s.allocateClaudeAccount(list, "", noReadings)
+	selection, err := s.selectClaudeAccount(list.Accounts[0].ID, false, "")
 	if err != nil || selection.ID != list.Accounts[0].ID || selection.GuestID != selection.ID || selection.Subject != read.subject() {
 		t.Fatal(selection, err)
 	}
@@ -264,7 +277,7 @@ func TestClaudeDuplicateLoginRecoversOriginalManagedProfile(t *testing.T) {
 			ctx := context.Background()
 			id, guest := strings.Repeat("a", 24), strings.Repeat("b", 24)
 			reading := claudeGuestSnapshot{LoggedIn: true, Email: "same@example.org", Organization: "work", Plan: "pro"}
-			list := claudeAccountList{Accounts: []claudeAccount{{ID: id, ProfileID: guest, Source: "managed", Label: "工作账号", HandoffGroup: "papers", Email: reading.Email, Organization: reading.Organization, Status: status}}}
+			list := claudeAccountList{Accounts: []claudeAccount{{ID: id, ProfileID: guest, Source: "managed", Label: "工作账号", Email: reading.Email, Organization: reading.Organization, Status: status}}}
 			if err := s.saveClaudeAccounts(list); err != nil {
 				t.Fatal(err)
 			}
@@ -301,7 +314,7 @@ func TestClaudeDuplicateLoginRecoversOriginalManagedProfile(t *testing.T) {
 				t.Fatalf("successful login was discarded: %+v %v", got, err)
 			}
 			a := got.Accounts[0]
-			if a.ID != id || a.guestID() != guest || a.Status != "ready" || a.Enabled || a.Label != "工作账号" || a.HandoffGroup != "papers" {
+			if a.ID != id || a.guestID() != guest || a.Status != "ready" || a.Enabled || a.Label != "工作账号" {
 				t.Fatalf("recovery changed account settings or conversation directory: %+v", a)
 			}
 			// A controller restart and a future allocation must still use the
@@ -316,7 +329,7 @@ func TestClaudeDuplicateLoginRecoversOriginalManagedProfile(t *testing.T) {
 			if err := restarted.saveClaudeAccounts(got); err != nil {
 				t.Fatal(err)
 			}
-			choice, err := restarted.allocateClaudeAccount(got, "", func(context.Context, []string) (map[string]claudeGuestQuota, error) { return nil, nil })
+			choice, err := restarted.selectClaudeAccount(id, false, "")
 			if err != nil || choice.ID != id || choice.GuestID != guest || choice.Subject != reading.subject() {
 				t.Fatal(choice, err)
 			}
@@ -519,18 +532,20 @@ func TestClaudeIndependentLoginKeepsDefaultIdentityAndMakesBothAccountsAvailable
 	if err = s.saveClaudeAccounts(list); err != nil {
 		t.Fatal(err)
 	}
-	read := func(_ context.Context, ids []string) (map[string]claudeGuestQuota, error) {
-		if len(ids) != 1 || ids[0] != independent {
-			t.Errorf("wrong guest quota directories: %v", ids)
-		}
-		return nil, nil
-	}
-	first, err := s.allocateClaudeAccount(list, "", read)
+	// Both subscriptions stay usable side by side. Each is named explicitly
+	// and keeps its own guest profile; Warden never picks between them.
+	first, err := s.selectClaudeAccount(stable, false, "")
 	if err != nil || first.ID != stable || first.GuestID != independent || first.Subject != a.subject() {
 		t.Fatal(first, err)
 	}
 	s.noteClaudeSelection(first.ID, "")
-	second, err := s.allocateClaudeAccount(list, "", read)
+	other := ""
+	for _, acct := range list.Accounts {
+		if acct.ID != stable {
+			other = acct.ID
+		}
+	}
+	second, err := s.selectClaudeAccount(other, false, "")
 	if err != nil || second.ID == stable || second.GuestID != "default" || second.Subject != b.subject() {
 		t.Fatal(second, err)
 	}

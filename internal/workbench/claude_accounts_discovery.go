@@ -16,11 +16,7 @@ type claudeDetected struct {
 	Email          string       `json:"email"`
 	Organization   string       `json:"organization,omitempty"`
 	Plan           string       `json:"plan,omitempty"`
-	Quota          *claudeQuota `json:"quota,omitempty"`
 	CheckedAt      int64        `json:"checked_at"`
-	UsageStatus    string       `json:"usage_status,omitempty"`
-	UsageCheckedAt int64        `json:"usage_checked_at,omitempty"`
-	UsageChecking  bool         `json:"usage_checking,omitempty"`
 }
 
 // The panel adds runtime-only fields to the saved account entries.
@@ -33,9 +29,6 @@ type claudePanelAccount struct {
 type claudePanel struct {
 	DefaultAccount         string               `json:"default_account"`
 	Replacement            *claudeReplacement   `json:"replacement,omitempty"`
-	Scheduling             claudeScheduling     `json:"scheduling"`
-	UsagePanelRunning      bool                 `json:"usage_panel_running"`
-	UsageUnavailableReason string               `json:"usage_unavailable_reason,omitempty"`
 	Accounts               []claudePanelAccount `json:"accounts"`
 	Detected               *claudeDetected      `json:"detected,omitempty"`
 	DetectionStatus        string               `json:"detection_status"`
@@ -132,7 +125,7 @@ func (s *Server) inspectClaudeDefault(parent context.Context, force bool) (claud
 }
 
 func (s *Server) joinClaudeDefault(ctx context.Context, expected string) error {
-	reading, now, err := s.inspectClaudeDefault(ctx, true)
+	reading, _, err := s.inspectClaudeDefault(ctx, true)
 	if err != nil {
 		return err
 	}
@@ -158,7 +151,6 @@ func (s *Server) joinClaudeDefault(ctx context.Context, expected string) error {
 		return nil
 	}
 	a.Enabled = true
-	a.CheckedAt = now.Unix()
 	return s.saveClaudeAccounts(list)
 }
 
@@ -167,9 +159,6 @@ func (s *Server) claudePanelView(ctx context.Context) (claudePanel, claudeAccoun
 	ready, update := s.ready, s.guestUpdateRequired
 	s.mu.Unlock()
 	view := claudePanel{DetectionStatus: "offline"}
-	if unavailable := s.usageAvailability(); unavailable != nil {
-		view.UsageUnavailableReason = unavailable.Error()
-	}
 	var reading claudeGuestSnapshot
 	if update {
 		view.DetectionStatus = "update_required"
@@ -206,9 +195,7 @@ func (s *Server) claudePanelView(ctx context.Context) (claudePanel, claudeAccoun
 		return view, list, err
 	}
 	view.Accounts, view.LoginNotice = make([]claudePanelAccount, len(list.Accounts)), m.loginNotice
-	view.Scheduling = list.Scheduling
 	view.DefaultAccount = list.DefaultAccount
-	view.UsagePanelRunning = m.panelRunning
 	for i := range view.Accounts {
 		view.Accounts[i].claudeAccount = list.Accounts[i]
 		a := &view.Accounts[i]
@@ -221,7 +208,6 @@ func (s *Server) claudePanelView(ctx context.Context) (claudePanel, claudeAccoun
 		}
 		// Keep legacy routes on disk only. Older clients must not show them as active.
 		a.ProxyNodeID, a.DesktopDedicatedNetwork = "", false
-		a.UsageChecking = !a.CodeUnlinked && m.usageActive[claudeIdentityHash(a.Email, a.Organization)] != nil
 		a.Notices = notices[a.guestID()]
 	}
 	return view, list, nil

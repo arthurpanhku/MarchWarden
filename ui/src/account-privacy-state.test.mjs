@@ -130,7 +130,9 @@ test("open dialogs and dynamic messages follow the switch in the same render", (
   // Decided while rendering, not in an effect after the hiding commit.
   assert.match(main, /title=\{dialogTitle\(dialog, claudeProfiles\.hideNames\)\}/);
   assert.match(main, /claudeProfiles\.hideNames && dialog\.privateTitle\s*\? accountRedactor\(/);
-  assert.equal((main.match(/accounts=\{claudeProfiles\.accounts\}/g) || []).length, 2);
+  // The session-account switcher carried two of these before Warden stopped
+  // moving a session between accounts. The masking path that remains is the
+  // dialog's own redactor asserted above.
   // Every confirmation that names an account or Desktop carries a masked title.
   const titled = (source) => (source.match(/privateTitle[,:]/g) || []).length;
   assert.equal(titled(read("./account-desktops.jsx")), 1);
@@ -143,8 +145,4 @@ test("open dialogs and dynamic messages follow the switch in the same render", (
   assert.doesNotMatch(cards, /<code>\{notice\.(item|local|shared)\}<\/code>/);
   assert.match(cards, /\{redact\(actionError \|\| error\)\}/);
   assert.match(cards, /\{redact\(localizeBackendMessage\(detectionError, tr\)\)\}/);
-  const session = read("./session-account.jsx");
-  assert.match(session, /\$\{redact\(sw\.error\)\}/);
-  assert.equal((session.match(/\{redact\(tr\(error\)\)\}/g) || []).length, 2);
-  assert.doesNotMatch(session, /\{tr\(error\)\}|\$\{sw\.error\}/);
 });

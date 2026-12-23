@@ -69,7 +69,6 @@ type mobileDecision struct {
 	reply chan bool
 }
 type mobileSession struct {
-	SwitchPolicy    string            `json:"switch_policy,omitempty"`
 	AccountFailure  string            `json:"account_failure,omitempty"`
 	AccountSwitch   *claudeSwitchView `json:"account_switch,omitempty"`
 	mediaWorkingDir string

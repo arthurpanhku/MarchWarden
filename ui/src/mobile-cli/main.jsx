@@ -13,7 +13,6 @@ import { recoverPendingMessage, retryableSessionError, sessionFailureMessage, se
 import { activeTurn as active, activeTurnIdForQueue, canDrainQueue, canEditDraft, canSendImmediately, dequeueMessage, enqueueMessage, reconcileDispatchError, reconcileQueueWithSnapshot, removeQueuedMessage, shouldRetryOnQueueAction } from "./message-queue.mjs";
 import { SessionActionDialog, sortSessions } from "./session-row";
 import { ArchivedSessions } from "../cli-sessions";
-import { SessionAccount } from "../session-account";
 import { PausedSession } from "../paused-session";
 import { useTranslation } from "../interface-language.mjs";
 import "./mobile.css";
@@ -815,7 +814,6 @@ function Chat({ id, drafts, ready, visible, refresh, headerSlot, onOpenWeb, onDe
       {session && <Status dotOnly value={last?.status} paused={session.paused} awaitingApproval={last?.status === "running" && last.approval} />}
       <h1 title={session?.workspace ? `${chatTitle} — ${session.workspace}` : chatTitle}>{chatTitle}</h1>
     </div>
-    {session && <SessionAccount id={id} request={request} visible={visible} paused={session.paused} onChanged={() => setReload(n => n + 1)} inline minimal />}
   </>;
   return <>
     {headerSlot ? createPortal(headerContent, headerSlot) : <section className="chat-header chat-header--bar">{headerContent}</section>}

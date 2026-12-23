@@ -53,7 +53,6 @@ import { pluginNavigation } from "./plugin-desktop-app-state.mjs";
 import { PluginDesktopApp, desktopAppPath } from "./plugin-desktop-app";
 import { WorkspaceSidebar } from "./workspace-sidebar";
 import { useCLISessions, desktopSessionRequest, sessionsChanged } from "./cli-sessions";
-import { SessionAccount } from "./session-account";
 import { accountCaption } from "./account-privacy";
 import { accountRedactor, anonymousDesktop, dialogTitle } from "./account-privacy-state.mjs";
 import { TerminalMenu } from "./terminal-menu";
@@ -173,7 +172,6 @@ function App() {
   const [pluginDesktopInstance, setPluginDesktopInstance] = useState(null);
   const [terminalChoice, setTerminalChoice] = useState(null);
   const [openingSession, setOpeningSession] = useState("");
-  const [sessionAccount, setSessionAccount] = useState(null);
   const [sessionOpenError, setSessionOpenError] = useState(null);
   const sessionOpenRequest = useRef(null);
   useEffect(() => () => {
@@ -881,12 +879,11 @@ function App() {
     setTerminalChoice(previous => previous?.anchor === origin.anchor ? null
       : { path: tab.workspace, ...origin, split: { target: tab.id, side } });
   };
-  const createTerminal = async (path, kind, accountId, autoHandoff, split, worktree) => {
+  const createTerminal = async (path, kind, accountId, split, worktree) => {
     setTerminalChoice(null);
     const result = await api("/terminals", {
       workspace: path, kind,
       ...(accountId && { claude_account_id: accountId }),
-      ...(autoHandoff !== undefined && { auto_handoff: autoHandoff }),
       ...(kind === "claude" && typeof worktree === "string" && { worktree }),
     });
     showTerminal(result, split);
@@ -1038,7 +1035,7 @@ function App() {
       atLimit={liveTerminalCount(tabs) + (enrollmentID ? 1 : 0) >= TERMINAL_LIMIT}
       usesOfficialCLI={(settings?.claude_terminal_command?.trim() || "claude") === "claude"}
       onClose={() => setTerminalChoice(null)}
-      onSelect={(kind, accountId, autoHandoff, worktree) => createTerminal(terminalChoice.path, kind, accountId, autoHandoff, terminalChoice.split, worktree).catch((e) => notify(e.message))} />
+      onSelect={(kind, accountId, worktree) => createTerminal(terminalChoice.path, kind, accountId, terminalChoice.split, worktree).catch((e) => notify(e.message))} />
   );
   const openEditor = async (path = workspace) => {
     if (!path) { setProjectDialog({}); return; }
@@ -2057,25 +2054,9 @@ function App() {
     // The worktree is its own segment; account and terminal labels stay as they are.
     const detail = [accountDetail, tab?.worktree && tr("工作树 {0}", tab.worktree)].filter(Boolean).join(" · ");
     const location = tab ? `heading-${tab.id}` : "heading";
-    const accountControl = tab?.cli_session_id ? (
-      <SessionAccount
-        accountNumbers={claudeNumbers}
-        accounts={claudeProfiles.accounts}
-        id={tab.cli_session_id}
-        request={terminalAccountRequest}
-        inline
-        paused={tab.paused}
-        onChanged={(view) => {
-          if (view?.desktop_terminal_id && view.desktop_terminal_id !== tab.sessionId) {
-            void openSessionTerminal({ id: tab.cli_session_id });
-          }
-        }}
-      />
-    ) : null;
     return <TerminalHeader tab={tab} project={tr(projectName(path, groups, tr("新项目")))} metadata={metadata}
       contentWorkspace={path} terminalDetail={detail} terminalDetailHint={tab?.claude_account_source === "default"
         ? "此终端按启动时的普通终端登录标记。若普通终端已换号，请重新打开工作会话确认身份。" : detail}
-      accountControl={accountControl}
       busy={busy} onHome={() => setHome(true)} canSplit={running && tab && !tab.closed}
       onSplit={(side, origin) => newSplit(tab, side, origin)}
       sidebarButton={(!firstSplitPane || tab.id === firstSplitPane) && sidebarButton(paneSide(tab.id))}
@@ -2324,7 +2305,6 @@ function App() {
             onSessionOpen={openSessionTerminal}
             openingSession={openingSession}
             sessionOpenError={sessionOpenError}
-            onSessionAccount={setSessionAccount}
             onSessionArchive={archiveSession}
             onSessionPin={pinSession}
             onSessionRename={session => setRename({id:session.id, title:session.title, session:true})}
@@ -3001,34 +2981,6 @@ function App() {
               </div>
             )}
           </form>
-        </Modal>
-      )}
-      {sessionAccount && (
-        <Modal
-          title={tr("用其他账号继续")}
-          onClose={() => setSessionAccount(null)}
-          footer={<button onClick={() => setSessionAccount(null)}>{tr("关闭")}</button>}
-        >
-          <div className="modal-body">
-            <SessionAccount
-              accountNumbers={claudeNumbers}
-              accounts={claudeProfiles.accounts}
-              id={sessionAccount.id}
-              request={desktopSessionRequest}
-              defaultOpen
-              onChanged={async (view) => {
-                sessionsChanged();
-                if (view?.desktop_terminal_id) {
-                  try {
-                    const terminals = await api("/terminals");
-                    const terminal = terminals.find(item => item.id === view.desktop_terminal_id && item.cli_session_id === sessionAccount.id);
-                    if (terminal) showTerminal(terminal);
-                  } catch (error) { notify(error.message); }
-                  setSessionAccount(null);
-                }
-              }}
-            />
-          </div>
         </Modal>
       )}
       {transfer && (

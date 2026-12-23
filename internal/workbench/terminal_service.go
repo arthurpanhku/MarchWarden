@@ -491,9 +491,6 @@ func (s *Server) createTerminal(input terminalRequest) (*terminalSession, error)
 	if input.BackgroundLogin && input.Kind != "claude-login" {
 		return nil, errors.New("后台授权只能用于 Claude 登录")
 	}
-	if input.AutoHandoff != nil && input.Kind != "claude" {
-		return nil, errors.New("只有 Claude Code 会话可选择自动接续")
-	}
 	if input.Worktree != nil {
 		s.mu.Lock()
 		launcher := claudeTerminalCommand(s.preferences)
@@ -507,12 +504,8 @@ func (s *Server) createTerminal(input terminalRequest) (*terminalSession, error)
 		launcher := claudeTerminalCommand(s.preferences)
 		s.mu.Unlock()
 		explicit := input.ClaudeAccountID != "" && input.ClaudeAccountID != "auto"
-		if launcher != "claude" && (explicit || input.AutoHandoff != nil) {
-			return nil, errors.New("手选账号与自动接续需要使用官方 claude 启动命令")
-		}
-		if explicit && input.AutoHandoff == nil {
-			disabled := false
-			input.AutoHandoff = &disabled
+		if launcher != "claude" && explicit {
+			return nil, errors.New("手选账号需要使用官方 claude 启动命令")
 		}
 		if input.ClaudeAccountID == "login" {
 			return s.startCodeLogin(input, "")
@@ -702,7 +695,7 @@ func (s *Server) createTerminalLocked(input terminalRequest) (*terminalSession, 
 	}
 	var conversation *mobileRecord
 	if input.Kind == "claude" && sharedCLILauncher(command) {
-		script, conversation, err = s.prepareTerminalConversation(workspace, selection, input.sharedID, input.AutoHandoff, input.sessionEnvID, worktree)
+		script, conversation, err = s.prepareTerminalConversation(workspace, selection, input.sharedID, input.sessionEnvID, worktree)
 		if err != nil {
 			return nil, err
 		}
@@ -748,7 +741,6 @@ func (s *Server) createTerminalLocked(input terminalRequest) (*terminalSession, 
 			return nil, err
 		}
 		s.prepareCLIConnection(session, conversation.ID)
-		s.monitorClaudeAccount(session)
 		s.notifications.wake()
 	}
 	if err == nil && input.Kind == "claude" && selection.ID != "" {

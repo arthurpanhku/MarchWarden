@@ -45,9 +45,8 @@ export function useClaudeAccounts() {
   useEffect(() => { load(); return () => { generation.current++; }; }, [load]);
   return { hideNames, replacement: registry?.replacement, promptedReplacement, accounts: registry?.accounts ?? null, detected: registry?.detected,
     detectionStatus: registry?.detection_status, detectionError: registry?.detection_error,
-    usageRunning: registry?.usage_panel_running, usageUnavailable: registry?.usage_unavailable_reason,
     defaultAccount: registry?.default_account,
-    scheduling: registry?.scheduling || {mode:"balanced",switch_policy:"ask"}, loginNotice: registry?.login_notice, error, load };
+    loginNotice: registry?.login_notice, error, load };
 }
 
 const statusLabels = {
@@ -67,8 +66,6 @@ const timeLabel = (seconds) => {
   return formatter.format(seconds * 1000);
 };
 
-const usageUpdatedAt = (profile) => Math.max(profile.quota?.five_hour?.observed_at || 0,
-  profile.quota?.seven_day?.observed_at || 0) || profile.usage_checked_at || 0;
 const ageUnit = (elapsed) => elapsed < 3600 ? 60 : elapsed < 86400 ? 3600 : 86400;
 function relativeTimeLabel(seconds, now) {
   const elapsed = Math.max(0, now - seconds);
@@ -78,165 +75,10 @@ function relativeTimeLabel(seconds, now) {
   return translate("{0} 天前", Math.floor(elapsed / 86400));
 }
 
-const QuotaTime = createContext(0);
-
-// All rows share a clock. Only quota readings subscribe; a tick doesn't render
-// the account forms or fetch data. Sleep until the next visible unit changes.
-function QuotaClock({ accounts, children }) {
-  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
-  useEffect(() => {
-    let timer;
-    const update = () => {
-      clearTimeout(timer);
-      if (!isWindowVisible()) return;
-      const millis = Date.now();
-      const seconds = Math.floor(millis / 1000);
-      setNow(seconds);
-      let delay = Infinity;
-      for (const account of accounts || []) {
-        const updated = usageUpdatedAt(account);
-        if (updated > 0) {
-          const elapsed = Math.max(0, seconds - updated);
-          const unit = ageUnit(elapsed);
-          delay = Math.min(delay, unit - elapsed % unit);
-        }
-        for (const window of [account.quota?.five_hour, account.quota?.seven_day]) {
-          const left = window?.resets_at - seconds;
-          if (left > 0) delay = Math.min(delay, left <= 60 ? 1 : (left - 1) % 60 + 1);
-          const seen = window?.observed_at;
-          if (window && seen && seen + 901 > seconds) delay = Math.min(delay, seen + 901 - seconds);
-        }
-      }
-      if (Number.isFinite(delay)) timer = setTimeout(update, delay * 1000 - millis % 1000);
-    };
-    update();
-    const unsubscribe = subscribeWindowVisibility(update);
-    return () => { clearTimeout(timer); unsubscribe(); };
-  }, [accounts]);
-  return <QuotaTime.Provider value={now}>{children}</QuotaTime.Provider>;
-}
-
-function resetCountdown(seconds) {
-  if (seconds < 60) return translate("{0} 秒后", seconds);
-  const minutes = Math.ceil(seconds / 60);
-  if (minutes < 60) return translate("{0} 分钟后", minutes);
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return translate("{0} 小时 {1} 分钟后", hours, minutes % 60);
-  return translate("{0} 天 {1} 小时后", Math.floor(hours / 24), hours % 24);
-}
-
-const usageLabels = {
-  checking: "正在查询额度…", reported: "已获取额度", partial: "本次只返回了部分额度",
-  cached: "本次只有缓存读数", unavailable: "本次未返回额度", error: "额度查询失败",
-  not_applicable: "当前登录不提供订阅额度",
-  identity_changed: "登录身份已改变，本次读数已丢弃", offline: "环境离线，无法查询",
-  update_required: "需同步环境组件后才能查询", blocked: "暂时无法查询额度",
-  signed_out: "登录后可查询额度", local: "已有会话读数", unknown: "尚未查询额度",
-};
-
-function useUsageCheck(profile, environment, perform, change) {
-  const [manual, setManual] = useState(null);
-  const check = () => perform(async () => {
-    setManual({ state: "checking" });
-    try {
-      await change(profile.id ? { action: "refresh", id: profile.id } :
-        { action: "refresh_default", identity: profile.identity });
-      setManual(null);
-    } catch (e) {
-      setManual({ state: "error", previousCheck: profile.usage_checked_at, previousStatus: profile.usage_status });
-      await change(); // A failed identity check can still change which default account the panel should show.
-      throw e;
-    }
-  });
-  let state = profile.usage_status || (profile.quota ? "local" : "unknown");
-  if (profile.status === "changed" || profile.status === "duplicate") state = "identity_changed";
-  if (profile.status === "signed_out" || profile.status === "pending") state = "signed_out";
-  if (manual?.state === "error" && manual.previousCheck === profile.usage_checked_at && manual.previousStatus === profile.usage_status) state = "error";
-  if (profile.usage_checking || manual?.state === "checking") state = "checking";
-  if (environment) state = environment;
-  return { state, check };
-}
-
-function QuotaWindow({ label, snapshot, state }) {
-  const tr = useTranslation();
-  const now = useContext(QuotaTime);
-  const reset = snapshot?.resets_at;
-  const remaining = reset ? reset - now : null;
-  const expired = remaining !== null && remaining <= 0;
-  const hasReading = Number.isFinite(snapshot?.used_percentage);
-  const known = !expired && hasReading;
-  const lastSeen = snapshot?.observed_at;
-  const stale = known && (!lastSeen || now - lastSeen > 15 * 60 ||
-    !["reported", "partial"].includes(state));
-  const countdown = expired ? tr("等待更新") : remaining !== null ? resetCountdown(remaining) :
-    known ? tr("重置时间未知") : state === "checking" ? tr("查询中") : tr("暂无读数");
-  return <div className="claude-quota-row" role="group" aria-label={label + " " + tr("额度")}>
-    <span className="claude-quota-period">{label}</span>
-    {known
-      ? <progress aria-label={label + " " + tr("已用额度")} value={snapshot.used_percentage} max={100} />
-      : <span className="claude-quota-unknown" aria-hidden="true" />}
-    <div className="claude-quota-reading">
-      {stale && <span className="claude-quota-stale" title={lastSeen ? tr("历史读数 · {0}", (timeLabel(lastSeen))) : tr("历史读数")}>{tr("历史读数")}</span>}
-      {known && <strong title={lastSeen ? tr("已用额度 · 读取于 {0}", (timeLabel(lastSeen))) : tr("已用额度")}>{snapshot.used_percentage}%</strong>}
-      <span className="claude-quota-reset" title={reset ? tr("{0} 重置", (timeLabel(reset))) : tr("尚无重置时间")}>
-        {remaining > 0 && <Timer size={12} aria-hidden="true" />}{countdown}
-      </span>
-    </div>
-    {hasReading && (expired || stale || state === "partial") && <small className="claude-quota-history">
-      {expired && tr("上次 {0}% ·", (snapshot.used_percentage)) + " "}
-      {lastSeen > 0 ? <>{!expired && tr("读取于") + " "}<time dateTime={new Date(lastSeen * 1000).toISOString()}>{timeLabel(lastSeen)}</time></> : tr("读数时间未知")}
-    </small>}
-  </div>;
-}
-
-function ProfileUsage({ quota, state }) {
-  return <div className="claude-quota-grid">
-    <QuotaWindow label="5h" snapshot={quota?.five_hour} state={state} />
-    <QuotaWindow label="7d" snapshot={quota?.seven_day} state={state} />
-  </div>;
-}
-
-function UsageNote({ profile, state }) {
-  const tr = useTranslation();
-  const now = useContext(QuotaTime);
-  const updated = usageUpdatedAt(profile);
-  const statusText = usageLabels[state] ? tr(usageLabels[state]) : tr("暂无额度信息");
-  return <small className="claude-quota-age" title={updated > 0 ? `${statusText} · ${timeLabel(updated)}` : statusText}>
-    {updated > 0 ? <time dateTime={new Date(updated * 1000).toISOString()}>{relativeTimeLabel(updated, now)}</time> : <span>{statusText}</span>}
-  </small>;
-}
-
-function UsageRefreshControl({ profile, usage, disabled }) {
-  const tr = useTranslation();
-  const checking = usage.state === "checking";
-  return (
-    <button
-      type="button"
-      className={`claude-usage-trigger${checking ? " is-checking" : ""}`}
-      aria-label={tr("检查状态")}
-      title={tr("检查状态")}
-      disabled={disabled || checking}
-      onClick={usage.check}
-    >
-      <span className="claude-usage-idle">
-        {checking && <RefreshCw size={12} className="spin" aria-hidden="true" />}
-        <UsageNote profile={profile} state={usage.state} />
-      </span>
-      {!checking && (
-        <span className="claude-usage-hover" aria-hidden="true">
-          <RefreshCw size={13} />
-          <span>{tr("检查状态")}</span>
-        </span>
-      )}
-    </button>
-  );
-}
-
 function DetectedProfile({ profile, usageEnvironment, busy, join, perform, change }) {
   const tr = useTranslation();
   const hideNames = useAccountPrivacy();
   const caption = hideNames ? tr("普通终端账号") : profile.email;
-  const usage = useUsageCheck(profile, usageEnvironment, perform, change);
   return <article className="claude-profile claude-detected" aria-label={caption}>
     <div className="claude-profile-heading">
       <span className="claude-profile-avatar" aria-hidden="true"><img src={crabIcon} alt="" /></span>
@@ -251,10 +93,8 @@ function DetectedProfile({ profile, usageEnvironment, busy, join, perform, chang
         </div>
       </div>
     </div>
-    <ProfileUsage quota={profile.quota} state={usage.state} />
     <div className="claude-profile-actions">
-      <button className="quiet-button" disabled={busy} onClick={join}><Plus size={14} />{tr("加入调度")}</button>
-      <UsageRefreshControl profile={profile} usage={usage} disabled={busy || !!usageEnvironment} />
+      <button className="quiet-button" disabled={busy} onClick={join}><Plus size={14} />{tr("加入账号列表")}</button>
     </div>
   </article>;
 }
@@ -321,8 +161,6 @@ function ProfileCard({ accountBrowsers, isDefault, profile, index, total, reorde
   const [renaming, setRenaming] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
   const [label, setLabel] = useState("");
-  const [group, setGroup] = useState(profile.handoff_group || "");
-  useEffect(() => { setGroup(profile.handoff_group || ""); }, [profile.handoff_group]);
   const hideNames = useAccountPrivacy();
   // An open note editor holds the stored note; hiding names discards it so the
   // editor does not reappear with that text when names are shown again.
@@ -332,13 +170,11 @@ function ProfileCard({ accountBrowsers, isDefault, profile, index, total, reorde
   const fromTerminal = profile.source === "default";
   const isDraft = !fromTerminal && !profile.email && ["pending", "signed_out", "duplicate"].includes(profile.status);
   const savedLabel = label.trim() || profile.email;
-  const usage = useUsageCheck(profile, usageEnvironment, perform, change);
 
   const codeStatusTitle = profile.code_unlinked ? tr("Code 待授权") : "Code · " + (statusLabels[profile.status] ? tr(statusLabels[profile.status]) : tr("状态未知"));
   const desktopStatusTitle = profile.desktop_status === "ready" ? tr("Desktop 已授权")
     : profile.desktop_status === "identity_conflict" ? tr("Desktop 登录身份不匹配")
     : profile.desktop_instance_id ? tr("Desktop 待登录") : tr("Desktop 首次使用时授权");
-  const hasRoutingConfig = Boolean(profile.handoff_group);
   const canDrag = reorderable && !busy && !renaming;
   const isDragging = dragState?.fromId === profile.id;
   const dropPos = dragState?.overId === profile.id && dragState.fromId !== profile.id ? dragState.position : undefined;
@@ -411,16 +247,6 @@ function ProfileCard({ accountBrowsers, isDefault, profile, index, total, reorde
       <span>{tr(profile.name ? "终端" : "账号命令名")}</span>
       {profile.name ? <code dir="ltr">warden {profile.name}</code> : <span>{tr("未设置")}</span>}
     </p>}
-    <ProfileUsage quota={profile.quota} state={usage.state} />
-    {hasRoutingConfig && !configOpen && (
-      <div className="claude-config-chips">
-        {profile.handoff_group && (
-          <button type="button" className="claude-config-chip" onClick={() => setConfigOpen(true)} title={tr("接续分组")}>
-            <Layers size={12} /><span>{profile.handoff_group}</span>
-          </button>
-        )}
-      </div>
-    )}
     {configOpen && (
       <div className="claude-profile-config">
         <dl className="claude-account-details">
@@ -429,26 +255,22 @@ function ProfileCard({ accountBrowsers, isDefault, profile, index, total, reorde
           {!hideNames && <div><dt>{tr("Claude 邮箱")}</dt><dd>{profile.email ? <bdi>{profile.email}</bdi> : "—"}</dd></div>}
         </dl>
         {!hideNames && <AccountNameForm profile={profile} busy={busy} perform={perform} change={change} />}
-        <form className="claude-account-setting-form" onSubmit={event => { event.preventDefault(); perform(() => change({action:"update",id:profile.id,handoff_group:group})); }}>
-          <label><span>{tr("接续分组")}</span><input aria-label={tr("{0} 的接续分组", (displayName))} value={group} maxLength={32} placeholder={tr("未分组，不跨账号接续")} onChange={event => setGroup(event.target.value)} /></label>
-          <button disabled={busy || group === (profile.handoff_group || "")}>{tr("保存")}</button>
-        </form>
       </div>
     )}
     {!fromTerminal && defaultActive > 0 && <p className="field-help">
       {tr("其中") + " "}{defaultActive}{" " + tr("个工作终端仍使用普通终端的登录。若普通终端已换号，请重新打开这些会话确认身份。")}
     </p>}
     {fromTerminal && ["changed", "signed_out"].includes(profile.status) && <p className="field-help">
-      {profile.status === "changed" ? tr("普通终端已换号，此账号暂不参与分配。新身份将单独归档。") : tr("普通终端已退出。要继续使用此账号，请先重新登录原身份。")}
-      {active > 0 && " " + tr("原工作终端仍保留首次分配的标签。请重新打开工作会话确认身份。")}
+      {profile.status === "changed" ? tr("普通终端已换号，此账号暂不可用。新身份将单独归档。") : tr("普通终端已退出。要继续使用此账号，请先重新登录原身份。")}
+      {active > 0 && " " + tr("原工作终端仍保留首次绑定的标签。请重新打开工作会话确认身份。")}
     </p>}
     {!fromTerminal && profile.status === "changed" && <div className="claude-rebind-action">
       <span>{tr("登录身份已改变")}</span>
-      {hideNames ? <span>{tr("请先显示账号名以确认接续账号。")}</span> :
+      {hideNames ? <span>{tr("请先显示账号名以确认要绑定的账号。")}</span> :
         <button className="text-button" disabled={busy || !!environment || active > 0}
           onClick={() => perform(() => previewReplacement(profile))}>{tr("更换绑定账号")}</button>}
     </div>}
-    {profile.status === "duplicate" && <p className="field-help">{tr("同一订阅只参与一次分配。请在此位置登录另一个账号。")}</p>}
+    {profile.status === "duplicate" && <p className="field-help">{tr("同一订阅只登记一次。请在此位置登录另一个账号。")}</p>}
     {profile.desktop_status === "identity_conflict" && <p className="field-help">{desktopStatusTitle}。{tr("请在 Desktop 中登录当前绑定的账号。")}</p>}
     {profile.desktop_import_failed && <p className="field-help">{tr("未能导入 Desktop 会话。原会话已保留。")}</p>}
     <ProfileNotices notices={profile.notices} redact={redact} />
@@ -466,9 +288,7 @@ function ProfileCard({ accountBrowsers, isDefault, profile, index, total, reorde
           <TerminalSquare size={14} />{profile.status === "ready" || profile.status === "changed" ? tr("重新授权 Code") : tr("授权 Code")}</button>}
       <button type="button" className={`quiet-button claude-config-toggle ${configOpen ? "open" : ""}`} aria-expanded={configOpen} onClick={() => setConfigOpen(!configOpen)}>
         <SlidersHorizontal size={13} />{tr("设置")}
-        {hasRoutingConfig && <i className="claude-config-dot" aria-hidden="true" />}
       </button>
-      <UsageRefreshControl profile={profile} usage={usage} disabled={busy || !!usageEnvironment || profile.code_unlinked} />
       {isDraft ? (
         !active && <button className="text-button" disabled={busy} onClick={() => perform(() => cancelDraft(profile))}>{tr("撤销添加")}</button>
       ) : (
@@ -489,7 +309,7 @@ function ProfileCard({ accountBrowsers, isDefault, profile, index, total, reorde
 
 export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restoreDefaultDesktop, accountBrowsers, store, running, environmentBusy, tabs, login, enrollmentID, returnToLogin, cancelLogin, openAccountBrowser, openAccountDesktop, onConfirm, onLoginTab, onStatus, terminalVisible }) {
   const tr = useTranslation();
-  const { accounts, detected, detectionStatus, detectionError, loginNotice, usageRunning, usageUnavailable, load, error } = store;
+  const { accounts, detected, detectionStatus, detectionError, loginNotice, load, error } = store;
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [replacement, setReplacement] = useState(null);
@@ -500,19 +320,17 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
   const namedLogin = accountBrowsers && (!store.hideNames || !!accountLabel);
   const nameHidden = namedLogin && store.hideNames;
   const [requestingUsage, setRequestingUsage] = useState(false);
-  const manualUsageOnly = Boolean(store.scheduling.manual_usage_only);
   const windowVisible = useWindowVisibility();
   const [actionError, setActionError] = useState("");
   const [dragState, setDragState] = useState(null);
   const redact = useMemo(() => store.hideNames ? accountRedactor({ accounts, detected,
     values: [[accountLabel, tr("Claude 账号")]] }, tr) : showText, [store.hideNames, accounts, detected, accountLabel, tr]);
-  const reorderable = store.scheduling.mode === "sequential" && (accounts?.length || 0) > 1;
+  const reorderable = (accounts?.length || 0) > 1;
   const codeAccounts = accounts?.filter(a => a.email) || [];
   const selectedDefault = store.defaultAccount === "auto" || codeAccounts.some(a => a.id === store.defaultAccount)
     ? store.defaultAccount : "";
-  const changeScheduling = (scheduling) => perform(() => load({ action: "scheduling", scheduling }));
   const applyOrder = (order) => {
-    perform(() => load({ action: "scheduling", order }));
+    perform(() => load({ action: "order", order }));
   };
   const moveAccount = (fromIndex, toIndex) => {
     if (!accounts || fromIndex === toIndex || toIndex < 0 || toIndex >= accounts.length) return;
@@ -556,8 +374,7 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
   const visibleProfiles = useMemo(() => detected ? [detected, ...(accounts || [])] : accounts, [accounts, detected]);
   const environment = !running || detectionStatus === "offline" ? "offline" :
     detectionStatus === "update_required" ? "update_required" : "";
-  const usageEnvironment = environment || (usageUnavailable ? "blocked" : "");
-  const checking = !usageEnvironment && (usageRunning || visibleProfiles?.some((profile) => profile.usage_checking));
+  const usageEnvironment = environment;
   const activeCounts = useMemo(() => {
     const counts = new Map();
     for (const tab of tabs) {
@@ -574,23 +391,17 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
     const openPanel = () => {
       if (requested || !isWindowVisible()) return;
       requested = true;
-      const queryUsage = running && !manualUsageOnly;
-      setRequestingUsage(queryUsage);
-      if (queryUsage) {
-        load({ action: "usage_panel" })
-          .catch(() => {})
-          .finally(() => { if (mounted) setRequestingUsage(false); });
-      } else load();
+      load();
     };
     openPanel();
     const unsubscribe = subscribeWindowVisibility(openPanel);
     return () => { mounted = false; unsubscribe(); };
-  }, [load, running, manualUsageOnly]);
+  }, [load, running]);
   useEffect(() => {
-    if (!windowVisible || (manualUsageOnly && !checking && !enrollmentID)) return;
-    const timer = setInterval(() => load(undefined, true), checking ? 2000 : 12000);
+    if (!windowVisible) return;
+    const timer = setInterval(() => load(undefined, true), 12000);
     return () => clearInterval(timer);
-  }, [load, checking, enrollmentID, manualUsageOnly, windowVisible]);
+  }, [load, windowVisible]);
   const perform = async (operation) => {
     if (busy) return;
     setBusy(true);
@@ -637,10 +448,10 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
       title: translate("删除账号「{0}」？", displayName),
       privateTitle: translate("删除账号「{0}」？", accountCaption(profile, true, tr)),
       body: last
-        ? translate("这是列表中的最后一个账号。删除后会从账号管理与调度中移除，新建 Claude 终端将沿用环境原有的登录。虚拟机内的会话历史和资料会保留。")
+        ? translate("这是列表中的最后一个账号。删除后会从账号管理中移除，新建 Claude 终端将沿用环境原有的登录。虚拟机内的会话历史和资料会保留。")
         : hasIsolatedDesktop
-          ? translate("删除后会从账号管理、调度和 Desktop 列表中移除此账号。请先关闭该账号的终端与 Desktop；虚拟机内的会话历史和资料会保留。")
-          : translate("删除后会从账号管理与调度中移除此账号。虚拟机内的会话历史和资料会保留。"),
+          ? translate("删除后会从账号管理和 Desktop 列表中移除此账号。请先关闭该账号的终端与 Desktop；虚拟机内的会话历史和资料会保留。")
+          : translate("删除后会从账号管理中移除此账号。虚拟机内的会话历史和资料会保留。"),
       confirm: translate("删除账号"),
       pendingLabel: translate("正在删除…"),
       danger: true,
@@ -689,7 +500,6 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
       throw e;
     }
     closeReplacement();
-    if (!manualUsageOnly) await load({ action: "refresh", id });
   };
   const joinDetected = async () => {
     try { await load({ action: "join", identity: detected.identity }); }
@@ -741,17 +551,12 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
     <div className="claude-toolbar">
       <div className="claude-toolbar-title">
         <h4>{tr("账号列表")}<span>{visibleProfiles?.length ?? "—"}</span></h4>
-        {requestingUsage || checking ? (
-          <small className="claude-toolbar-status" role="status"><RefreshCw size={12} className="spin" />{tr("正在查询账号用量…")}</small>
-        ) : accounts?.length > 0 && (
-          <small className="claude-toolbar-status">{accounts.filter((a) => a.enabled).length}{" " + tr("个启用调度")}</small>
-        )}
       </div>
       <div className="claude-toolbar-actions">
         <AccountPrivacyToggle />
         <button type="button" className={`claude-scheduling-trigger ${schedulingOpen ? "open" : ""}`} disabled={accounts === null} aria-expanded={schedulingOpen} onClick={() => setSchedulingOpen(!schedulingOpen)}>
           <SlidersHorizontal size={14} />
-          <span>{store.scheduling.mode === "sequential" ? tr("顺序优先") : tr("均衡分配")}</span>
+          <span>{tr("账号设置")}</span>
         </button>
         <button className="primary" disabled={busy || !!enrollmentID || environmentBusy || !!environment}
           aria-expanded={adding} onClick={() => { setAdding(!adding); setAccountLabel(""); }}><Plus size={15} />{tr("添加账号")}</button>
@@ -767,24 +572,9 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
             {codeAccounts.map(a => <option key={a.id} value={a.id} disabled={a.status !== "ready" || a.code_unlinked}>
               {accountCaption(a, store.hideNames, tr)}
             </option>)}
-            <option value="auto">{tr("自动选择账号")}</option>
           </InlineSelect></label>}
-          <label>{tr("新会话分配")}<InlineSelect aria-label={tr("新会话分配")} value={store.scheduling.mode} aria-disabled={busy}
-            onValueChange={mode => changeScheduling({ mode })}>
-            <option value="balanced">{tr("均衡分配")}</option><option value="sequential">{tr("按列表顺序优先")}</option>
-          </InlineSelect></label>
-          <label>{tr("新会话切换授权")}<InlineSelect aria-label={tr("新会话切换授权")} value={store.scheduling.switch_policy} aria-disabled={busy}
-            onValueChange={switch_policy => changeScheduling({ switch_policy })}>
-            <option value="ask">{tr("每次询问")}</option><option value="allow">{tr("额度耗尽后自动接续")}</option><option value="wait">{tr("始终等待原账号")}</option>
-          </InlineSelect></label>
         </div>
-        <label className="check-line">
-          <input type="checkbox" checked={manualUsageOnly} aria-disabled={busy}
-            onChange={event => changeScheduling({ manual_usage_only: event.target.checked })} />
-          {tr("仅手动查询额度")}
-        </label>
-        {manualUsageOnly && <p className="claude-order-hint">{tr("点击“检查状态”更新额度。没有有效读数时，自动接续会等待。")}</p>}
-        {reorderable && <p className="claude-order-hint">{tr("直接拖动下方账号卡片调整优先顺序。")}</p>}
+        {reorderable && <p className="claude-order-hint">{tr("直接拖动下方账号卡片调整显示顺序。")}</p>}
       </div>
     )}
     {adding && <form className="claude-add-form" onSubmit={event => {
@@ -818,7 +608,6 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
     {(actionError || error) && <p className="account-error" role="alert">{redact(actionError || error)}</p>}
     {!enrollmentID && loginNotice && <p className="claude-profile-note" role="status">{redact(localizeBackendMessage(loginNotice, tr))}</p>}
     {detectionError && <p className="account-error" role="alert">{redact(localizeBackendMessage(detectionError, tr))}</p>}
-    {usageUnavailable && !environment && <p className="claude-profile-note" role="status">{redact(usageUnavailable)}</p>}
     {!running ? <p className="claude-profile-note">{tr("启动 Warden 环境后可检测普通终端的登录，也可登录新账号。")}</p> :
       detectionStatus === "offline" ? <p className="claude-profile-note">{tr("工作环境就绪后可检测和登录账号。")}</p> :
       detectionStatus === "signed_out" && !accounts?.length && <p className="claude-profile-note">{tr("普通终端尚未登录 Claude 订阅。可在其中运行") + " "}<code>claude auth login</code>{tr("，登录后会在这里出现。")}</p>}
@@ -827,14 +616,14 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
       {accounts?.length === 0 && !detected && <div className="claude-profile-empty">
         <img src={crabIcon} alt="" /><p>{tr("尚未添加账号")}</p><small>{tr("登录成功后，账号会出现在这里。")}</small>
       </div>}
-      <QuotaClock accounts={visibleProfiles}>
+      <>
         {detected && <DetectedProfile key={detected.identity} profile={detected} usageEnvironment={usageEnvironment} busy={busy || environmentBusy || !!environment}
           perform={perform} change={load}
           join={() => perform(joinDetected)} />}
         {accounts?.map((profile, index) => <ProfileCard isDefault={profile.id === store.defaultAccount} accountBrowsers={accountBrowsers} key={profile.id} profile={profile} index={index} total={accounts.length} reorderable={reorderable} dragState={dragState} onDragStart={onDragStart} onDragOver={onDragOver} onDrop={onDrop} onDragEnd={onDragEnd} onMove={moveAccount} environment={environment} usageEnvironment={usageEnvironment}
           busy={busy || environmentBusy || Boolean(enrollmentID)} perform={perform} change={load} login={login} previewReplacement={previewReplacement} cancelDraft={cancelDraft} removeAccount={removeAccount} openAccountBrowser={openAccountBrowser} openAccountDesktop={openAccountDesktop} redact={redact}
           active={activeCounts.get(profile.id)?.all || 0} defaultActive={activeCounts.get(profile.id)?.fromDefault || 0} />)}
-      </QuotaClock>
+      </>
       {accountBrowsers && (openDefaultDesktop || restoreDefaultDesktop) &&
         <div className="claude-profile-actions">
           {openDefaultDesktop && <button className="quiet-button" disabled={busy || environmentBusy || !!environment} onClick={openDefaultDesktop}>
