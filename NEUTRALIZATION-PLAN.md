@@ -114,16 +114,69 @@ npm --prefix ui ci --include=dev --no-audit --no-fund && npm run --prefix ui lin
 | 六 移动端（可选） | 待办 | — |
 
 一～四阶段（含补）合计：148 文件，+743 / −15,683 行。
-验证：`go test ./...` 52 包全过 · `go vet` 干净 · eslint 干净 ·
-前端 522 个单测全过 · `npm run build` 通过（36 项资源校验）·
-`cage verify-web-assets` 通过 · CLI 冒烟（version / help / init /
-agent capabilities，102 个 operations）通过。
+静态验证：`go test ./...` 全过 · `go vet ./...` 干净 · eslint 干净 ·
+前端 523 个单测全过 · `npm run build` 通过（22 项资源校验）·
+CLI 冒烟（version / help / init / agent capabilities，102 个 operations）通过 ·
+文档相对链接 0 失效。
 
-**尚未验证**：启动虚拟机、应用真实代理节点、跑完整网络检查 —— 需要真实节点，
-只能在本机做。建议每完成一个阶段先在本机跑一次再进下一阶段。
+端到端验证见下一节。**仍未验证**：启动虚拟机、真实代理节点的完整链路、
+`network.check` 的 11 项隔离检查 —— 需要真实节点与 VM，只能在本机做。
 
 ⚠️ 阶段三起会改配置结构与检查项契约（`SafetyPolicyVersion` 升版），
 升级到改造版会使既有安全报告失效、需要重新检测。已有 profile 的用户要有迁移说明。
+
+---
+
+## 端到端验证（真实运行的服务）
+
+2026-12-23，阶段三 / 四 / 四补 全部落地后做的一次。做法：建隔离 profile
+（`WARDEN_CONFIG` 指向 scratchpad 下的 `config.json`，**不是**目录）→
+`warden serve` → `account.create` → 经 `warden agent request` / `call`
+走真实 HTTP 处理器，不是读代码。
+
+| # | 验证项 | 结果 |
+|---|---|---|
+| 1 | 协议集收缩 | 导入 2 个保留协议 + 10 个已删协议 → 真实服务「已导入 2 个节点，跳过 10 个」 |
+| 2 | 不回显来源协议串 | 10 个跳过项的 `type` 字段**全为空**，`reason` 只有统一的新文案 |
+| 3 | 地区策略可配置 | `CN` / `RU` / `IR` / `US` / `PL` 逐个 `settings.patch`，**全部接受** |
+| 4 | 网段库未进二进制 | `strings` 查 4 个已知大陆网段，各 **0 次**（旧版内嵌 6204 条） |
+| 5 | 策略版本与检查项 | 二进制含 `warden-safety/4` ×1、`network_posture` ×1；`warden-safety/3` 与 `exit_consistency` 各 **0 次** |
+| 6 | 自动同步已消失 | `/api/settings` 18 个键，四个 `auto_*` / `suggested_*` 字段全不在；落盘的 `workbench.json` 同样没有 |
+| 7 | UI 手动项常显 | 服务投送的前端包里两个"跟随出口"开关标签 **0 次**，"系统时区"/"系统语言"/"网页首选语言"各 1 次 |
+| 8 | 地区列表完整 | 包里的 ISO 列表解出**正好 249 个**，`CN` `RU` `IR` `KP` `SY` `CU` `TW` `HK` `MO` 都在 |
+| 9 | i18n 缺陷已修 | 英文词表资源中 `出口符合网络策略 → "The exit matches the network policy"`，不含中文；旧标签与已删检查项都已不在词表 |
+| 10 | fail-closed | 未选节点 `network_open: False`；选中后 `warden check` 失败（假域名），`network_open` 仍 **False** |
+
+**第 10 项的错误分类**：`node.resolve.unavailable`，消息明确写"外网保持关闭"、
+"Warden 不会改用系统 DNS"，**不含任何已删协议的字样** —— 说明
+`dial_failure.go` 保留的分类逻辑没被改坏。
+
+### 验证方法本身的两次失误
+
+- 第一版"协议名是否被回显"的检查把**节点名**当成了协议名（fixture 故意命名为
+  `gone-vless`，脚本又把 `gone-` 前缀去掉），误报 9 项"回显了"。
+  节点名本来就该回显——用户靠它认出是哪个节点被跳过。重做后只看
+  `type` 与 `reason` 字段。
+- `ss` 的命中是两字母针匹配到了 `ssh` 里的 `ss`。短关键词做残留检查要加词界。
+
+### 几个踩过的环境细节
+
+- `WARDEN_CONFIG` 是 **config.json 的文件路径**（默认 `$HOME/.warden/config.json`），
+  不是 profile 目录；profile 目录是它的父目录。预先 `mkdir` 该路径会让
+  `warden init` 的原子创建失败。
+- 工作台的 Host 必须是 `localhost:<port>`，`127.0.0.1:<port>` 会被
+  `desktopclient/routes.go` 以 `Host refused` 403 拒绝。
+- 浏览器会话 token（`Listener.Session`）**只在进程内存里，从不落盘**，
+  `control.json` 里的 `Token` 是给 agent/CLI 接口的 Bearer。
+  所以界面只能由桌面应用打开；用 `warden agent` 驱动是可行的替代。
+- Playwright 未安装（装它要下载浏览器），所以 UI 部分是从**服务实际投送的
+  构建产物**里验的，不是点出来的。压缩后字符串用反引号，按双引号搜会漏。
+
+### 卫生
+
+隔离 profile（含测试账户凭据）与全部临时文件已删，`serve` 进程已停、
+端口已释放。用户真实 profile 未动：`~/.warden` 不存在，
+`~/.claude-cage` 在验证窗口内无改动。
 
 ---
 
