@@ -272,7 +272,17 @@ async function main() {
     release = releases.find(item => {
       try { releaseAssets(item); return true; } catch { return false; }
     });
-    if (!release) throw new Error('No complete public Warden release is available');
+    // A project has a website before it has downloads. Write the state the
+    // page already renders — every platform unavailable, each falling back to
+    // the build guide — instead of failing the build. An explicit --tag still
+    // has to resolve, so verifying a real release stays strict.
+    if (!release) {
+      const output = resolve(values.output);
+      await mkdir(dirname(output), { recursive: true });
+      await writeFile(output, `${JSON.stringify({ version: '', releaseURL: `${repoURL}/releases`, platforms: {} }, null, 2)}\n`);
+      console.log('Website download: no published release yet');
+      return;
+    }
   }
   const { version, archive, source, guestSource } = releaseAssets(release);
   const text = await checksumText(release);
