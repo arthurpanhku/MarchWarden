@@ -14,7 +14,6 @@ mkdirSync(target, { recursive: true });
 for (const file of ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES"]) {
   cpSync(join(root, file), join(target, file));
 }
-cpSync(join(root, "internal/exitpolicy/data"), join(target, "exit-country-data"), { recursive: true });
 if (preflight) process.exit(0);
 const lock = JSON.parse(readFileSync(join(root, "ui/package-lock.json"), "utf8"));
 const notices = [];
