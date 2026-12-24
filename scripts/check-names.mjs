@@ -89,6 +89,7 @@ export const keepsTheOldSpelling = [
   /^NEUTRALIZATION-PLAN\.md$/,                  // states the module path
   /^THIRD_PARTY_LICENSES$/,                     // module path, generated
   /^packaging\/windows\/dependencies\.json$/,   // pinned asset, with a checksum
+  /^scripts\/check-names\.test\.mjs$/,          // its fixtures are the old spelling, on purpose
 ];
 
 // A Go import path, as opposed to a link someone follows or an identity
