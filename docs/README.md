@@ -1,6 +1,6 @@
-# Warden 文档入口
+# Marchwarden 文档入口
 
-Warden 为 Claude 及相关程序提供轻量化的本地 Debian 13 隔离环境，并通过开放插件市场（**插件 = MCP + 扩展**）让 Claude 安全、受控地调用本机能力、定制工作台页面。首次使用 Warden，从安装与代理配置开始；已有环境遇到问题时，直接查故障恢复。公开安装包与版本验收范围见 [GitHub Releases](https://github.com/arthurpanhku/Warden/releases)，产品介绍见[项目主页](https://arthurpanhku.me/Warden/)。
+Marchwarden 为 Claude 及相关程序提供轻量化的本地 Debian 13 隔离环境，并通过开放插件市场（**插件 = MCP + 扩展**）让 Claude 安全、受控地调用本机能力、定制工作台页面。首次使用 Marchwarden，从安装与代理配置开始；已有环境遇到问题时，直接查故障恢复。公开安装包与版本验收范围见 [GitHub Releases](https://github.com/arthurpanhku/Warden/releases)，产品介绍见[项目主页](https://arthurpanhku.me/Warden/)。
 
 ## 使用与反馈
 
@@ -8,7 +8,7 @@ Warden 为 Claude 及相关程序提供轻量化的本地 Debian 13 隔离环境
 
 | 你要做什么 | 从这里开始 |
 |---|---|
-| 让自己的 Agent 下载、安装、配置 Warden，跟踪任务并排查故障 | [Agent 使用指南](guide/agent.md) |
+| 让自己的 Agent 下载、安装、配置 Marchwarden，跟踪任务并排查故障 | [Agent 使用指南](guide/agent.md) |
 | 选择 macOS、Windows、Linux 安装包，配置代理并打开第一个项目 | [开始使用](getting-started.md) |
 | 在本机终端登录 Claude 账号、共享当前项目，或通过管道调用 Claude Code | [主机 CLI 命令与示例](guide/workbench.md#在本机终端使用-claude-code) |
 | 了解 Debian 环境的要求、空间占用与数据保留 | [Debian 环境](guide/guest-systems.md) |

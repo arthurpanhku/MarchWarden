@@ -1,16 +1,16 @@
 # 云端运行环境的构建与运维
 
-本目录面向部署 Warden 的维护者。云端运行控制服务和持久容器，本地客户端通过 SSH 使用工作台。容器文件系统、浏览器资料、开发工具及网络出口留在服务器；控制端口保持回环监听。运行边界见[云端使用指南](../../docs/guide/cloud.md)。
+本目录面向部署 Marchwarden 的维护者。云端运行控制服务和持久容器，本地客户端通过 SSH 使用工作台。容器文件系统、浏览器资料、开发工具及网络出口留在服务器；控制端口保持回环监听。运行边界见[云端使用指南](../../docs/guide/cloud.md)。
 
-这里提供开发构建材料，尚未发布云端镜像或安装包。`Dockerfile.guest` 构建 Debian 13 基础层，完整工具与 Warden 服务继续使用仓库中的共同安装脚本。基础层本身不能当作完整工作环境交付。镜像可在 Linux amd64 和 ARM64 上原生构建。此前在 amd64 实测了无 KVM 容器内的终端、浏览器、编辑器及 Claude Desktop 的 Chat/Code 安装路径；依赖嵌套虚拟机的 Cowork 不在支持承诺内。Desktop 已验证安装、启动及欢迎页，未使用真实第三方账户验收聊天。
+这里提供开发构建材料，尚未发布云端镜像或安装包。`Dockerfile.guest` 构建 Debian 13 基础层，完整工具与 Marchwarden 服务继续使用仓库中的共同安装脚本。基础层本身不能当作完整工作环境交付。镜像可在 Linux amd64 和 ARM64 上原生构建。此前在 amd64 实测了无 KVM 容器内的终端、浏览器、编辑器及 Claude Desktop 的 Chat/Code 安装路径；依赖嵌套虚拟机的 Cowork 不在支持承诺内。Desktop 已验证安装、启动及欢迎页，未使用真实第三方账户验收聊天。
 
-## 从 Warden 侧栏部署
+## 从 Marchwarden 侧栏部署
 
-用普通 SSH 用户连接下文列出的 Linux x86_64 或 ARM64 主机。首次部署使用空的配置目录，用户核验指纹并点击「部署并连接」后，桌面端根据服务器报告的架构选用同版本的部署包。服务器校验包及其中的架构，下载并校验容器引擎和固定摘要的 Debian 基础镜像，再执行与本机环境共用的工具安装脚本。服务器在配置目录的 `cloud-host/` 下保存程序和私有引擎，在 systemd 用户目录注册以配置路径区分的服务。工作台就绪后即可创建或解锁服务器上的 Warden 账户。再次连接会沿用该实例，服务停止时会自动启动。部署中断后可用同一安装包重试。
+用普通 SSH 用户连接下文列出的 Linux x86_64 或 ARM64 主机。首次部署使用空的配置目录，用户核验指纹并点击「部署并连接」后，桌面端根据服务器报告的架构选用同版本的部署包。服务器校验包及其中的架构，下载并校验容器引擎和固定摘要的 Debian 基础镜像，再执行与本机环境共用的工具安装脚本。服务器在配置目录的 `cloud-host/` 下保存程序和私有引擎，在 systemd 用户目录注册以配置路径区分的服务。工作台就绪后即可创建或解锁服务器上的 Marchwarden 账户。再次连接会沿用该实例，服务停止时会自动启动。部署中断后可用同一安装包重试。
 
-桌面构建默认仍只生成 `cloud-linux-amd64.tar` 及其校验文件。需要同时支持两种服务器架构时，在构建桌面应用前设置 `WARDEN_CLOUD_KIT_ARCHES=all`（PowerShell：`$env:WARDEN_CLOUD_KIT_ARCHES = 'all'`）。已构建前端和 Tailscale 客体组件时，也可用 `node scripts/bundle-cloud-kit.mjs --arch arm64 <桌面后端程序所在目录>` 为尚未签名的完整版开发产物补充 ARM64 包。轻量客户端使用 `node scripts/bundle-cloud-kit.mjs --container-only --arch arm64 <桌面后端程序所在目录>`。两个文件（`.tar` 和 `.tar.sha256`）必须与桌面应用中的 Warden 后端在同一目录，且应从同一版本源码构建。缺少相应包时，客户端提示改用带该包的构建或手动部署。
+桌面构建默认仍只生成 `cloud-linux-amd64.tar` 及其校验文件。需要同时支持两种服务器架构时，在构建桌面应用前设置 `WARDEN_CLOUD_KIT_ARCHES=all`（PowerShell：`$env:WARDEN_CLOUD_KIT_ARCHES = 'all'`）。已构建前端和 Tailscale 客体组件时，也可用 `node scripts/bundle-cloud-kit.mjs --arch arm64 <桌面后端程序所在目录>` 为尚未签名的完整版开发产物补充 ARM64 包。轻量客户端使用 `node scripts/bundle-cloud-kit.mjs --container-only --arch arm64 <桌面后端程序所在目录>`。两个文件（`.tar` 和 `.tar.sha256`）必须与桌面应用中的 Marchwarden 后端在同一目录，且应从同一版本源码构建。缺少相应包时，客户端提示改用带该包的构建或手动部署。
 
-制作可选的私有离线包时，准备目标架构的 Warden 后端、下文构建的完整镜像目录和两份校验过的 Docker 存档。设置 `WARDEN_SERVER_BINARY`、`WARDEN_GUEST_BUILD`、`WARDEN_DOCKER_DOWNLOADS` 后运行 `bash deploy/cloud/pack-kit.sh`（默认 amd64；ARM64 需设置 `WARDEN_CLOUD_ARCH=arm64`）。构建桌面应用时，用 `WARDEN_CLOUD_KIT` 或 `WARDEN_CLOUD_KIT_ARM64` 指定对应离线包的绝对路径。桌面程序按需从磁盘流式上传。
+制作可选的私有离线包时，准备目标架构的 Marchwarden 后端、下文构建的完整镜像目录和两份校验过的 Docker 存档。设置 `WARDEN_SERVER_BINARY`、`WARDEN_GUEST_BUILD`、`WARDEN_DOCKER_DOWNLOADS` 后运行 `bash deploy/cloud/pack-kit.sh`（默认 amd64；ARM64 需设置 `WARDEN_CLOUD_ARCH=arm64`）。构建桌面应用时，用 `WARDEN_CLOUD_KIT` 或 `WARDEN_CLOUD_KIT_ARM64` 指定对应离线包的绝对路径。桌面程序按需从磁盘流式上传。
 
 ### 轻量客户端的部署包
 
@@ -31,19 +31,19 @@ GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags warden_cloud -trimpath -ldf
 
 当前构建支持 Linux x86_64（amd64）及 aarch64（arm64）服务器，要求 cgroup v2、systemd 用户服务及 rootless Docker 29.9.1。服务器无需 KVM。运行用户须有可用的多 UID/GID 用户命名空间、至少 65,536 个 subordinate UID/GID，以及可访问的 `/dev/fuse`、`/dev/net/tun`。`newuidmap`、`newgidmap` 可通过发行版的 setuid 或文件 capability 实现映射。
 
-宿主需提供 OpenSSH、curl、tar、sha256sum、iproute2 与 iptables；Warden 服务端不依赖 GTK 或 WebKit。部署预检要求 `user@<UID>.service` 委派 `cpu`、`memory`、`pids`（读不到用户管理器 cgroup 时不判定），实际运行还会检查父层资源上限。缺少前提时应修复服务器配置，不能通过 `--privileged`、宿主网络、宿主 PID、Docker socket 挂载或整个宿主 cgroup 的可写绑定启动工作环境。
+宿主需提供 OpenSSH、curl、tar、sha256sum、iproute2 与 iptables；Marchwarden 服务端不依赖 GTK 或 WebKit。部署预检要求 `user@<UID>.service` 委派 `cpu`、`memory`、`pids`（读不到用户管理器 cgroup 时不判定），实际运行还会检查父层资源上限。缺少前提时应修复服务器配置，不能通过 `--privileged`、宿主网络、宿主 PID、Docker socket 挂载或整个宿主 cgroup 的可写绑定启动工作环境。
 
 Ubuntu 24.04 等系统的 [AppArmor 策略](https://documentation.ubuntu.com/security/security-features/privilege-restriction/apparmor/) 可能限制非特权用户命名空间。如果私有引擎的用户服务日志中 RootlessKit 报 `permission denied` 并提示 `apparmor_restrict_unprivileged_userns`，请管理员为实际安装路径的 RootlessKit 配置 `userns` 权限。自动部署使用配置目录下的 `cloud-host/engine/tools/rootlesskit`；其他路径已有的 AppArmor 规则不会自动覆盖它。
 
-如果容器已经运行，但启动时出现“容器文件共享连接失败”，可直接重试启动。Warden 会先核对容器隔离与资源限制，再恢复共享。再次点击启动会请求恢复联网，检查通过后才会放行。启动期间点击暂停，外网会保持关闭。若仍然失败，请管理员检查服务器的 `/dev/fuse`、配置目录下的 `state/container/environment/network.log` 和同一时刻的 AppArmor 拒绝记录。单凭 `EOF` 无法判断拒绝原因。
+如果容器已经运行，但启动时出现“容器文件共享连接失败”，可直接重试启动。Marchwarden 会先核对容器隔离与资源限制，再恢复共享。再次点击启动会请求恢复联网，检查通过后才会放行。启动期间点击暂停，外网会保持关闭。若仍然失败，请管理员检查服务器的 `/dev/fuse`、配置目录下的 `state/container/environment/network.log` 和同一时刻的 AppArmor 拒绝记录。单凭 `EOF` 无法判断拒绝原因。
 
-服务器启用 AppArmor、安装了 `/etc/apparmor.d/fusermount3`，且没有相应的 `disable` 或 `force-complain` 标记时，下载目录和服务器项目使用容器内的 `mount.fuse3` 挂载。文件共享进程以普通用户运行，挂载保留 `nodev,nosuid` 限制。Warden 不修改服务器的 AppArmor 规则。
+服务器启用 AppArmor、安装了 `/etc/apparmor.d/fusermount3`，且没有相应的 `disable` 或 `force-complain` 标记时，下载目录和服务器项目使用容器内的 `mount.fuse3` 挂载。文件共享进程以普通用户运行，挂载保留 `nodev,nosuid` 限制。Marchwarden 不修改服务器的 AppArmor 规则。
 
 每个用户的数据根默认为 `~/.warden`。容器引擎的数据固定在 `~/.warden/container-engine/data`，与版本号和可执行文件目录分开。显式使用其他 `WARDEN_CONFIG` 时，须同步修改两个用户服务中的绝对配置路径和引擎数据根；后续升级继续使用同一组路径。
 
 ## 准备独立的 rootless 引擎
 
-[runtime-artifacts.json](runtime-artifacts.json) 按架构固定官方静态发行物及其 SHA-256。Docker 主程序与 rootless extras 必须使用同一版本和架构。以下是 amd64 的首次安装示例；在 ARM64 上将两份下载 URL 和摘要一并替换为 `artifacts.arm64` 项。以普通用户执行，安装在自己的配置目录，不修改已运行的系统 Docker。已有 Warden 引擎先按文末的停止与更新流程处理，不能在运行期间直接解包覆盖程序。
+[runtime-artifacts.json](runtime-artifacts.json) 按架构固定官方静态发行物及其 SHA-256。Docker 主程序与 rootless extras 必须使用同一版本和架构。以下是 amd64 的首次安装示例；在 ARM64 上将两份下载 URL 和摘要一并替换为 `artifacts.arm64` 项。以普通用户执行，安装在自己的配置目录，不修改已运行的系统 Docker。已有 Marchwarden 引擎先按文末的停止与更新流程处理，不能在运行期间直接解包覆盖程序。
 
 ```sh
 warden_engine_root="$HOME/.warden/container-engine"
@@ -86,11 +86,11 @@ warden_engine="$HOME/.warden/container-engine/tools/docker"
 
 输出必须包含 `name=rootless`，cgroup 驱动为 `systemd`、版本为 `2`。用户未启用 linger 时，最后一个登录会话结束后用户服务可能停止。无人登录时常驻需要服务器管理员为该用户启用 linger；测试环境不自动修改此设置。[Docker rootless 前提与用户服务说明](https://docs.docker.com/engine/security/rootless/)
 
-部分云内核未提供 `br_netfilter` 的桥接 sysctl。随附的独立引擎服务仍禁用默认桥接和 userland proxy，并设置 `DOCKER_IGNORE_BR_NETFILTER_ERROR=1`，以便建立临时镜像构建网络。该设置仅用于 Warden 的私有引擎服务。
+部分云内核未提供 `br_netfilter` 的桥接 sysctl。随附的独立引擎服务仍禁用默认桥接和 userland proxy，并设置 `DOCKER_IGNORE_BR_NETFILTER_ERROR=1`，以便建立临时镜像构建网络。该设置仅用于 Marchwarden 的私有引擎服务。
 
 ## 构建完整客体镜像
 
-先从同一份源码构建 Linux Warden 后端：`make warden GOOS=linux GOARCH=amd64 CGO_ENABLED=0`。构建会生成工作台资产及 `_output/bin/warden`；不运行发布或版本修改流程。
+先从同一份源码构建 Linux Marchwarden 后端：`make warden GOOS=linux GOARCH=amd64 CGO_ENABLED=0`。构建会生成工作台资产及 `_output/bin/warden`；不运行发布或版本修改流程。
 
 Linux ARM64（aarch64）服务器可在本机原生构建：后端改用 `GOARCH=arm64`，在服务器上准备同架构的 rootless Docker，并用 `bash scripts/fetch-linux-proxy-core.sh --arch arm64` 下载固定版本的 Mihomo（位于 `_output/linux-deps/arm64/mihomo`）。`build-guest.sh` 接受 `aarch64`，基础镜像为同一固定摘要的多平台清单。ARM64 服务器支持与本地 ARM64 桌面应用的支持范围独立。
 
@@ -106,7 +106,7 @@ WARDEN_CONTAINER_ENGINE="$warden_engine" \
   bash deploy/cloud/build-guest.sh
 ```
 
-完整镜像的安装顺序与本地 Warden 一致：
+完整镜像的安装顺序与本地 Marchwarden 一致：
 
 ```sh
 # WARDEN_BUILD_CONTAINER 是本次新建的镜像构建容器，须由操作者明确指定。
@@ -126,9 +126,9 @@ mount -t cgroup2 none /sys/fs/cgroup
 exec /sbin/init
 ```
 
-这些命令只能在已经配置为私有用户、PID、IPC、网络和 cgroup 命名空间的容器中执行。容器采用 `/run`、`/tmp` 临时文件系统，只额外提供 `/dev/fuse`、`/dev/net/tun` 以及用户命名空间内的 `SYS_ADMIN`、`NET_ADMIN`。工作环境由 Warden 创建，使用 `network=none` 和专门的宿主父 slice 限额；镜像构建容器的联网与生命周期由构建步骤单独管理。引擎将容器主机名固定为 `warden`，并添加 `warden:127.0.1.1` 别名，保证无默认网络时也能解析自身主机名。容器可管理自己的 cgroup 子层，CPU、内存和 PID 硬上限须放在它看不到的宿主父层。启动核对同时读取父 slice 和容器 scope：容器 scope 是客机 cgroup 命名空间的根，宿主以 `nsdelegate` 挂载 cgroup2 时，内核拒绝从命名空间内部写入根上的文件（`/sys/kernel/cgroup/delegate` 列出的除外，其中不含 `memory.max`、`cpu.max`、`pids.max`），所以客机改不了这一层，读数可信；核对这一层是为了发现创建时的旧值把实际上限压在父层之下，硬上限仍由父层承担。
+这些命令只能在已经配置为私有用户、PID、IPC、网络和 cgroup 命名空间的容器中执行。容器采用 `/run`、`/tmp` 临时文件系统，只额外提供 `/dev/fuse`、`/dev/net/tun` 以及用户命名空间内的 `SYS_ADMIN`、`NET_ADMIN`。工作环境由 Marchwarden 创建，使用 `network=none` 和专门的宿主父 slice 限额；镜像构建容器的联网与生命周期由构建步骤单独管理。引擎将容器主机名固定为 `warden`，并添加 `warden:127.0.1.1` 别名，保证无默认网络时也能解析自身主机名。容器可管理自己的 cgroup 子层，CPU、内存和 PID 硬上限须放在它看不到的宿主父层。启动核对同时读取父 slice 和容器 scope：容器 scope 是客机 cgroup 命名空间的根，宿主以 `nsdelegate` 挂载 cgroup2 时，内核拒绝从命名空间内部写入根上的文件（`/sys/kernel/cgroup/delegate` 列出的除外，其中不含 `memory.max`、`cpu.max`、`pids.max`），所以客机改不了这一层，读数可信；核对这一层是为了发现创建时的旧值把实际上限压在父层之下，硬上限仍由父层承担。
 
-提交完整镜像前，仅清理本次新建构建容器：停止 SSH 和 Warden 服务，移除生成的 SSH host keys、`warden_authorized_keys`、journal、APT 缓存和临时下载，将 `/etc/machine-id` 清空。确认其中没有账户文件、浏览器控制凭据、浏览器密码、Claude 登录态、代理凭据或用户项目，再停止并提交镜像，记录 SHA-256 image ID。不得对已有工作环境执行这一清理；已有容器的整个可写文件系统都属于持久数据。
+提交完整镜像前，仅清理本次新建构建容器：停止 SSH 和 Marchwarden 服务，移除生成的 SSH host keys、`warden_authorized_keys`、journal、APT 缓存和临时下载，将 `/etc/machine-id` 清空。确认其中没有账户文件、浏览器控制凭据、浏览器密码、Claude 登录态、代理凭据或用户项目，再停止并提交镜像，记录 SHA-256 image ID。不得对已有工作环境执行这一清理；已有容器的整个可写文件系统都属于持久数据。
 
 脚本默认生成本地 `warden-guest:development` 镜像，并在 `_output/cloud-images/build.*` 保存 image ID、导出的 `warden-guest.tar`、`SHA256SUMS`、安装脚本和日志。成功后只回收当轮创建的构建容器与网络；失败时保留它们供检查。没有推送镜像、创建 Git 标签或发布版本的步骤。
 
@@ -136,7 +136,7 @@ exec /sbin/init
 
 ## 安装并连接控制服务
 
-将同一次构建的 Warden 后端与校验过的 Linux Mihomo 放到 `~/.local/lib/warden/`，分别命名为 `warden`、`mihomo`。Mihomo 的固定下载来源和校验沿用 `scripts/fetch-linux-proxy-core.sh`。
+将同一次构建的 Marchwarden 后端与校验过的 Linux Mihomo 放到 `~/.local/lib/warden/`，分别命名为 `warden`、`mihomo`。Mihomo 的固定下载来源和校验沿用 `scripts/fetch-linux-proxy-core.sh`。
 
 下面的示例从 `build-guest.sh` 输出的 `Artifacts` 目录读取 `image-id`。如果在另一台机器构建，先把该目录中的 `image-id`、`warden-guest.tar`、`SHA256SUMS` 复制到服务器；示例会校验归档并加载到私有引擎。
 
@@ -195,11 +195,11 @@ systemctl --user daemon-reload
 systemctl --user enable --now warden-server.service
 ```
 
-打开同一个 Warden 应用，在「SSH」侧栏点击加号，保存服务器地址、SSH 用户和认证方式。选中主机后连接并核验服务器主机密钥。如果本机仍在运行，确认卡片会展示停止本机和保留本机的选项。工作台继续使用服务器自己的账户；远程项目选择的是服务器目录。无需将控制服务、VNC、编辑器或容器端口发布到公网。
+打开同一个 Marchwarden 应用，在「SSH」侧栏点击加号，保存服务器地址、SSH 用户和认证方式。选中主机后连接并核验服务器主机密钥。如果本机仍在运行，确认卡片会展示停止本机和保留本机的选项。工作台继续使用服务器自己的账户；远程项目选择的是服务器目录。无需将控制服务、VNC、编辑器或容器端口发布到公网。
 
 ## 停止、更新与恢复
 
-关闭本地窗口或断开 SSH 连接保留远端环境。需要停止任务时，先在 Warden 中停止环境，再停止 `warden-server.service`；确认不再需要运行容器后才能停止 `warden-container-engine.service`。
+关闭本地窗口或断开 SSH 连接保留远端环境。需要停止任务时，先在 Marchwarden 中停止环境，再停止 `warden-server.service`；确认不再需要运行容器后才能停止 `warden-container-engine.service`。
 
 更新前保存任务并停止环境，保留配置目录、引擎 `data` 目录和服务器项目。替换应用文件后使用相同配置路径恢复服务。镜像升级需要显式迁移已有完整文件系统；不能用删除容器、替换 data-root 或重新创建账户完成升级。禁止对保存工作环境的引擎执行 `docker system prune` 或批量 `docker rm`。
 

@@ -2,7 +2,7 @@
 
 <img src="assets/warden-logo.svg" alt="" width="88" />
 
-<h1>Warden</h1>
+<h1>Marchwarden</h1>
 
 **An open-source, auditable environment for running AI agents under network control.**
 
@@ -23,9 +23,12 @@ was *supposed* to have: a prompt injected into a pull-request title, a dependenc
 README, or a fetched page tells the agent to push your source tree somewhere. A domain
 allowlist does not stop it either, because `github.com` has to be on the list.
 
-Warden runs the agent in a Debian environment on your own machine and takes over the
+Marchwarden runs the agent in a Debian environment on your own machine and takes over the
 one thing isolation leaves open: **where its traffic may go, and whether you can prove
 afterwards what left.**
+
+*A marchwarden was the officer who kept a march — a border — deciding what crossed it and
+keeping the record.*
 
 ---
 
@@ -115,12 +118,12 @@ Run `warden` with no arguments for the command overview.
 - Checks report the current configuration and sampled evidence. They do not guarantee any
   outcome with a third-party service, and they do not replace a full virtualization
   security audit.
-- Warden drives Claude Code and Claude Desktop, products of Anthropic. Warden is an
+- Marchwarden drives Claude Code and Claude Desktop, products of Anthropic. Marchwarden is an
   independent community project with no affiliation to Anthropic.
 
 ## Status
 
-Warden is a fork of [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), repositioned
+Marchwarden is a fork of [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), repositioned
 from personal use toward auditable, policy-controlled agent operation. The first public
 version is [v0.2.8](https://github.com/arthurpanhku/Warden/releases/tag/v0.2.8) — **source
 only, with no installer**: signed macOS and Windows packages need developer certificates
@@ -130,7 +133,7 @@ Removed, because their purpose was to make traffic hard to identify:
 
 - The TLS ClientHello splitting mode
 - The scanner that read other proxy clients' configuration directories
-- Nine of the thirteen import protocols. Warden imports the four an operator can account
+- Nine of the thirteen import protocols. Marchwarden imports the four an operator can account
   for: HTTP, SOCKS5, SSH and WireGuard
 - The bundled address list for one country's networks. Which countries or regions an
   environment may exit through is now the operator's configuration, and no region is on a
@@ -140,7 +143,7 @@ Removed, because their purpose was to make traffic hard to identify:
   another account when one runs out, and polling each account's remaining quota
 
 Added: **direct egress**. An environment leaves on this machine's own network, confined by
-the allowlist, so Warden runs without anyone supplying a proxy node. It is the default for
+the allowlist, so Marchwarden runs without anyone supplying a proxy node. It is the default for
 a new environment; routing through a node is still available when the exit region has to
 be fixed.
 
@@ -173,10 +176,10 @@ measured, and the judgements that were corrected along the way.
 ## Mascot
 
 <div align="center">
-<img src="assets/warden-mascot-portrait.jpg" alt="薇登, the Warden mascot: a green-haired young woman in a cream blouse, the Warden mark on her hair clip, her ribbon brooch and the cover of the ledger she is holding, with a key on a chain at her waist" width="260" />
+<img src="assets/warden-mascot-portrait.jpg" alt="薇登, the Marchwarden mascot: a green-haired young woman in a cream blouse, the Marchwarden mark on her hair clip, her ribbon brooch and the cover of the ledger she is holding, with a key on a chain at her waist" width="260" />
 </div>
 
-**薇登** (Wēidēng) — the name is just "Warden" said in Chinese.
+**薇登** (Wēidēng) — the *-warden* half of the name, said in Chinese.
 
 She keeps the gate, which is the whole job: the mark appears on her clip, on the
 ribbon at her throat and on the ledger she carries, and the key hangs where she can
@@ -184,18 +187,18 @@ reach it. The ledger is the point — the gate does not only decide, it writes d
 what it decided.
 
 <div align="center">
-<img src="assets/warden-mascot-sheet.jpg" alt="Full-body reference for 薇登 and three chibi poses: holding up the Warden mark while a check runs, stamping a report once it passes, and a raised palm with a blocked shield when it does not" width="680" />
+<img src="assets/warden-mascot-sheet.jpg" alt="Full-body reference for 薇登 and three chibi poses: holding up the Marchwarden mark while a check runs, stamping a report once it passes, and a raised palm with a blocked shield when it does not" width="680" />
 </div>
 
 The three small poses are the gate's three states: **checking**, **open** once the
 report is signed, and **closed** when it is not.
 
 The two illustrations were produced with an image model and are the project's own
-character material; the marks, colours and props are Warden's.
+character material; the marks, colours and props are Marchwarden's.
 
 ## License and attribution
 
-MIT — see [LICENSE](LICENSE). Warden derives from
+MIT — see [LICENSE](LICENSE). Marchwarden derives from
 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), which derives from
 [agent-vm](https://github.com/sylvinus/agent-vm). Both copyright lines are retained.
 

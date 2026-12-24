@@ -1,16 +1,16 @@
 # 插件
 
-Warden 的核心路线是把 Claude 的运行外壳关在轻量化的本地隔离环境中，再通过标准 [MCP](https://modelcontextprotocol.io) 插件，让 Claude 安全、受控地使用本机或环境内能力（比直接暴露 SSH 更安全）。
+Marchwarden 的核心路线是把 Claude 的运行外壳关在轻量化的本地隔离环境中，再通过标准 [MCP](https://modelcontextprotocol.io) 插件，让 Claude 安全、受控地使用本机或环境内能力（比直接暴露 SSH 更安全）。
 
-在 Warden 中，**插件 = MCP + 扩展**，分别对应「给 Claude 的能力」与「定制 Warden 工作台」，一个插件可以两者兼有：
+在 Marchwarden 中，**插件 = MCP + 扩展**，分别对应「给 Claude 的能力」与「定制 Marchwarden 工作台」，一个插件可以两者兼有：
 
 | 用途 | 做什么 | 清单里的写法 |
 | --- | --- | --- |
 | 给 Claude 的能力（MCP） | 提供工具，让环境里的 Claude 安全、受控地获得本机或环境内的能力 | `contributes.mcpServers` |
-| 定制 Warden（扩展） | 在 Warden 侧栏加一个自己的沙箱页面，扩展工作台界面与工作流 | `contributes.views` |
+| 定制 Marchwarden（扩展） | 在 Marchwarden 侧栏加一个自己的沙箱页面，扩展工作台界面与工作流 | `contributes.views` |
 | 运行桌面应用 | 在环境里安装并运行厂商的官方桌面应用，默认跟随最新版本 | `contributes.desktopApps` |
 
-工具由标准的 [MCP](https://modelcontextprotocol.io) 服务提供，通过标准输入输出通信，用任何语言都能写。页面是普通的 HTML，运行在沙箱里。所有社区插件通过开放的插件市场 [warden-plugins](https://github.com/Lee-xeo/cage-plugins) 与 Warden 主仓库解耦协作：社区在市场持续贡献 MCP 工具与页面扩展，Warden 维护团队专注于隔离环境、网络与工作台本身。日常安装、权限管理与使用说明也见[插件与插件市场指南](guide/plugins.md)。
+工具由标准的 [MCP](https://modelcontextprotocol.io) 服务提供，通过标准输入输出通信，用任何语言都能写。页面是普通的 HTML，运行在沙箱里。所有社区插件通过开放的插件市场 [warden-plugins](https://github.com/Lee-xeo/cage-plugins) 与 Marchwarden 主仓库解耦协作：社区在市场持续贡献 MCP 工具与页面扩展，Marchwarden 维护团队专注于隔离环境、网络与工作台本身。日常安装、权限管理与使用说明也见[插件与插件市场指南](guide/plugins.md)。
 
 插件可以运行在两个地方，由清单的 `kind` 决定：
 
@@ -27,7 +27,7 @@ Warden 的核心路线是把 Claude 的运行外壳关在轻量化的本地隔�
 
 也可以手动安装：把插件目录放进配置目录的 `plugins/` 下（默认 `~/.warden/plugins/<插件名>/`），然后在插件页点击「重新加载」。
 
-- **默认预装插件**：应用初始化时会自动部署随包附带的默认预装插件（`warden-plugin` 插件工坊与 `use-warden` 控制 Warden），状态保存在配置目录的 `default-plugins.json` 中（属于个人数据，升级与重装时保留）。默认预装插件支持停用和卸载；用户卸载后后续更新不再强制装回，可随时在插件设置中一键恢复。若未本地修改过文件，应用升级时会自动平滑更新默认预装插件（旧版保留于 `plugins-removed/`）。其中 `warden-plugin` 同步进环境时使用中性目录名并附带脱敏后的市场索引快照供 `search_plugins` 检索；`use-warden` 通过仅绑定本机回环地址的一次性随机令牌提供窄口白名单接口，不接触共享目录、网络出口、插件授权与密钥，且扩展启停/重载工具硬编码禁止「始终允许」。
+- **默认预装插件**：应用初始化时会自动部署随包附带的默认预装插件（`warden-plugin` 插件工坊与 `use-warden` 控制 Marchwarden），状态保存在配置目录的 `default-plugins.json` 中（属于个人数据，升级与重装时保留）。默认预装插件支持停用和卸载；用户卸载后后续更新不再强制装回，可随时在插件设置中一键恢复。若未本地修改过文件，应用升级时会自动平滑更新默认预装插件（旧版保留于 `plugins-removed/`）。其中 `warden-plugin` 同步进环境时使用中性目录名并附带脱敏后的市场索引快照供 `search_plugins` 检索；`use-warden` 通过仅绑定本机回环地址的一次性随机令牌提供窄口白名单接口，不接触共享目录、网络出口、插件授权与密钥，且扩展启停/重载工具硬编码禁止「始终允许」。
 - **草稿审核与安装**：通过 `warden-plugin` 提交的自定义插件草稿会冻结在环境内 `~/.local/share/plugin-submissions/` 中，不会直接写入宿主机 `plugins/`。用户可在工作台插件侧栏的「待审核草稿」中只读检查每个文件、确认运行位置（`guest` 或 `host`）后一键转译安装并重载；覆盖同名插件时旧版移入 `plugins-removed/`，并强制撤销该插件原有的「始终允许」授权。
 - 卸载或更新时，原来的插件目录不会被删除，而是移到配置目录的 `plugins-removed/` 下。
 - 每个插件可以单独停用，包括内置的命令插件。停用的插件不启动，工具不再提供给 Claude，页面也不再显示；文件保留在原处。
@@ -61,8 +61,8 @@ Warden 的核心路线是把 Claude 的运行外壳关在轻量化的本地隔�
 
 - 必填设置没有值时，插件照常列出，状态为「需要配置」，但不启动；填好并保存后自动启动。
 - 保存后插件会重新启动，新值在下次启动时生效。值以环境变量交给插件的程序，不写在命令行里。
-- 密钥类型的设置用你的 Warden 账户加密保存在配置目录的 `plugin-secrets.json`，保存后不再显示，只能替换或清除。其他设置保存在 `plugin-settings.json`。
-- Warden 锁定时读不到密钥：用到密钥的插件会停止，解锁后自动重新启动；锁定期间也不能保存密钥。
+- 密钥类型的设置用你的 Marchwarden 账户加密保存在配置目录的 `plugin-secrets.json`，保存后不再显示，只能替换或清除。其他设置保存在 `plugin-settings.json`。
+- Marchwarden 锁定时读不到密钥：用到密钥的插件会停止，解锁后自动重新启动；锁定期间也不能保存密钥。
 - 环境内插件同样可以收到密钥，但密钥会离开这台电脑，环境内以同一用户运行的其他程序（包括 Claude）也可能读到它。每次为环境内插件保存密钥前，都需要你在确认窗口中确认这一风险。
 - 在插件页卸载插件时，它的设置一并清除。手动删除插件目录不会清除设置。
 
@@ -198,7 +198,7 @@ my-plugin/
 
 `contributes.desktopApps[]`（只用于环境内插件，需要 `engines.warden` 至少为 `0.2.1`，最多 4 个）：
 
-插件可以让 Warden 在环境里安装并运行厂商的官方桌面应用，像 Claude Desktop 一样在侧栏打开、显示在自己的画面中。插件只描述**去哪里取最新版本、怎样启动**；下载、验签、安装、更新、卸载这些需要管理员权限的步骤都由 Warden 完成，插件自己的程序不会获得管理员权限。安装和“更新应用”会获取厂商当时发布的最新应用版本。
+插件可以让 Marchwarden 在环境里安装并运行厂商的官方桌面应用，像 Claude Desktop 一样在侧栏打开、显示在自己的画面中。插件只描述**去哪里取最新版本、怎样启动**；下载、验签、安装、更新、卸载这些需要管理员权限的步骤都由 Marchwarden 完成，插件自己的程序不会获得管理员权限。安装和“更新应用”会获取厂商当时发布的最新应用版本。
 
 | 字段 | 必需 | 说明 |
 | --- | --- | --- |
@@ -207,7 +207,7 @@ my-plugin/
 | `icon` | 否 | 插件内的 PNG 或 SVG |
 | `source` | 是 | 最新版本从哪里来，见下表 |
 | `command` | 是 | 启动应用的程序和参数。`apt`、`deb` 来源写软件包安装的绝对路径（位于 `/usr` 或 `/opt` 下）；`archive` 来源写压缩包内的相对路径 |
-| `schemes` | 否 | 厂商登录完成后返回应用使用的链接协议，最多 4 个。Warden 浏览器遇到这些链接时交给正在运行的应用。不能使用 `http`、`https`、`claude` 等保留协议，也不能与其他插件重复 |
+| `schemes` | 否 | 厂商登录完成后返回应用使用的链接协议，最多 4 个。Marchwarden 浏览器遇到这些链接时交给正在运行的应用。不能使用 `http`、`https`、`claude` 等保留协议，也不能与其他插件重复 |
 | `packages` | 否 | 应用另外需要的 Debian 软件包，最多 40 个 |
 
 `source` 的三种写法：
@@ -226,7 +226,7 @@ my-plugin/
 
 `url` 必须是 `https`，主机名必须是 `hosts` 中列出的官方下载站点之一；厂商发布了校验值时请一并给出 `sha256`。
 
-桌面应用安装和更新期间，维护代理会逐个检查请求的目标主机。默认仅放行 Debian 软件源、GitHub、`downloads.claude.ai` 等内置维护域名；设置 `source.hosts` 只约束解析程序返回的安装包地址，**不会**自动放行维护代理。如果插件访问额外的厂商站点（例如 Codex 和 Antigravity），只有与 Warden 已审核版本内容完全一致的插件，才能在本次安装或更新中通过 HTTPS 443 访问对应站点。
+桌面应用安装和更新期间，维护代理会逐个检查请求的目标主机。默认仅放行 Debian 软件源、GitHub、`downloads.claude.ai` 等内置维护域名；设置 `source.hosts` 只约束解析程序返回的安装包地址，**不会**自动放行维护代理。如果插件访问额外的厂商站点（例如 Codex 和 Antigravity），只有与 Marchwarden 已审核版本内容完全一致的插件，才能在本次安装或更新中通过 HTTPS 443 访问对应站点。
 
 #### 新增或更新桌面应用插件时的上架前检查
 
@@ -234,16 +234,16 @@ my-plugin/
 
 1. **先同步主程序摘要与放行域名，再上架插件并对齐 `engines.warden`**：
    - 先用市场索引的 SHA-256 核对归档，审阅 `plugin.json`、解析程序以及实际下载链路（含 HTTP 重定向）经过的全部精确 HTTPS 443 主机名。
-   - 用 `hostbridge.PluginDigest` 计算解压后插件目录的内容摘要，将摘要与精确主机名更新到 [桌面应用安装策略](../internal/workbench/desktop_app_sources.go)。Warden 在开始安装或更新时使用同一种算法核对本机文件。
+   - 用 `hostbridge.PluginDigest` 计算解压后插件目录的内容摘要，将摘要与精确主机名更新到 [桌面应用安装策略](../internal/workbench/desktop_app_sources.go)。Marchwarden 在开始安装或更新时使用同一种算法核对本机文件。
    - 对已对外分发且内容已审核的历史版本，在 `reviewedDesktopApps` 中保留其摘要，避免尚未更新插件的老用户点击安装/更新时触发 403。
-   - **禁止在包含对应摘要与域名放行的 Warden 版本发布之前，提前把依赖额外下载域名的插件合入插件市场**；插件清单中的 `engines.warden` 必须不低于实际包含该放行规则的 Warden 版本，避免旧版 Warden 安装插件后无法下载应用。
+   - **禁止在包含对应摘要与域名放行的 Marchwarden 版本发布之前，提前把依赖额外下载域名的插件合入插件市场**；插件清单中的 `engines.warden` 必须不低于实际包含该放行规则的 Marchwarden 版本，避免旧版 Marchwarden 安装插件后无法下载应用。
 2. **必须经由真实维护代理端到端实装验证（不能只单独测试 `curl` 或 `resolve.py`）**：
-   - 在隔离的 Debian 环境中，通过 Warden 真实的维护代理走通“首次下载并安装 → 更新应用 → 卸载后重装”，核对签名密钥指纹、实际下载包体（含大包断点续传）与可执行文件权限。
+   - 在隔离的 Debian 环境中，通过 Marchwarden 真实的维护代理走通“首次下载并安装 → 更新应用 → 卸载后重装”，核对签名密钥指纹、实际下载包体（含大包断点续传）与可执行文件权限。
    - **跨应用共存与失败回滚检查**：安装 `apt` 类桌面应用（如 Codex）后，再安装或更新其他桌面应用（如 Antigravity、Claude Desktop）或执行其他维护任务，确认第三方 `sources.list.d` 已被隔离、不会引发 `apt-get update` 403 警告或失败；并确认首次 `apt` 安装中途失败时不会残留损坏的 `.list` 文件。
 3. **核对桌面交互与数据保留**：
    - 验证应用启动、窗口尺寸同步（`resize`）、剪贴板与文件选择、自定义 `schemes` 登录回调，以及更新/卸载后用户登录与配置目录完整保留。
 
-应用以环境用户本人的主目录运行，可以使用已共享的项目；它的登录凭据保存在单独的密钥环里。应用使用 Warden 的剪贴板、文件选择、上传与输入法，打开的网页进入 Warden 浏览器。卸载只删除应用文件以及安装时登记的软件源和密钥，登录、设置和项目保留在环境中。
+应用以环境用户本人的主目录运行，可以使用已共享的项目；它的登录凭据保存在单独的密钥环里。应用使用 Marchwarden 的剪贴板、文件选择、上传与输入法，打开的网页进入 Marchwarden 浏览器。卸载只删除应用文件以及安装时登记的软件源和密钥，登录、设置和项目保留在环境中。
 
 #### 旧格式
 
@@ -265,9 +265,9 @@ my-plugin/
 
 ### 多国语言说明 `i18n.json` 与作者归属
 
-Warden 界面会按当前软件界面语言自动展示插件的名称与说明（精确匹配语言代码，再按主语言码回退，未命中时回退到 `plugin.json` 中的英文 `displayName` 与 `description`）。
+Marchwarden 界面会按当前软件界面语言自动展示插件的名称与说明（精确匹配语言代码，再按主语言码回退，未命中时回退到 `plugin.json` 中的英文 `displayName` 与 `description`）。
 
-多语言翻译放在插件目录内的 `i18n.json`（不写进 `plugin.json`，以兼容较早版本的 Warden）：
+多语言翻译放在插件目录内的 `i18n.json`（不写进 `plugin.json`，以兼容较早版本的 Marchwarden）：
 
 ```json
 {
@@ -284,21 +284,21 @@ Warden 界面会按当前软件界面语言自动展示插件的名称与说明�
 
 - 每个语言条目支持 `displayName`（可选，最多 80 字符）和 `description`（必需，最多 600 字符），且不得包含保留词或控制字符。
 - 提交到官方插件市场 [warden-plugins](https://github.com/Lee-xeo/cage-plugins) 时：
-  - `i18n.json` 必须完整覆盖 Warden 支持的全部 2 种界面语言（`zh-CN`、`en`，与 `internal/uilocale/languages.json` 一致）。
-  - 需在市场仓库根目录的 `authors.json` 中登记插件名与贡献者的 GitHub 用户名；市场客户端对官方维护的插件显示「Warden 官方」，对社区贡献插件直接显示 GitHub 用户名。
+  - `i18n.json` 必须完整覆盖 Marchwarden 支持的全部 2 种界面语言（`zh-CN`、`en`，与 `internal/uilocale/languages.json` 一致）。
+  - 需在市场仓库根目录的 `authors.json` 中登记插件名与贡献者的 GitHub 用户名；市场客户端对官方维护的插件显示「Marchwarden 官方」，对社区贡献插件直接显示 GitHub 用户名。
 
 ### 工具的命名和说明
 
 工具的名称、标题和说明，以及参数和结果的名称与说明，都会发送给模型，所以只描述工具做什么。其中出现本产品的名字，或者「虚拟机」「客机」「VM」「guest」之类描述运行环境的词，插件会被拒绝加载。只给页面的工具也一样检查。工具返回的结果和错误信息同样会交给模型，请遵守同样的要求。
 
-工具名不能与已有工具重复。`run_command`、`command_job`、`read_local_file`、`write_local_file`、`edit_local_file`、`list_local_dir` 和 `search_local_files` 由内置的主机模式插件（`commands`）使用。用户在插件页启用主机模式并确认后，Warden 会记住对这七个内置工具的授权。Claude Code 仍按自己的权限设置确认调用。主机模式优先使用 `run_command` 在本机执行项目命令和重试。共享项目可直接编辑，环境内 Bash 遵守用户自己的权限设置。主机模式保留用户手动打开 Desktop 终端面板的入口。关闭时撤回主机模式的授权，并移除为该模式添加的客户端规则。两个外部插件的工具重名时，按插件目录名排序在前的那个正常加载，另一个加载失败。
+工具名不能与已有工具重复。`run_command`、`command_job`、`read_local_file`、`write_local_file`、`edit_local_file`、`list_local_dir` 和 `search_local_files` 由内置的主机模式插件（`commands`）使用。用户在插件页启用主机模式并确认后，Marchwarden 会记住对这七个内置工具的授权。Claude Code 仍按自己的权限设置确认调用。主机模式优先使用 `run_command` 在本机执行项目命令和重试。共享项目可直接编辑，环境内 Bash 遵守用户自己的权限设置。主机模式保留用户手动打开 Desktop 终端面板的入口。关闭时撤回主机模式的授权，并移除为该模式添加的客户端规则。两个外部插件的工具重名时，按插件目录名排序在前的那个正常加载，另一个加载失败。
 
 ### 提示词与斜杠指令（MCP Prompts）
 
 所有已启用插件的 MCP 能力统一通过名为 `computer` 的 MCP 服务接入环境内的 Claude Code、默认 Claude Desktop 以及多账号编号 Desktop 实例。
 
-- **插件自带 Prompts**：如果插件的 MCP 服务声明了 `prompts` 能力（`prompts/list` 与 `prompts/get`），Warden 会自动聚合转发这些 Prompt。Prompt 的名称、标题、说明、参数说明以及运行时返回的内容同样适用上述保留词规则；`commands` 由内置命令插件保留，重名冲突时后加载的插件会加载失败。
-- **自动斜杠指令**：对于向模型提供了工具但未自带同名 Prompt 的插件，Warden 会自动生成一个与插件同名的 MCP Prompt（带可选 `request` 参数），用于在对话中显式触发该插件的工具。仅提供页面工具（`visibility: ["app"]`）的插件不会生成面向模型的 Prompt。
+- **插件自带 Prompts**：如果插件的 MCP 服务声明了 `prompts` 能力（`prompts/list` 与 `prompts/get`），Marchwarden 会自动聚合转发这些 Prompt。Prompt 的名称、标题、说明、参数说明以及运行时返回的内容同样适用上述保留词规则；`commands` 由内置命令插件保留，重名冲突时后加载的插件会加载失败。
+- **自动斜杠指令**：对于向模型提供了工具但未自带同名 Prompt 的插件，Marchwarden 会自动生成一个与插件同名的 MCP Prompt（带可选 `request` 参数），用于在对话中显式触发该插件的工具。仅提供页面工具（`visibility: ["app"]`）的插件不会生成面向模型的 Prompt。
 - **调用方式**：在 Claude Code 中输入 `/mcp__computer__<指令名>`（例如 `/mcp__computer__clock` 或 `/mcp__computer__commands`），在 Claude Desktop 中通过输入框的 `/` 或 `+` 菜单选用 `computer` 下的指令即可显式触发；工具执行仍遵守原有的授权与审批边界。
 
 ### 工具给谁用
@@ -325,7 +325,7 @@ Warden 界面会按当前软件界面语言自动展示插件的名称与说明�
 
 ### 页面
 
-页面显示在 Warden 的工作区里，入口在主侧栏。它运行在沙箱框架中：
+页面显示在 Marchwarden 的工作区里，入口在主侧栏。它运行在沙箱框架中：
 
 - 可以运行脚本，但没有工作台的身份，拿不到任何凭据。
 - 只能加载入口文件所在文件夹里的脚本、样式、图片和字体。脚本必须放在单独的文件里，不能写在 HTML 里；样式可以内联，图片可以用 `data:` 地址。
@@ -337,7 +337,7 @@ Warden 界面会按当前软件界面语言自动展示插件的名称与说明�
 
 ### 远程主机与自动同步
 
-当 Warden 部署在远程主机（包括云端 Linux 容器与远程 VM 主机）并通过桌面端 SSH 连接时：
+当 Marchwarden 部署在远程主机（包括云端 Linux 容器与远程 VM 主机）并通过桌面端 SSH 连接时：
 
 - **远程主机插件运行**：远程环境支持运行环境内插件（`guest`）、远程宿主机上的无头命令行/开发类主机插件（`host`）以及内置 `commands` 插件（仅作用于远程宿主机打开的项目目录，不触碰客户端反向共享目录）。
 - **自动增量同步**：连上并解锁远程主机后，桌面端会自动把本机兼容的插件同步到远程（单向增量：只新增和升级兼容版本，不删除远程单独安装的插件；不支持目标系统或无头服务器无法使用的屏幕/键鼠类插件会自动跳过）。更新覆盖时旧版本移入远程的 `plugins-removed/` 保留；本机授权（`host-grants.json`）与密钥（`plugin-secrets.json`）不会自动同步。
@@ -417,11 +417,11 @@ const result = await request("tools/call", { name: "system_status", arguments: {
 2. 在插件页点击「重新加载」。清单有问题时，插件会列出并显示原因。
 3. 修改文件后再次「重新加载」。环境内插件的文件会在这时重新同步。
 
-MCP 服务可以脱离 Warden 单独测试：它只是一个读标准输入、写标准输出的程序。
+MCP 服务可以脱离 Marchwarden 单独测试：它只是一个读标准输入、写标准输出的程序。
 
 ### 上架到市场
 
-市场的规则、打包方法和收录要求见 [warden-plugins](https://github.com/Lee-xeo/cage-plugins)。向市场提交新插件或界面/交互变更时，请按仓库的 PR 模板填写插件信息、权限、数据流向与实测范围，并在 PR 描述中直接拖入插件在 Warden 中的**真实运行效果图**（截图、GIF 或短录屏，上传前遮盖敏感信息，不要提交进插件目录或压缩包）。
+市场的规则、打包方法和收录要求见 [warden-plugins](https://github.com/Lee-xeo/cage-plugins)。向市场提交新插件或界面/交互变更时，请按仓库的 PR 模板填写插件信息、权限、数据流向与实测范围，并在 PR 描述中直接拖入插件在 Marchwarden 中的**真实运行效果图**（截图、GIF 或短录屏，上传前遮盖敏感信息，不要提交进插件目录或压缩包）。
 
 应用安装市场里的插件时还会检查：压缩包解压后不超过 100 MiB、不超过 2000 个文件；索引里写的权限必须与插件清单完全一致。
 

@@ -1,9 +1,9 @@
 # 贡献指南
 
-Warden 采用与开放插件市场解耦的协作方式：
+Marchwarden 采用与开放插件市场解耦的协作方式：
 
-- **为 Claude 新增 MCP 能力，或为 Warden 制作自定义扩展页面**：请直接前往开放插件市场仓库 [warden-plugins](https://github.com/Lee-xeo/cage-plugins) 提交插件（开发规范见 [docs/plugins.md](../docs/plugins.md)），无需在 Warden 主仓库提 Issue。
-- **改进 Warden 本体（隔离环境、网络、工作台、跨平台桌面端与文档）**：采用“贡献 Issue 审核 → 邀请成为协作者 → 提交 PR → 审查合入”的流程。仓库仅允许协作者创建 PR；修复代码、改进功能和修改文档都从明确的贡献方案开始。
+- **为 Claude 新增 MCP 能力，或为 Marchwarden 制作自定义扩展页面**：请直接前往开放插件市场仓库 [warden-plugins](https://github.com/Lee-xeo/cage-plugins) 提交插件（开发规范见 [docs/plugins.md](../docs/plugins.md)），无需在 Marchwarden 主仓库提 Issue。
+- **改进 Marchwarden 本体（隔离环境、网络、工作台、跨平台桌面端与文档）**：采用“贡献 Issue 审核 → 邀请成为协作者 → 提交 PR → 审查合入”的流程。仓库仅允许协作者创建 PR；修复代码、改进功能和修改文档都从明确的贡献方案开始。
 
 ## 提交方案并等待审核
 
@@ -17,7 +17,7 @@ Warden 采用与开放插件市场解耦的协作方式：
 
 ## 系统标签
 
-Issue 按涉及的主机系统带有三个标签：`macOS 主机`、`Windows 主机`、`Linux 主机`。主机是运行 Warden 的电脑；Warden 内的环境固定为 Debian 13，不单独打标签。一条 Issue 可以同时带多个标签。各平台的维护者按标签筛选并认领自己负责的 Issue。
+Issue 按涉及的主机系统带有三个标签：`macOS 主机`、`Windows 主机`、`Linux 主机`。主机是运行 Marchwarden 的电脑；Marchwarden 内的环境固定为 Debian 13，不单独打标签。一条 Issue 可以同时带多个标签。各平台的维护者按标签筛选并认领自己负责的 Issue。
 
 新建 Issue 时，**Label issues by system** 工作流读取正文里标题含“主机”的字段并添加对应标签。通过 GitHub CLI 或 API 创建时沿用表单的字段标题即可，例如 `### 主机系统` 下写 `macOS`。
 

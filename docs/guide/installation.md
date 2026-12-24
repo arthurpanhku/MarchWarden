@@ -1,6 +1,6 @@
 ---
 title: 安装与首次启动
-description: 安装适合电脑的 Warden，选择数据盘，完成第一次环境启动。
+description: 安装适合电脑的 Marchwarden，选择数据盘，完成第一次环境启动。
 group: 开始使用
 order: 1
 keywords: 下载 安装 环境 macOS Windows Linux Debian Apple Silicon WHPX KVM 账户 密码 镜像 继续安装
@@ -11,41 +11,41 @@ keywords: 下载 安装 环境 macOS Windows Linux Debian Apple Silicon WHPX KVM
 
 | 平台 | 要求与安装方式 |
 | --- | --- |
-| macOS | Apple Silicon 或 Intel 处理器、macOS 14+。按芯片下载 `macos-arm64` 或 `macos-amd64` 的 `.dmg`，将 Warden 拖入“应用程序”，再从那里启动。 |
+| macOS | Apple Silicon 或 Intel 处理器、macOS 14+。按芯片下载 `macos-arm64` 或 `macos-amd64` 的 `.dmg`，将 Marchwarden 拖入“应用程序”，再从那里启动。 |
 | Windows | Windows 10 22H2 / 11、x64。运行 `.exe` 安装器，启用“Windows 虚拟机监控程序平台”，并在系统要求时重启。未签名预览包会明确标注。 |
 | Linux | Debian 12 / Ubuntu 22.04 / 24.04、x86_64。需要 KVM 与当前用户的访问权限。执行 `sudo apt install ./Warden-<版本>-linux-amd64.deb` 补齐应用依赖，再从应用菜单打开。 |
 
 Ubuntu 24.04 ARM64 可按 Linux 指南在本机从源码构建并安装 `.deb`，本机环境需要 KVM。Windows ARM64 暂不支持。平台依赖详情见 [Windows 指南](https://github.com/arthurpanhku/Warden/blob/main/docs/windows.md)与 [Linux 指南](https://github.com/arthurpanhku/Warden/blob/main/docs/linux.md)。
 
-这里选择的是运行 Warden 的电脑平台。三个平台上的环境都是 Debian 13，无需另外选择系统，见[Debian 环境](guest-systems.md)。
+这里选择的是运行 Marchwarden 的电脑平台。三个平台上的环境都是 Debian 13，无需另外选择系统，见[Debian 环境](guest-systems.md)。
 
 ### 从 npm 安装
 
 从官方 v0.2.2 npm 包发布起，装有 Node.js 20 或更高版本的电脑也可从终端安装完整版。
 
 ```sh
-npm install -g warden
+npm install -g marchwarden
 warden --version
 ```
 
-npm 安装终端入口。单独输入 `warden` 可查看帮助。运行 `warden version` 时，入口会查找本机已安装的 Warden。已有兼容版本便直接使用原来的安装和账号；新电脑会下载同版本的官方安装包并校验，Linux 按系统提示授权 APT 安装。macOS 上已有的旧版若提示先在工作台升级，请完成升级后重试。首次下载需要联网。`warden update --check` 只检查版本，尚未安装原生程序时也不会触发安装。之后可用 `warden update` 升级本机应用。进入项目文件夹后运行 `warden claude` 使用默认账号，或用 `warden sarah` 只为这次调用选择名为 `sarah` 的账号。若旧预览版不支持按名选择，请按终端提示升级工作台。Linux 上若需保留系统已有的同名 `warden` 命令，可把 npm 包安装到独立前缀，运行该前缀下的 `bin/warden`。[终端使用示例](workbench.md#在本机终端使用-claude-code)
+npm 安装终端入口。单独输入 `warden` 可查看帮助。运行 `warden version` 时，入口会查找本机已安装的 Marchwarden。已有兼容版本便直接使用原来的安装和账号；新电脑会下载同版本的官方安装包并校验，Linux 按系统提示授权 APT 安装。macOS 上已有的旧版若提示先在工作台升级，请完成升级后重试。首次下载需要联网。`warden update --check` 只检查版本，尚未安装原生程序时也不会触发安装。之后可用 `warden update` 升级本机应用。进入项目文件夹后运行 `warden claude` 使用默认账号，或用 `warden sarah` 只为这次调用选择名为 `sarah` 的账号。若旧预览版不支持按名选择，请按终端提示升级工作台。Linux 上若需保留系统已有的同名 `warden` 命令，可把 npm 包安装到独立前缀，运行该前缀下的 `bin/warden`。[终端使用示例](workbench.md#在本机终端使用-claude-code)
 
 <figure class="guide-shot">
-  <a href="../../www/public/docs/screenshots/account-setup.jpg" target="_blank" rel="noopener" aria-label="查看原图：首次创建 Warden 本地账户"><img src="../../www/public/docs/screenshots/account-setup.jpg" alt="首次创建 Warden 本地账户" width="1280" height="882" loading="lazy" decoding="async" /></a>
-  <figcaption>首次创建 Warden 本地账户。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/account-setup.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
+  <a href="../../www/public/docs/screenshots/account-setup.jpg" target="_blank" rel="noopener" aria-label="查看原图：首次创建 Marchwarden 本地账户"><img src="../../www/public/docs/screenshots/account-setup.jpg" alt="首次创建 Marchwarden 本地账户" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>首次创建 Marchwarden 本地账户。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/account-setup.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
 </figure>
 
-## 创建 Warden 账户
+## 创建 Marchwarden 账户
 
-首次使用需要先创建用户名和密码，密码至少 8 个字符。这个账户用于解锁当前 Warden，Claude 订阅需要另外在环境里登录。注册后请保存恢复密钥，忘记密码时可在登录页使用它重置；保存与补设步骤见[账户恢复](settings.md#保存恢复密钥)。
+首次使用需要先创建用户名和密码，密码至少 8 个字符。这个账户用于解锁当前 Marchwarden，Claude 订阅需要另外在环境里登录。注册后请保存恢复密钥，忘记密码时可在登录页使用它重置；保存与补设步骤见[账户恢复](settings.md#保存恢复密钥)。
 
-完整桌面版在创建账户时默认勾选“记住我”，可以取消；勾选后同一系统用户以后打开 Warden 可自动进入。新安装没有跳过注册的入口；以前创建的免账号工作区仍可继续使用，适用范围见[受信任的本机登录](https://github.com/arthurpanhku/Warden/blob/main/docs/getting-started.md#受信任的本机登录)。已有账户可在登录页或“设置 → 账户”调整“记住我”。在支持 Touch ID 的 macOS 安装包中，还可以开启指纹解锁。手动锁定后仍需验证，退出账户会撤销快捷登录授权。账户密码不会加密整个项目目录或虚拟磁盘。
+完整桌面版在创建账户时默认勾选“记住我”，可以取消；勾选后同一系统用户以后打开 Marchwarden 可自动进入。新安装没有跳过注册的入口；以前创建的免账号工作区仍可继续使用，适用范围见[受信任的本机登录](https://github.com/arthurpanhku/Warden/blob/main/docs/getting-started.md#受信任的本机登录)。已有账户可在登录页或“设置 → 账户”调整“记住我”。在支持 Touch ID 的 macOS 安装包中，还可以开启指纹解锁。手动锁定后仍需验证，退出账户会撤销快捷登录授权。账户密码不会加密整个项目目录或虚拟磁盘。
 
 若以前已有账户，现在再次出现创建页面，先停止操作并查[数据目录问题](troubleshooting.md#原账户与数据看不见了)。
 
 ## 初始化系统与存储
 
-首次登录后，Warden 显示独立的初始化界面，第一步“系统与存储”用于确定环境的存储位置。环境固定为 Debian 13；以后启动沿用同一环境和磁盘，更新 Warden 不会替换它。
+首次登录后，Marchwarden 显示独立的初始化界面，第一步“系统与存储”用于确定环境的存储位置。环境固定为 Debian 13；以后启动沿用同一环境和磁盘，更新 Marchwarden 不会替换它。
 
 “存储目录”已填入默认位置。需要更换时直接编辑，或点击“选择文件夹”选定本地磁盘上的专用空文件夹；点击“下一步：配置代理”时保存，目录无效时留在当前页提示修改。Windows 安装器里的程序目录与环境数据目录分开；例如应用装在 C 盘，环境可放在 `D:\WardenData`。
 
@@ -63,10 +63,10 @@ Mac、Linux 使用默认配置时，环境数据放在用户主目录的 `.warde
 ## 导入代理并启动
 
 1. 点击“下一步：配置代理”。“出口方式”默认是“直连，不需要节点”：环境经本机网络出网，不配置任何节点也能继续，页面会显示“代理已就绪”。
-2. 需要固定出口地区时，把“出口方式”切到“经代理节点”，再在“从已有代理软件导入”中找到已有配置并点击“导入此配置”，或点“添加来源”使用订阅链接、配置文件或手动节点；选定最终出口后点击“应用代理”。Warden 使用独立核心，不会自动采用本机 Clash 当前所选节点。详细步骤见[网络与代理](network.md)。
+2. 需要固定出口地区时，把“出口方式”切到“经代理节点”，再在“从已有代理软件导入”中找到已有配置并点击“导入此配置”，或点“添加来源”使用订阅链接、配置文件或手动节点；选定最终出口后点击“应用代理”。Marchwarden 使用独立核心，不会自动采用本机 Clash 当前所选节点。详细步骤见[网络与代理](network.md)。
 3. 点击“开始安装”。首次安装会先测各 Debian 软件源的速度，选定后开始下载。
 4. 留在初始化界面查看下载、校验、系统安装和工具配置进度。这些步骤自动完成，需要你操作时会显示具体指引。失败时按当前步骤的提示重试；“操作详情”显示具体错误与检查结果，完整记录可在“日志与诊断”导出。已完成系统安装的环境无需重新下载或安装。
-5. 网络与隔离检查通过后点击“进入工作台”。以后打开 Warden 直接进入原工作台，环境停止时可以直接启动使用。只需连接远程服务器时，初始化界面的“只连接 SSH 主机”可跳过本机安装。
+5. 网络与隔离检查通过后点击“进入工作台”。以后打开 Marchwarden 直接进入原工作台，环境停止时可以直接启动使用。只需连接远程服务器时，初始化界面的“只连接 SSH 主机”可跳过本机安装。
 
 <figure class="guide-shot">
   <a href="../../www/public/docs/screenshots/debian-mirror.jpg" target="_blank" rel="noopener" aria-label="查看原图：安装前选择 Debian 软件源并测速"><img src="../../www/public/docs/screenshots/debian-mirror.jpg" alt="安装前选择 Debian 软件源并测速" width="1280" height="882" loading="lazy" decoding="async" /></a>
@@ -84,7 +84,7 @@ Mac、Linux 使用默认配置时，环境数据放在用户主目录的 `.warde
 
 首次安装会下载 Debian 13 基础镜像（约 320–325 MiB），再安装浏览器、编辑器和开发工具。镜像来源与存储要求见[下载量与磁盘空间](guest-systems.md#下载量与磁盘空间)。
 
-系统镜像通过主机网络下载，遵循主机代理设置；未配置代理时直连官方源。使用 Clash 等软件时，可开启其系统代理或 TUN，实际出口由该软件对下载网站的规则决定。已选择的主机代理连接失败、明确配置的 PAC 解析失败时，下载会报错，不自动回退直连。环境内的进程和下载任务使用 Warden 的独立代理，官方源与备用镜像的选择及平台设置见[系统镜像的下载网络](network.md#系统镜像的下载网络)。
+系统镜像通过主机网络下载，遵循主机代理设置；未配置代理时直连官方源。使用 Clash 等软件时，可开启其系统代理或 TUN，实际出口由该软件对下载网站的规则决定。已选择的主机代理连接失败、明确配置的 PAC 解析失败时，下载会报错，不自动回退直连。环境内的进程和下载任务使用 Marchwarden 的独立代理，官方源与备用镜像的选择及平台设置见[系统镜像的下载网络](network.md#系统镜像的下载网络)。
 
 初始虚拟磁盘容量上限为 24 GiB，实际占用随安装和使用增加。Claude Desktop 按需单独下载。随后启动会复用工具、文件与登录资料。
 
