@@ -13,11 +13,11 @@ macOS、Windows 和 Linux 上统一运行同一个轻量化 Debian 13 环境，�
 
 本手册描述当前开发构建的功能。公开安装包是否包含相应入口，以及各平台的验收范围，以对应发行说明为准。环境的要求、内容和空间占用见[Debian 环境](guest-systems.md)。
 
-配图来自实际应用与隔离验收环境，每张图下方标注版本、平台和日期，点击图片可查看原始分辨率。桌面主图使用 `0.1.6-alpha-preview` 开发构建；Windows 旧版与手机模拟器预览会单独注明。界面里的空账号、停止状态或示例对话保留原样，不代表已登录或真实模型请求成功。
+配图来自实际应用，每张图下方标注版本、平台和日期，点击图片可查看原始分辨率。macOS 截图在 `0.2.8` 本地构建上重拍：独立配置、默认直连出口、未导入代理节点、未登录个人账号，环境已通过完整的网络与隔离检查；状态栏里的出口 IP 已涂除。Windows 与云端 Linux 的两张图仍来自上游 Claude Cage 构建，尚未重拍，图下另行注明版本与日期。界面里的空账号或示例数据保留原样，不代表已登录或真实模型请求成功。每张图的校验值与来源记录在 `www/public/docs/screenshots/manifest.json`。
 
 <figure class="guide-shot">
-  <a href="../../www/public/docs/screenshots/first-start.jpg" target="_blank" rel="noopener"><img src="../../www/public/docs/screenshots/first-start.jpg" alt="Warden 工作台的首次使用引导" width="2560" height="1764" loading="lazy" decoding="async" /></a>
-  <figcaption>Warden 工作台的首次使用引导。截图版本：0.1.6-alpha-preview（开发构建） · macOS 原生应用 · 2026-11-07。<a href="../../www/public/docs/screenshots/first-start.jpg" target="_blank" rel="noopener">查看原图（2560 × 1764） ↗</a></figcaption>
+  <a href="../../www/public/docs/screenshots/first-start.jpg" target="_blank" rel="noopener" aria-label="查看原图：环境就绪后的工作台与侧栏"><img src="../../www/public/docs/screenshots/first-start.jpg" alt="环境就绪后的工作台与侧栏" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>环境就绪后的工作台与侧栏。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/first-start.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
 </figure>
 
 ## 第一次使用

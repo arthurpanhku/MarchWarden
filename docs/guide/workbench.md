@@ -13,10 +13,6 @@ keywords: 项目 Claude Code 主机终端 CLI warden start warden login warden u
 
 第一个文件夹是默认工作目录。新建终端与 Claude 会话从默认文件夹启动，Claude 同时获得其余绑定文件夹的读写权限。不同文件夹的 Git 仓库仍分别管理，修改和删除会直接影响本机原文件，请使用版本控制或备份。项目内的 `.git` 可读写，可直接在 Warden 中暂存、提交和切换分支。
 
-<figure class="doc-screenshot">
-  <img src="../../www/public/docs/screenshots/project-appearance.jpg" alt="项目外观对话框中选中了蓝色和代码图标" width="372" height="367" loading="lazy">
-</figure>
-
 在项目选择窗口选中项目，点击“编辑名称与文件夹…”可重命名、添加或解绑文件夹。默认文件夹用于关联已有会话历史，需保留。修改绑定后，新建或重新打开 Claude 会话生效；解绑前请保存文件，关闭整个项目的终端、运行中会话和编辑器。文件夹解绑只解除共享，原文件与历史保留。
 
 **在 Windows 上备份共享项目。** 如果项目位于 NTFS 分区，`uv venv`、`pnpm install` 等命令在本地 Debian 环境中创建的符号链接，在 Windows 中可能显示为 0 字节的系统文件。普通文件只有在本地 Debian 环境中创建时指定了执行权限，或随后用 `chmod` 授予了执行权限，才能直接运行。
@@ -159,8 +155,8 @@ warden run --tty claude # Claude 从这里开始工作
 在对应项目目录中运行需要 Warden 已打开且环境就绪：项目共享由运行中的 Warden 维持。共享对环境中的所有程序生效，和在界面中添加项目相同。
 
 <figure class="guide-shot">
-  <a href="../../www/public/docs/screenshots/first-start.jpg" target="_blank" rel="noopener"><img src="../../www/public/docs/screenshots/first-start.jpg" alt="工作台侧栏、默认项目与终端入口（环境未启动）" width="2560" height="1764" loading="lazy" decoding="async" /></a>
-  <figcaption>工作台侧栏、默认项目与终端入口（环境未启动）。截图版本：0.1.6-alpha-preview（开发构建） · macOS 原生应用 · 2026-11-07。<a href="../../www/public/docs/screenshots/first-start.jpg" target="_blank" rel="noopener">查看原图（2560 × 1764） ↗</a></figcaption>
+  <a href="../../www/public/docs/screenshots/first-start.jpg" target="_blank" rel="noopener" aria-label="查看原图：环境就绪后的工作台与侧栏"><img src="../../www/public/docs/screenshots/first-start.jpg" alt="环境就绪后的工作台与侧栏" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>环境就绪后的工作台与侧栏。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/first-start.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
 </figure>
 
 ## Git 提交与 GitHub 登录

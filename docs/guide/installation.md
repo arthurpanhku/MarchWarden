@@ -31,8 +31,8 @@ warden --version
 npm 安装终端入口。单独输入 `warden` 可查看帮助。运行 `warden version` 时，入口会查找本机已安装的 Warden。已有兼容版本便直接使用原来的安装和账号；新电脑会下载同版本的官方安装包并校验，Linux 按系统提示授权 APT 安装。macOS 上已有的旧版若提示先在工作台升级，请完成升级后重试。首次下载需要联网。`warden update --check` 只检查版本，尚未安装原生程序时也不会触发安装。之后可用 `warden update` 升级本机应用。进入项目文件夹后运行 `warden claude` 使用默认账号，或用 `warden sarah` 只为这次调用选择名为 `sarah` 的账号。若旧预览版不支持按名选择，请按终端提示升级工作台。Linux 上若需保留系统已有的同名 `warden` 命令，可把 npm 包安装到独立前缀，运行该前缀下的 `bin/warden`。[终端使用示例](workbench.md#在本机终端使用-claude-code)
 
 <figure class="guide-shot">
-  <a href="../../www/public/docs/screenshots/account-setup.jpg" target="_blank" rel="noopener" aria-label="查看原图：首次创建 Warden 账户"><img src="../../www/public/docs/screenshots/account-setup.jpg" alt="首次创建 Warden 账户" width="2560" height="1764" loading="lazy" decoding="async" /></a>
-  <figcaption>首次创建 Warden 账户。截图版本：0.1.6-alpha-preview（开发构建） · macOS 原生应用 · 2026-11-07。<a href="../../www/public/docs/screenshots/account-setup.jpg" target="_blank" rel="noopener">查看原图（2560 × 1764） ↗</a></figcaption>
+  <a href="../../www/public/docs/screenshots/account-setup.jpg" target="_blank" rel="noopener" aria-label="查看原图：首次创建 Warden 本地账户"><img src="../../www/public/docs/screenshots/account-setup.jpg" alt="首次创建 Warden 本地账户" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>首次创建 Warden 本地账户。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/account-setup.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
 </figure>
 
 ## 创建 Warden 账户
@@ -55,13 +55,28 @@ Mac、Linux 使用默认配置时，环境数据放在用户主目录的 `.warde
 
 选择支持权限管理与稀疏文件的磁盘：Windows 可用 NTFS，Linux 可用 ext4 / XFS / Btrfs，macOS 使用已启用所有权的 APFS。不要选择磁盘根目录、网络盘、已有项目或应用安装目录。已有环境换盘请按[存储迁移](maintenance.md#迁移环境到另一块磁盘)操作。
 
+<figure class="guide-shot">
+  <a href="../../www/public/docs/screenshots/first-setup-storage.jpg" target="_blank" rel="noopener" aria-label="查看原图：首次设置第一步：系统与存储目录"><img src="../../www/public/docs/screenshots/first-setup-storage.jpg" alt="首次设置第一步：系统与存储目录" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>首次设置第一步：系统与存储目录。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/first-setup-storage.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
+</figure>
+
 ## 导入代理并启动
 
-1. 点击“下一步：配置代理”。在“从已有代理软件导入”中，找到已有配置并点击“导入此配置”，无需自己查找文件。未找到时，可点击“添加来源”，使用订阅链接、配置文件或手动节点。详细步骤见[网络与代理](network.md)。
-2. 选择最终出口，点击“应用代理”。Warden 使用独立核心，不会自动采用本机 Clash 当前所选节点。
-3. 点击“开始安装”。
+1. 点击“下一步：配置代理”。“出口方式”默认是“直连，不需要节点”：环境经本机网络出网，不配置任何节点也能继续，页面会显示“代理已就绪”。
+2. 需要固定出口地区时，把“出口方式”切到“经代理节点”，再在“从已有代理软件导入”中找到已有配置并点击“导入此配置”，或点“添加来源”使用订阅链接、配置文件或手动节点；选定最终出口后点击“应用代理”。Warden 使用独立核心，不会自动采用本机 Clash 当前所选节点。详细步骤见[网络与代理](network.md)。
+3. 点击“开始安装”。首次安装会先测各 Debian 软件源的速度，选定后开始下载。
 4. 留在初始化界面查看下载、校验、系统安装和工具配置进度。这些步骤自动完成，需要你操作时会显示具体指引。失败时按当前步骤的提示重试；“操作详情”显示具体错误与检查结果，完整记录可在“日志与诊断”导出。已完成系统安装的环境无需重新下载或安装。
 5. 网络与隔离检查通过后点击“进入工作台”。以后打开 Warden 直接进入原工作台，环境停止时可以直接启动使用。只需连接远程服务器时，初始化界面的“只连接 SSH 主机”可跳过本机安装。
+
+<figure class="guide-shot">
+  <a href="../../www/public/docs/screenshots/debian-mirror.jpg" target="_blank" rel="noopener" aria-label="查看原图：安装前选择 Debian 软件源并测速"><img src="../../www/public/docs/screenshots/debian-mirror.jpg" alt="安装前选择 Debian 软件源并测速" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>安装前选择 Debian 软件源并测速。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/debian-mirror.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
+</figure>
+
+<figure class="guide-shot">
+  <a href="../../www/public/docs/screenshots/setup-ready.jpg" target="_blank" rel="noopener" aria-label="查看原图：检查全部通过，环境已就绪"><img src="../../www/public/docs/screenshots/setup-ready.jpg" alt="检查全部通过，环境已就绪" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>检查全部通过，环境已就绪。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/setup-ready.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
+</figure>
 
 安装、启动与项目共享不要求修改主机全局 Git 配置，也不要求为裸仓库保护升级 Git。
 
@@ -80,6 +95,11 @@ Claude Code 和 Claude Desktop 在实际下载安装时查询官方最新版本�
 下载中断时查看错误，修复网络或磁盘空间后点“继续安装”。已有连续进度和已保存的分段会用于续传；即使剩余不足 8 MiB，也会继续复用分段。摘要不符或服务器不支持续传时，从头下载该文件。Claude Desktop 的官方最新安装包没有预先固定的摘要，中断后可能需要重新下载整个安装包。不要通过清空 `.warden` 或重建账户解决安装失败。
 
 下载时显示已接收字节、可取得的总量与采样速度；校验单独显示处理进度。工具安装没有可测总量时显示阶段。继续安装沿用原安装记录和已创建磁盘。
+
+<figure class="guide-shot">
+  <a href="../../www/public/docs/screenshots/install-progress.jpg" target="_blank" rel="noopener" aria-label="查看原图：安装进度：下载系统镜像"><img src="../../www/public/docs/screenshots/install-progress.jpg" alt="安装进度：下载系统镜像" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>安装进度：下载系统镜像。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/install-progress.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
+</figure>
 
 <figure class="guide-shot">
   <a href="../../www/public/docs/screenshots/windows-native-download.png" target="_blank" rel="noopener" aria-label="查看原图：Windows 原生应用首次下载镜像的进度"><img src="../../www/public/docs/screenshots/windows-native-download.png" alt="Windows 原生应用首次下载镜像的进度" width="750" height="320" loading="lazy" decoding="async" /></a>

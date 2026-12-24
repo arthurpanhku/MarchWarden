@@ -18,8 +18,8 @@ keywords: 多账号 登录 切换 技能 插件 钩子 MCP 记忆 Token 热力�
 官方客户端启动时会筛除管理用环境变量，状态栏、登录回调和手机渠道只接收运行所需的信息。账户、凭据、历史和项目保留原位；配置和辅助程序通过临时引用访问。客户端仍拥有正常的终端和项目访问能力，这些处理无法保证供应商不能识别运行环境。
 
 <figure class="guide-shot">
-  <a href="../../www/public/docs/screenshots/claude-accounts.jpg" target="_blank" rel="noopener" aria-label="查看原图：Claude 账号面板：环境未启动、尚未登记账号"><img src="../../www/public/docs/screenshots/claude-accounts.jpg" alt="Claude 账号面板：环境未启动、尚未登记账号" width="2560" height="1764" loading="lazy" decoding="async" /></a>
-  <figcaption>Claude 账号面板：环境未启动、尚未登记账号。截图版本：0.1.6-alpha-preview（开发构建） · macOS 原生应用 · 2026-11-07。<a href="../../www/public/docs/screenshots/claude-accounts.jpg" target="_blank" rel="noopener">查看原图（2560 × 1764） ↗</a></figcaption>
+  <a href="../../www/public/docs/screenshots/claude-accounts.jpg" target="_blank" rel="noopener" aria-label="查看原图：Claude 账号面板：环境已就绪、尚未登记账号"><img src="../../www/public/docs/screenshots/claude-accounts.jpg" alt="Claude 账号面板：环境已就绪、尚未登记账号" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>Claude 账号面板：环境已就绪、尚未登记账号。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/claude-accounts.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
 </figure>
 
 Warden 可以直接从 Desktop 识别登录。

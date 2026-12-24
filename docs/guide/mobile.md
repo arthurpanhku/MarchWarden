@@ -33,8 +33,8 @@ iOS 用户在自己的 Mac 上构建并为设备签名，步骤见下文。
 构建产物位于 `mobile/.build/ios/`，设备证书与签名由自己的 Apple 开发账户管理。安装后按照下文配对电脑。需要导出供本人设备安装的开发 IPA，可查看[移动端构建说明](https://github.com/arthurpanhku/Warden/blob/main/mobile/README.md#ios-本地构建)。
 
 <figure class="guide-shot">
-  <a href="../../www/public/docs/screenshots/mobile-pairing.jpg" target="_blank" rel="noopener" aria-label="查看原图：电脑端的手机配对入口与中继选择"><img src="../../www/public/docs/screenshots/mobile-pairing.jpg" alt="电脑端的手机配对入口与中继选择" width="2560" height="1764" loading="lazy" decoding="async" /></a>
-  <figcaption>电脑端的手机配对入口与中继选择。截图版本：0.1.6-alpha-preview（开发构建） · macOS 原生应用 · 2026-11-07。<a href="../../www/public/docs/screenshots/mobile-pairing.jpg" target="_blank" rel="noopener">查看原图（2560 × 1764） ↗</a></figcaption>
+  <a href="../../www/public/docs/screenshots/mobile-pairing.jpg" target="_blank" rel="noopener" aria-label="查看原图：电脑端的手机配对入口与中继选择"><img src="../../www/public/docs/screenshots/mobile-pairing.jpg" alt="电脑端的手机配对入口与中继选择" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>电脑端的手机配对入口与中继选择。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/mobile-pairing.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
 </figure>
 
 ## 扫码或使用配对码
@@ -78,11 +78,6 @@ iOS 用户在自己的 Mac 上构建并为设备签名，步骤见下文。
 连接短暂中断时，手机自动重试五次，间隔逐步拉长。恢复期间显示当前进度，聊天记录与草稿保留。发送结果不明确时，App 先核对消息是否已送达，需要重试时沿用原消息，避免重复执行。主机确认接收后立即显示“消息已送达”，回复随后同步。五次仍未恢复时，提示会说明手机与电脑之间、或电脑与运行环境之间的连接问题；点击“再次连接”可继续恢复，无需手动复制原消息。
 
 获授权项目中的既有 Claude Code 历史也会进入列表。打开后自动接续空闲会话；等待审批的任务会在手机重新请求批准。正在执行的任务保持运行，完成后自动连接。共享会话直接复用当前进程。账号失效、主机离线或组织策略禁止连接时，页面显示实际错误。续聊会检查账号与服务地址，身份变化时拒绝继续；无法核实身份的配置只支持首轮，可按提示新建会话。
-
-<figure class="guide-shot guide-shot-phone">
-  <a href="../../www/public/docs/screenshots/mobile-ios-preview.jpg" target="_blank" rel="noopener" aria-label="查看原图：手机原生客户端的会话界面预览"><img src="../../www/public/docs/screenshots/mobile-ios-preview.jpg" alt="手机原生客户端的会话界面预览" width="456" height="972" loading="lazy" decoding="async" /></a>
-  <figcaption>手机原生客户端的会话界面预览。截图版本：Warden iOS 0.1（build 1，开发版） · iPhone 17 Pro 模拟器 · iOS 26.5 · 2026-11-07 · 界面预览，示例对话，未连接主机。<a href="../../www/public/docs/screenshots/mobile-ios-preview.jpg" target="_blank" rel="noopener">查看原图（456 × 972） ↗</a></figcaption>
-</figure>
 
 ## Android 任务通知
 

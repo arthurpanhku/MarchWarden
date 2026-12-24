@@ -46,8 +46,8 @@ Firefox 用户可在「设置 → 隐私与安全 → Cookie 和网站数据」�
 使用浏览器自带的密码管理器时，密码随当前账号的浏览器配置保存。Warden 密码保险箱中的已有条目仍可在「设置 → 密码保险箱」查看和复制，需要再次输入 Warden 密码。支持范围与备份要求见[设置参考](settings.md#密码保险箱)。
 
 <figure class="guide-shot">
-  <a href="../../www/public/docs/screenshots/password-vault.jpg" target="_blank" rel="noopener" aria-label="查看原图：密码保险箱的管理入口"><img src="../../www/public/docs/screenshots/password-vault.jpg" alt="Warden 设置中的密码保险箱入口" width="2560" height="1764" loading="lazy" decoding="async" /></a>
-  <figcaption>在 Warden 设置中查找已有密码。图中为旧版界面，原生浏览器保存的新密码请在浏览器中管理。截图版本：0.1.6-alpha-preview（开发构建） · macOS 原生应用 · 2026-11-07。<a href="../../www/public/docs/screenshots/password-vault.jpg" target="_blank" rel="noopener">查看原图（2560 × 1764） ↗</a></figcaption>
+  <a href="../../www/public/docs/screenshots/password-vault.jpg" target="_blank" rel="noopener" aria-label="查看原图：密码保险箱的管理入口"><img src="../../www/public/docs/screenshots/password-vault.jpg" alt="密码保险箱的管理入口" width="1280" height="882" loading="lazy" decoding="async" /></a>
+  <figcaption>密码保险箱的管理入口。截图版本：0.2.8（本地构建，ad-hoc 签名） · macOS 原生应用 · 2026-12-24。<a href="../../www/public/docs/screenshots/password-vault.jpg" target="_blank" rel="noopener">查看原图（1280 × 882） ↗</a></figcaption>
 </figure>
 
 ## 下载、剪贴板和显示
