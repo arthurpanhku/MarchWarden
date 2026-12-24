@@ -978,6 +978,6 @@ test("build-app.sh --install stops before building when ~/Applications is not wr
   });
   assert.equal(res.status, 1, res.stderr);
   assert.match(res.stderr, /Cannot write to .*\/Applications/);
-  assert.match(res.stderr, /WARDEN_BUILD_OUTPUT="\/Applications\/Warden\.app" bash scripts\/build-app\.sh/);
+  assert.match(res.stderr, /WARDEN_BUILD_OUTPUT="\/Applications\/Marchwarden\.app" bash scripts\/build-app\.sh/);
   assert.equal(calls, "");
 });

@@ -215,7 +215,7 @@ test('native handoff preserves arguments, cwd, binary stdin, stdout and exit sta
 test('npm tarball contains both aliases, all platform adapters and no installation lifecycle', async () => {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const pkg = JSON.parse(await readFile(join(root, 'package.json')));
-  assert.equal(pkg.name, 'warden');
+  assert.equal(pkg.name, 'marchwarden');
   assert.equal(pkg.bin.warden, pkg.bin['warden']);
   assert.deepEqual(Object.keys(pkg.dependencies || {}), []);
   assert.deepEqual(Object.keys(pkg.scripts || {}), []);
