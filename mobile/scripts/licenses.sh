@@ -15,7 +15,7 @@ done | awk -F '\t' 'NF == 3 && !seen[$1]++' | LC_ALL=C sort > "$list"
   cat <<'NOTICE'
 Warden mobile third-party notices
 
-Warden mobile source and build scripts: https://github.com/arthurpanhku/warden
+Warden mobile source and build scripts: https://github.com/arthurpanhku/MarchWarden
 The licenses of the linked Go modules are included below.
 
 NOTICE
