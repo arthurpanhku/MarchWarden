@@ -2,7 +2,7 @@
 
 <img src="assets/warden-logo.svg" alt="" width="88" />
 
-<h1>Marchwarden</h1>
+<h1>MarchWarden</h1>
 
 **An open-source, auditable environment for running AI agents under network control.**
 
@@ -23,7 +23,7 @@ was *supposed* to have: a prompt injected into a pull-request title, a dependenc
 README, or a fetched page tells the agent to push your source tree somewhere. A domain
 allowlist does not stop it either, because `github.com` has to be on the list.
 
-Marchwarden runs the agent in a Debian environment on your own machine and takes over the
+MarchWarden runs the agent in a Debian environment on your own machine and takes over the
 one thing isolation leaves open: **where its traffic may go, and whether you can prove
 afterwards what left.**
 
@@ -118,12 +118,12 @@ Run `warden` with no arguments for the command overview.
 - Checks report the current configuration and sampled evidence. They do not guarantee any
   outcome with a third-party service, and they do not replace a full virtualization
   security audit.
-- Marchwarden drives Claude Code and Claude Desktop, products of Anthropic. Marchwarden is an
+- MarchWarden drives Claude Code and Claude Desktop, products of Anthropic. MarchWarden is an
   independent community project with no affiliation to Anthropic.
 
 ## Status
 
-Marchwarden is a fork of [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), repositioned
+MarchWarden is a fork of [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), repositioned
 from personal use toward auditable, policy-controlled agent operation. The first public
 version is [v0.2.8](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.2.8) — **source
 only, with no installer**: signed macOS and Windows packages need developer certificates
@@ -133,7 +133,7 @@ Removed, because their purpose was to make traffic hard to identify:
 
 - The TLS ClientHello splitting mode
 - The scanner that read other proxy clients' configuration directories
-- Nine of the thirteen import protocols. Marchwarden imports the four an operator can account
+- Nine of the thirteen import protocols. MarchWarden imports the four an operator can account
   for: HTTP, SOCKS5, SSH and WireGuard
 - The bundled address list for one country's networks. Which countries or regions an
   environment may exit through is now the operator's configuration, and no region is on a
@@ -143,7 +143,7 @@ Removed, because their purpose was to make traffic hard to identify:
   another account when one runs out, and polling each account's remaining quota
 
 Added: **direct egress**. An environment leaves on this machine's own network, confined by
-the allowlist, so Marchwarden runs without anyone supplying a proxy node. It is the default for
+the allowlist, so MarchWarden runs without anyone supplying a proxy node. It is the default for
 a new environment; routing through a node is still available when the exit region has to
 be fixed.
 
@@ -176,7 +176,7 @@ measured, and the judgements that were corrected along the way.
 ## Mascot
 
 <div align="center">
-<img src="assets/warden-mascot-portrait.jpg" alt="薇登, the Marchwarden mascot: a green-haired young woman in a cream blouse, the Marchwarden mark on her hair clip, her ribbon brooch and the cover of the ledger she is holding, with a key on a chain at her waist" width="260" />
+<img src="assets/warden-mascot-portrait.jpg" alt="薇登, the MarchWarden mascot: a green-haired young woman in a cream blouse, the MarchWarden mark on her hair clip, her ribbon brooch and the cover of the ledger she is holding, with a key on a chain at her waist" width="260" />
 </div>
 
 **薇登** (Wēidēng) — the *-warden* half of the name, said in Chinese.
@@ -187,18 +187,18 @@ reach it. The ledger is the point — the gate does not only decide, it writes d
 what it decided.
 
 <div align="center">
-<img src="assets/warden-mascot-sheet.jpg" alt="Full-body reference for 薇登 and three chibi poses: holding up the Marchwarden mark while a check runs, stamping a report once it passes, and a raised palm with a blocked shield when it does not" width="680" />
+<img src="assets/warden-mascot-sheet.jpg" alt="Full-body reference for 薇登 and three chibi poses: holding up the MarchWarden mark while a check runs, stamping a report once it passes, and a raised palm with a blocked shield when it does not" width="680" />
 </div>
 
 The three small poses are the gate's three states: **checking**, **open** once the
 report is signed, and **closed** when it is not.
 
 The two illustrations were produced with an image model and are the project's own
-character material; the marks, colours and props are Marchwarden's.
+character material; the marks, colours and props are MarchWarden's.
 
 ## License and attribution
 
-MIT — see [LICENSE](LICENSE). Marchwarden derives from
+MIT — see [LICENSE](LICENSE). MarchWarden derives from
 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), which derives from
 [agent-vm](https://github.com/sylvinus/agent-vm). Both copyright lines are retained.
 

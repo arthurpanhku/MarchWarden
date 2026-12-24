@@ -2,7 +2,7 @@
 
 <img src="assets/warden-logo.svg" alt="" width="88" />
 
-<h1>Marchwarden</h1>
+<h1>MarchWarden</h1>
 
 **开源的、可审计的 AI agent 运行环境，出站受控。**
 
@@ -21,7 +21,7 @@ AI 编码 agent 会读你的仓库、装依赖、跑命令、抓网页。这里�
 一条注入在 PR 标题、依赖的 README 或被抓取页面里的提示，让 agent 把你的源码推到别处。
 域名白名单也拦不住——因为 `github.com` 必须在名单上。
 
-Marchwarden 把 agent 跑在你自己机器上的 Debian 环境里，并接管隔离留下的那个口子：
+MarchWarden 把 agent 跑在你自己机器上的 Debian 环境里，并接管隔离留下的那个口子：
 **它的流量能去哪，以及事后你能否证明什么离开过。**
 
 *marchwarden 是旧时的边境守备官：march 指边境地带，守备官决定谁能通过，并留下记录。*
@@ -102,12 +102,12 @@ make && warden init && warden up
 - 同一份配置中的项目共用同一个 Debian 环境及其工具、账户与文件系统，**项目之间没有独立隔离**。
 - 检查展示的是当前配置和采样证据。它不保证第三方服务那边的任何结果，也不能代替
   完整的虚拟化安全审计。
-- Marchwarden 驱动的 Claude Code 和 Claude Desktop 是 Anthropic 的产品。
-  Marchwarden 是独立社区项目，与 Anthropic 无隶属关系。
+- MarchWarden 驱动的 Claude Code 和 Claude Desktop 是 Anthropic 的产品。
+  MarchWarden 是独立社区项目，与 Anthropic 无隶属关系。
 
 ## 当前状态
 
-Marchwarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，定位从个人自用转向
+MarchWarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，定位从个人自用转向
 可审计、按策略管控的代理运行。第一个公开版本是
 [v0.2.8](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.2.8)——**只有源码，没有
 安装包**：签名的 macOS 与 Windows 安装包需要开发者证书，本项目目前还没有。
@@ -151,10 +151,10 @@ Marchwarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，�
 ## 吉祥物
 
 <div align="center">
-<img src="assets/warden-mascot-portrait.jpg" alt="薇登，Marchwarden 的拟人形象：绿发少女，米白衬衫，发饰、领口缎带扣与手中账册封面上都是 Marchwarden 标志，腰间挂着一把钥匙" width="260" />
+<img src="assets/warden-mascot-portrait.jpg" alt="薇登，MarchWarden 的拟人形象：绿发少女，米白衬衫，发饰、领口缎带扣与手中账册封面上都是 MarchWarden 标志，腰间挂着一把钥匙" width="260" />
 </div>
 
-**薇登** —— 名字取自 Marchwarden 后半段 warden 的音译。
+**薇登** —— 名字取自 MarchWarden 后半段 warden 的音译。
 
 她守的是那道闸口，而这就是全部工作：发饰、领口的缎带扣、手里那本账册的封面，
 三处都是项目的标志，钥匙就挂在伸手可及的地方。账册才是重点——门禁不只是做判断，
@@ -166,11 +166,11 @@ Marchwarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，�
 
 右边三枚小图就是门禁的三个状态：**检查中**、报告签发后的**放行**，以及没通过时的**关闭**。
 
-两张插画由图像模型生成，作为本项目自己的角色素材；其中的标志、配色与道具都来自 Marchwarden。
+两张插画由图像模型生成，作为本项目自己的角色素材；其中的标志、配色与道具都来自 MarchWarden。
 
 ## 许可与来源
 
-MIT，见 [LICENSE](LICENSE)。Marchwarden 派生自
+MIT，见 [LICENSE](LICENSE)。MarchWarden 派生自
 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，后者派生自
 [agent-vm](https://github.com/sylvinus/agent-vm)。两者的版权声明均已保留。
 

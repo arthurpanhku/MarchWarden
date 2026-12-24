@@ -27,7 +27,7 @@ const marketNavLabels: Record<WardenLocale, string> = {
 };
 const marketNavLabel = marketNavLabels[locale];
 const pluginsRepo = 'https://github.com/Lee-xeo/cage-plugins';
-const docHref = (href: string) => href.replace('https://arthurpanhku.me/Warden/docs/', `${base}docs/`);
+const docHref = (href: string) => href.replace('https://arthurpanhku.me/MarchWarden/docs/', `${base}docs/`);
 const platforms = [
   { name: 'macOS', icon: 'apple', requirements: 'Apple Silicon · macOS 14+', format: '.dmg',
     url: downloads.macos?.downloadURL, version: downloads.macos?.version, notes: downloads.macos?.releaseURL, guideURL: `${repo}/blob/main/docs/getting-started.md` },
@@ -63,14 +63,14 @@ const canonical = new URL(pathFor(locale), Astro.site);
   {languages.map(l => <link rel="alternate" hreflang={l.lang} href={new URL(pathFor(l.code), Astro.site)} />)}
   <link rel="alternate" hreflang="x-default" href={new URL(base, Astro.site)} />
   <link rel="icon" href={`${base}warden-icon.svg`} />
-  <meta property="og:type" content="website" /><meta property="og:site_name" content="Marchwarden" />
+  <meta property="og:type" content="website" /><meta property="og:site_name" content="MarchWarden" />
   <meta property="og:title" content={c.title} /><meta property="og:description" content={c.description} />
   <meta property="og:url" content={canonical} /><meta property="og:image" content={new URL(art.src, Astro.site)} />
 </head>
 <body>
   <div class="site-header">
     <header class="nav wrap">
-      <a class="brand" href={pathFor(locale)} aria-label={c.home}><img src={`${base}warden-icon.svg`} width="36" height="36" alt="" /><span>Marchwarden</span></a>
+      <a class="brand" href={pathFor(locale)} aria-label={c.home}><img src={`${base}warden-icon.svg`} width="36" height="36" alt="" /><span>MarchWarden</span></a>
       <nav aria-label={c.navLabel}><a href={base+"ask/"} lang="zh-CN">使用答疑</a><a class="nav-guide" href={`${base}plugins/`}>{marketNavLabel}</a><a class="nav-guide" href={`${base}docs/`}>{guideLabel}</a><a href="#how">{c.start}</a><a href={repo}>GitHub ↗</a></nav>
       <div class="lang-toggle" role="group" aria-label={c.languageLabel}>
         {languages.map(l => <a href={pathFor(l.code)} lang={l.lang} dir={l.dir} aria-current={l.code === locale ? 'page' : undefined} title={l.name}>{l.short}</a>)}
@@ -102,7 +102,7 @@ const canonical = new URL(pathFor(locale), Astro.site);
 
     <section class="license wrap"><h2>{c.licenseTitle}</h2><p>{c.licenseText}</p></section>
   </main>
-  <footer class="wrap"><a class="brand" href={pathFor(locale)}><img src={`${base}warden-icon.svg`} width="28" height="28" alt="" />Marchwarden</a><div><a href={`${base}plugins/`}>{marketNavLabel}</a><a href={`${base}docs/`}>{guideLabel}</a><a href={repo}>GitHub ↗</a><a href={`${repo}/blob/main/${locale === 'zh' ? 'README.zh-CN.md' : 'README.md'}`}>README ↗</a><a href={`${base}privacy/`}>{locale === 'zh' ? '统计与隐私' : 'Privacy'}</a></div><small>{c.independent}</small></footer>
+  <footer class="wrap"><a class="brand" href={pathFor(locale)}><img src={`${base}warden-icon.svg`} width="28" height="28" alt="" />MarchWarden</a><div><a href={`${base}plugins/`}>{marketNavLabel}</a><a href={`${base}docs/`}>{guideLabel}</a><a href={repo}>GitHub ↗</a><a href={`${repo}/blob/main/${locale === 'zh' ? 'README.zh-CN.md' : 'README.md'}`}>README ↗</a><a href={`${base}privacy/`}>{locale === 'zh' ? '统计与隐私' : 'Privacy'}</a></div><small>{c.independent}</small></footer>
   <dialog class="download-dialog" aria-labelledby="platform-title">
     <div class="dialog-heading"><h2 id="platform-title">{c.platformLabel}</h2><form method="dialog"><button class="dialog-close" aria-label={c.closeLabel}>×</button></form></div>
     <div class="platform-options">{platforms.map(platform => <article class="platform-option" data-platform={platform.name}>

@@ -769,7 +769,7 @@ function draftCard(draft: Draft, changed: () => void) {
 }
 function speaker() {
   const s = el("div", "speaker");
-  s.append(template("bot-avatar"), el("span", "", "Marchwarden 助手"));
+  s.append(template("bot-avatar"), el("span", "", "MarchWarden 助手"));
   return s;
 }
 function sendMessage(question: string) {

@@ -11,11 +11,19 @@ case "$(uname -m)" in
   *) printf 'Unsupported Mac architecture: %s\n' "$(uname -m)" >&2; exit 1 ;;
 esac
 bundle_id=io.github.arthurpanhku.warden
-app_name=Marchwarden
+# app_name names the bundle on disk; display_name is what people read. They
+# are deliberately different: the product was renamed to MarchWarden, while
+# the bundle, its executable, the DMG payload and the release assets keep the
+# Warden spelling that the workflows, the packaging scripts, the npm
+# installer and CFBundleExecutable all resolve by. Renaming app_name moves a
+# file that a dozen other places name, and breaks every one of them.
+app_name=Warden
+display_name=MarchWarden
 if [[ "${1:-}" == --intel-macos-test ]]; then
   [[ $(uname -m) == x86_64 ]] || { echo 'Intel test packages require an Intel Mac.' >&2; exit 2; }
   bundle_id+=.intel-macos-test
-  app_name='Marchwarden Intel'
+  app_name='Warden Intel'
+  display_name='MarchWarden Intel'
 fi
 build_output="${WARDEN_BUILD_OUTPUT:-$PWD/_output/$app_name.app}"
 if [[ "$build_output" != /*.app ]]; then echo 'WARDEN_BUILD_OUTPUT must be an absolute .app path.' >&2; exit 2; fi
@@ -151,8 +159,8 @@ cat > "$bundle/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>$app_name</string>
-<key>CFBundleDisplayName</key><string>$app_name</string>
+<key>CFBundleName</key><string>$display_name</string>
+<key>CFBundleDisplayName</key><string>$display_name</string>
 <key>CFBundleIdentifier</key><string>$bundle_id</string>
 <key>CFBundleVersion</key><string>$build_version</string>
 <key>CFBundleShortVersionString</key><string>$short_version</string>
@@ -162,7 +170,7 @@ cat > "$bundle/Contents/Info.plist" <<PLIST
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSLocalNetworkUsageDescription</key><string>$app_name uses the local network to connect to proxy servers you configure on your network.</string>
+<key>NSLocalNetworkUsageDescription</key><string>$display_name uses the local network to connect to proxy servers you configure on your network.</string>
 <key>NSMicrophoneUsageDescription</key><string>Marchwarden only uses your microphone when an application inside the environment requests audio input.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
