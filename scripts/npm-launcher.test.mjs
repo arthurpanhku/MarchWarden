@@ -22,7 +22,7 @@ test('compatible native install is reused offline and legacy commands remain unt
   await native('0.3.0');
   assert.equal(await nativeCommand('0.2.2', adapter, ['version'], noNetwork), cli);
   await native('0.2.1');
-  await assert.rejects(nativeCommand('0.2.1', adapter, ['version'], noNetwork), /requires Warden 0\.2\.2/);
+  await assert.rejects(nativeCommand('0.2.1', adapter, ['version'], noNetwork), /requires Marchwarden 0\.2\.2/);
   adapter.upgradeExisting = async (_cli, old, required) => {
     assert.equal(old, '0.2.1'); assert.equal(required, '0.2.2');
     return cli;

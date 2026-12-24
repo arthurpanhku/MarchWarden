@@ -461,7 +461,7 @@ func (s *Server) selectClaudeAccount(requestedID string, login bool, workspace s
 	if !slices.ContainsFunc(list.Accounts, func(a claudeAccount) bool { return !a.browserDraft() }) {
 		return empty, nil
 	}
-	// Warden no longer picks an account on its own. Spreading work across
+	// Marchwarden no longer picks an account on its own. Spreading work across
 	// accounts by remaining quota is what rotation is; an operator names the
 	// account a session runs as.
 	return empty, errClaudeNeedsLogin

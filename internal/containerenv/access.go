@@ -44,7 +44,7 @@ func (r *Runtime) ensureSSHKey() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	block, err := ssh.MarshalPrivateKey(private, "Warden container")
+	block, err := ssh.MarshalPrivateKey(private, "Marchwarden container")
 	if err != nil {
 		return nil, err
 	}

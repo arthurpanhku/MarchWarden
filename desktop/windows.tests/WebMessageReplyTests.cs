@@ -12,7 +12,7 @@ internal static class WebMessageReplyTests
             try { RunOnUiThread(); }
             catch (Exception error) { failure = error; }
         })
-        { IsBackground = true, Name = "Warden web message reply regression" };
+        { IsBackground = true, Name = "Marchwarden web message reply regression" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         if (!thread.Join(TimeSpan.FromSeconds(15)))

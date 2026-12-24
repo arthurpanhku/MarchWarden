@@ -110,8 +110,8 @@ func (o *VMOpts) takeAll(args []string) (taken, rest []string, err error) {
 	}
 }
 
-// StartArgs validates the options of Warden's persistent start. Only --reset
-// and --repair are accepted: every Warden start applies the app's CPU and
+// StartArgs validates the options of Marchwarden's persistent start. Only --reset
+// and --repair are accepted: every Marchwarden start applies the app's CPU and
 // memory allocation, so a value given here would be silently replaced.
 //
 // --repair is always applied. start, login and vm-start asked for a usable
@@ -131,7 +131,7 @@ func StartArgs(args []string) ([]string, error) {
 			// Accepted so `warden start --repair` is not an unknown flag.
 			// The restart is applied either way; see above.
 		case name == "--cpus" || name == "--memory" || name == "--ram":
-			return nil, fmt.Errorf("%s is not supported: Warden sets CPUs and memory from the resource settings in the Warden app", name)
+			return nil, fmt.Errorf("%s is not supported: Marchwarden sets CPUs and memory from the resource settings in the Marchwarden app", name)
 		default:
 			return nil, fmt.Errorf("unsupported start argument: %s", arg)
 		}

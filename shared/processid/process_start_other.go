@@ -1,6 +1,6 @@
 //go:build !windows && !linux && !darwin
 
-// SPDX-FileCopyrightText: 2026 Warden contributors
+// SPDX-FileCopyrightText: 2026 Marchwarden contributors
 // SPDX-License-Identifier: MIT
 
 package processid

@@ -124,7 +124,7 @@ print('elapsed=%d' % now[0])`
 func TestIdleDebianServicesStartOnFirstConnection(t *testing.T) {
 	config := os.Getenv("WARDEN_TEST_IDLE_GUEST_SSH_CONFIG")
 	if config == "" {
-		t.Skip("requires a disposable, idle Warden Debian guest")
+		t.Skip("requires a disposable, idle Marchwarden Debian guest")
 	}
 	data, err := os.ReadFile(config)
 	if err != nil {

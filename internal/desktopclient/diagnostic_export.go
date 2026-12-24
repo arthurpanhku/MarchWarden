@@ -90,7 +90,7 @@ func (ft NativeFiles) exportDiagnostics(destination string, agentLocal bool) err
 		}
 		defer response.Body.Close()
 		if response.StatusCode != 200 {
-			return errors.New("诊断包导出未完成，请重新打开 Warden 后重试")
+			return errors.New("诊断包导出未完成，请重新打开 Marchwarden 后重试")
 		}
 		if response.Header.Get("Content-Type") != "application/zip" {
 			return errors.New("当前后台尚不支持诊断导出，请重启应用")

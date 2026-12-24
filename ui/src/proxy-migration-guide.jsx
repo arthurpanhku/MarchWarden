@@ -3,7 +3,7 @@ import { native, nativeAvailable } from "./api";
 import { useTranslation } from "./interface-language.mjs";
 
 // Links to the proxy-chain migration section. Shown when imported nodes still
-// carry an unresolved relay hop, so the chain must be rebuilt in Warden.
+// carry an unresolved relay hop, so the chain must be rebuilt in Marchwarden.
 export function ProxyMigrationGuide({ onError }) {
   const tr = useTranslation();
   async function openGuide(event) {

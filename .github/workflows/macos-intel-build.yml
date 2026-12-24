@@ -1,4 +1,4 @@
-name: Build Warden for Intel Mac
+name: Build Marchwarden for Intel Mac
 on:
   workflow_call:
     inputs:

@@ -1,4 +1,4 @@
-// Run `npm run prepare-vnc` in ui first. No Warden server or user session is used:
+// Run `npm run prepare-vnc` in ui first. No Marchwarden server or user session is used:
 // every browser request is fulfilled from local UI modules or rejected.
 // WARDEN_PLAYWRIGHT_MODULE and WARDEN_TEST_BROWSER_PATH select the test runtime.
 import assert from "node:assert/strict";

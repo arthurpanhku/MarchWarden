@@ -35,7 +35,7 @@ func nativeUpdateLauncher(executable, platform string) (string, error) {
 			return filepath.Join(parent, "Warden.exe"), nil
 		}
 	}
-	return "", errors.New("此命令来自独立二进制或源码构建。请通过原安装包或源码构建流程升级 Warden。")
+	return "", errors.New("此命令来自独立二进制或源码构建。请通过原安装包或源码构建流程升级 Marchwarden。")
 }
 
 func installHostUpdate(ctx context.Context, config string, release appupdate.State, stdin, stdout, stderr *os.File, assumeYes bool) error {
@@ -77,7 +77,7 @@ func runNativeUpdate(ctx context.Context, cmd *exec.Cmd, expected string, stdin 
 	}
 	defer output.Close()
 	if err := cmd.Start(); err != nil {
-		return fmt.Errorf("无法启动此安装的 Warden 更新器：%w", err)
+		return fmt.Errorf("无法启动此安装的 Marchwarden 更新器：%w", err)
 	}
 	// Closing stdout unblocks the scanner when Ctrl+C arrives. After approval
 	// the native installer owns the transaction and must be allowed to roll back.
@@ -98,42 +98,42 @@ func runNativeUpdate(ctx context.Context, cmd *exec.Cmd, expected string, stdin 
 	for scanner.Scan() {
 		var state nativeUpdateState
 		if json.Unmarshal(scanner.Bytes(), &state) != nil {
-			return errors.New("Warden 更新器返回了无效状态。")
+			return errors.New("Marchwarden 更新器返回了无效状态。")
 		}
 		switch state.Phase {
 		case "current":
-			fmt.Fprintln(stdout, "Warden 已是当前更新通道的最新版本。")
+			fmt.Fprintln(stdout, "Marchwarden 已是当前更新通道的最新版本。")
 			return nil
 		case "ready":
 			if approved || expected == "" || state.LatestVersion != expected {
 				return errors.New("待安装的版本与此次检查不一致，请重新运行 warden update。")
 			}
-			prompt := fmt.Sprintf("已验证 Warden %s。是否安装并重新打开 Warden？", expected)
+			prompt := fmt.Sprintf("已验证 Marchwarden %s。是否安装并重新打开 Marchwarden？", expected)
 			if state.OfficialUpgrade {
-				prompt = fmt.Sprintf("已验证官方签名版本 Warden %s。安装将替换当前构建并重新打开 Warden，自定义的程序改动将被覆盖。是否继续？", expected)
+				prompt = fmt.Sprintf("已验证官方签名版本 Marchwarden %s。安装将替换当前构建并重新打开 Marchwarden，自定义的程序改动将被覆盖。是否继续？", expected)
 			}
 			if err := confirmHostUpdate(ctx, stdin, stderr, prompt, assumeYes); err != nil {
 				return err
 			}
 			if _, err := io.WriteString(input, "INSTALL\n"); err != nil {
-				return errors.New("安装确认未能送达 Warden 更新器。")
+				return errors.New("安装确认未能送达 Marchwarden 更新器。")
 			}
 			approved = true
 		case "handed_off":
 			if !approved {
 				return errors.New("更新器未收到本次终端确认。请检查安装状态。")
 			}
-			fmt.Fprintf(stdout, "Warden %s 已交给安装程序。新版启动完成后，可用 warden version 核对。\n", expected)
+			fmt.Fprintf(stdout, "Marchwarden %s 已交给安装程序。新版启动完成后，可用 warden version 核对。\n", expected)
 			return nil
 		case "manual", "waiting", "failed", "canceled":
 			if strings.TrimSpace(state.Message) == "" {
-				return errors.New("Warden 更新器未能继续安装。")
+				return errors.New("Marchwarden 更新器未能继续安装。")
 			}
 			return errors.New(state.Message)
 		case "idle", "checking", "available", "downloading", "downloaded", "verifying", "installing":
 			report(state.State)
 		default:
-			return errors.New("Warden 更新器返回了无法识别的状态。")
+			return errors.New("Marchwarden 更新器返回了无法识别的状态。")
 		}
 	}
 	if ctx.Err() != nil && !approved {
@@ -142,5 +142,5 @@ func runNativeUpdate(ctx context.Context, cmd *exec.Cmd, expected string, stdin 
 	if approved {
 		return errors.New("尚未收到安装程序接手的确认。请查看安装结果，并使用 warden version 核对。")
 	}
-	return errors.New("Warden 更新器退出时未报告结果。")
+	return errors.New("Marchwarden 更新器退出时未报告结果。")
 }

@@ -15,7 +15,7 @@ const native = resolve(nativeArgument);
 const backend = join(dirname(native), 'warden');
 const output = resolve(outputArgument);
 const root = await mkdtemp(join(tmpdir(), 'warden-linux-smoke-'));
-// Warden places the default workspace beside the profile; both stay in this
+// Marchwarden places the default workspace beside the profile; both stay in this
 // fixture directory so cleanup also removes the temporary workspace.
 // Keep the selected gateway alive for the two native storage phases. The
 // native windows register their own owners in addition to this test process.
@@ -92,7 +92,7 @@ try {
     return response.json();
   }
   let current = await api('client/context');
-  if (!current.desktop_gateway || current.mode !== 'none') throw new Error('A fresh full Warden must start at the environment picker.');
+  if (!current.desktop_gateway || current.mode !== 'none') throw new Error('A fresh full Marchwarden must start at the environment picker.');
   const idle = await api('client/local-status');
   if (!idle.known || idle.service_running || idle.running) throw new Error('The desktop picker started a local workload.');
   const original = current.connection_id;

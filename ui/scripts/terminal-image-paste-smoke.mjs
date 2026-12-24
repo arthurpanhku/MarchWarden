@@ -45,7 +45,7 @@ for (const platform of ["MacIntel", "Win32", "Linux x86_64"]) {
       await route.fulfill(fail ? { status: 502, contentType: "text/plain", body: "测试：图片传递失败" }
         : { json: { path: "/guest/attachments/image-test.png" } });
     });
-    await page.getByRole("button", { name: "启动 Warden 环境", exact: true }).click();
+    await page.getByRole("button", { name: "启动 Marchwarden 环境", exact: true }).click();
     await page.getByRole("button", { name: "新建终端", exact: true }).first().click();
     await page.getByRole("menuitem", { name: /Claude/ }).first().click();
     await page.getByRole("button", { name: "创建 Claude Code 终端", exact: true }).click();

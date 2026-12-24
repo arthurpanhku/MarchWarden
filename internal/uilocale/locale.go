@@ -58,7 +58,7 @@ func Match(preferred []string) string {
 		tag, _, _ = strings.Cut(tag, "@")
 		tag = strings.ToLower(strings.ReplaceAll(strings.TrimSpace(tag), "_", "-"))
 		parts := strings.Split(tag, "-")
-		// Every Chinese variant takes the source language: Warden no longer
+		// Every Chinese variant takes the source language: Marchwarden no longer
 		// ships a Traditional Chinese catalog, and zh-CN is closer to zh-Hant
 		// than the only other shipped language is.
 		if parts[0] == "zh" {

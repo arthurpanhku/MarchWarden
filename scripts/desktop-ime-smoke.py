@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix=unit, dir='/home/warden/.cache') as dire
 from pathlib import Path
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk,Gdk,GLib
-window=Gtk.Window(title='Warden IME QA')
+window=Gtk.Window(title='Marchwarden IME QA')
 entry=Gtk.Entry()
 window.add(entry)
 window.set_default_size(400,100)
@@ -39,7 +39,7 @@ Gtk.main()
         assert ready.exists(), 'IBus did not become ready'
         pid = subprocess.check_output(['systemctl', 'show', unit, '--property=MainPID', '--value'], text=True).strip()
         subprocess.run(['nsenter', '--target', pid, '--mount', '--net', 'runuser', '-u', 'warden', '--',
-                        'env', 'DISPLAY=:196', 'xdotool', 'search', '--sync', '--name', 'Warden IME QA', 'windowfocus', '--sync'], check=True, timeout=5)
+                        'env', 'DISPLAY=:196', 'xdotool', 'search', '--sync', '--name', 'Marchwarden IME QA', 'windowfocus', '--sync'], check=True, timeout=5)
 
         def request(value):
             result = subprocess.check_output(['runuser', '-u', 'warden', '--', 'env', 'HOME=' + str(root),

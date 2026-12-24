@@ -17,7 +17,7 @@ const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const privateValues = ["Personal alias", "private@example.invalid"];
 const exposes = (text) => privateValues.some((value) => String(text).includes(value));
 
-test("hidden account captions keep only the Warden number", () => {
+test("hidden account captions keep only the Marchwarden number", () => {
   const profile = { number: 12, label: "Personal alias", email: "private@example.invalid" };
   assert.equal(accountCaption(profile, false, tr), "#12 Personal alias");
   assert.equal(accountCaption({ ...profile, label: "" }, false, tr), "#12 private@example.invalid");
@@ -130,7 +130,7 @@ test("open dialogs and dynamic messages follow the switch in the same render", (
   // Decided while rendering, not in an effect after the hiding commit.
   assert.match(main, /title=\{dialogTitle\(dialog, claudeProfiles\.hideNames\)\}/);
   assert.match(main, /claudeProfiles\.hideNames && dialog\.privateTitle\s*\? accountRedactor\(/);
-  // The session-account switcher carried two of these before Warden stopped
+  // The session-account switcher carried two of these before Marchwarden stopped
   // moving a session between accounts. The masking path that remains is the
   // dialog's own redactor asserted above.
   // Every confirmation that names an account or Desktop carries a masked title.

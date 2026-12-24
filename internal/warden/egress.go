@@ -197,7 +197,7 @@ func proxyConnectionError(ctx context.Context, action string, err error) error {
 }
 
 // A direct environment has no proxy to blame: the address was admitted by the
-// allowlist and the machine's own network could not reach it. Warden does not
+// allowlist and the machine's own network could not reach it. Marchwarden does not
 // retry through anything else.
 func directConnectionError(ctx context.Context, err error) error {
 	if ctx.Err() != nil {
@@ -208,7 +208,7 @@ func directConnectionError(ctx context.Context, err error) error {
 			err = errors.Join(context.DeadlineExceeded, err)
 		}
 	}
-	return usererror.Wrap("经本机网络直接连接目标失败", err, "请检查本机网络；Warden 不会改用其他出口。")
+	return usererror.Wrap("经本机网络直接连接目标失败", err, "请检查本机网络；Marchwarden 不会改用其他出口。")
 }
 
 // DialContext is used for all guest TCP connections and DoH. DNS names are

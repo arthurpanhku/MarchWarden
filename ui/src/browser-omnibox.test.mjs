@@ -29,7 +29,7 @@ test("favorites, history and open tabs merge and outrank generic sites", () => {
     activeTabId: "tab-current",
     tabs: [
       { id: "tab-current", kind: "web", url: "https://github.com/current", title: "Current" },
-      { id: "tab-other", kind: "web", url: "https://github.com/arthurpanhku/Warden", title: "Warden" },
+      { id: "tab-other", kind: "web", url: "https://github.com/arthurpanhku/Warden", title: "Marchwarden" },
     ],
     favorites: [
       { id: "f1", url: "https://github.com/", title: "My GitHub" },

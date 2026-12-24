@@ -3,7 +3,7 @@ package exitpolicy
 import "testing"
 
 // Evidence is what the gate needs before any policy can be judged: a public
-// IPv4 exit whose country information belongs to that same address. Warden no
+// IPv4 exit whose country information belongs to that same address. Marchwarden no
 // longer ships an address list, so no address is denied for being itself —
 // only a configured policy denies.
 func TestExitEvidenceAcceptsAnyCountryAndRejectsUnusableObservations(t *testing.T) {
@@ -27,7 +27,7 @@ func TestExitEvidenceAcceptsAnyCountryAndRejectsUnusableObservations(t *testing.
 		{"IPv6", "2001:db8::1", &Location{IP: "2001:db8::1", CountryCode: "US"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			// Unusable evidence is Unknown, never Failed: Warden cannot
+			// Unusable evidence is Unknown, never Failed: Marchwarden cannot
 			// confirm the environment, so the gate stays closed.
 			if state, _ := CheckExitEvidence(tc.ip, tc.location); state != Unknown {
 				t.Fatalf("got %s, want unknown", state)

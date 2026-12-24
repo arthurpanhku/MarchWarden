@@ -30,7 +30,7 @@ func (u Updater) FetchLinuxPackage(ctx context.Context, config string, state Sta
 	defer lock.Close()
 	if err := unix.Flock(int(lock.Fd()), unix.LOCK_EX|unix.LOCK_NB); err != nil {
 		if errors.Is(err, unix.EWOULDBLOCK) {
-			return state, errors.New("同一配置的 Warden 更新正在下载，请稍后重试。")
+			return state, errors.New("同一配置的 Marchwarden 更新正在下载，请稍后重试。")
 		}
 		return state, err
 	}

@@ -160,7 +160,7 @@ func (s *Server) hostCLI(w http.ResponseWriter, r *http.Request) {
 	case "accounts", "account-status", "use-account", "rename-account", "resolve-name":
 		err = s.cliAccountCommand(r.Context(), c, input)
 	default:
-		err = errors.New("未知的 Warden 终端操作")
+		err = errors.New("未知的 Marchwarden 终端操作")
 	}
 	if err != nil {
 		kind := "error"
@@ -416,7 +416,7 @@ func (s *Server) hostCLIStart(ctx context.Context, c *hostCLIConn, in hostCLIReq
 	script = "exec 3>&1 1>&2; exec /bin/bash -lc " + shellescape.Quote("exec 1>&3 3>&-; "+script)
 	if !in.TTY {
 		// The SSH connection owns the command, even after Claude has received
-		// its stdin EOF. Losing the client or locking Warden ends the guest task.
+		// its stdin EOF. Losing the client or locking Marchwarden ends the guest task.
 		script = "exec " + shellescape.QuoteCommand([]string{"/usr/bin/python3", "-I", "-c", mobileSupervisor, "/", "/bin/sh", "-c", script})
 	}
 	if account.ID != "" {

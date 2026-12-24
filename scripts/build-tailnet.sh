@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a guest-only payload without adding Tailscale's dependency graph to Warden.
+# Build a guest-only payload without adding Tailscale's dependency graph to Marchwarden.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 [[ $# == 3 && $3 == /* ]] || { echo 'Usage: build-tailnet.sh OS ARCH /absolute/output' >&2; exit 2; }

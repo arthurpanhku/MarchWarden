@@ -184,7 +184,7 @@ func newApp(io IO) (*app, error) {
 	// name): cut in their folder part, not refused.
 	e.names = vmname.Limit(vm.MaxName(LimaHome(st)))
 	e.migrate = func() { e.migrateOld(context.Background(), oldLimaHome(), LimaHome(st)) }
-	// Warden owns a separate profile; it never imports another tool's VMs.
+	// Marchwarden owns a separate profile; it never imports another tool's VMs.
 	if config := os.Getenv(warden.ConfigEnv); config != "" {
 		e.migrate = nil
 		e.wardenProfile = filepath.Dir(config)

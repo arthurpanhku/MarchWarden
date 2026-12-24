@@ -288,7 +288,7 @@ export function BrowserFavorites({ onOpen }) {
               </div>
               {data && (
                 <footer>
-                  {visible.length}{" " + tr("个收藏")}<span>{tr("保存在此 Warden 环境")}</span>
+                  {visible.length}{" " + tr("个收藏")}<span>{tr("保存在此 Marchwarden 环境")}</span>
                 </footer>
               )}
             </section>

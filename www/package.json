@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.2.8",
   "private": true,
-  "description": "Warden project website and macOS, Windows and Linux downloads",
+  "description": "Marchwarden project website and macOS, Windows and Linux downloads",
   "license": "MIT",
   "scripts": {
     "dev": "node ./node_modules/astro/bin/astro.mjs dev",

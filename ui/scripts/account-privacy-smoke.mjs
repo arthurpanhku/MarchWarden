@@ -1,4 +1,4 @@
-// Isolated fixture data only; no request reaches the Warden service or a real account.
+// Isolated fixture data only; no request reaches the Marchwarden service or a real account.
 import assert from "node:assert/strict";
 import { createWorkbench } from "./workbench-fixture.mjs";
 

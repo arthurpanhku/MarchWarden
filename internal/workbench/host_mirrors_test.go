@@ -127,12 +127,12 @@ func TestHostDebianMirrorsSkipsMeasurementWhenDecided(t *testing.T) {
 	if !got.Decided || got.Preference != "ustc" || len(got.Samples) != 0 || contacted {
 		t.Fatalf("saved choice measured again: %+v contacted=%v", got, contacted)
 	}
-	// Without a saved choice the measurement needs the applied Warden proxy.
+	// Without a saved choice the measurement needs the applied Marchwarden proxy.
 	s.preferences.DebianMirror = ""
 	recorder = httptest.NewRecorder()
 	s.hostDebianMirrors(recorder, httptest.NewRequest(http.MethodGet, "/api/host/debian-mirrors", nil))
 	if recorder.Code == http.StatusOK || contacted {
-		t.Fatalf("measured without the Warden proxy: %d %s", recorder.Code, recorder.Body)
+		t.Fatalf("measured without the Marchwarden proxy: %d %s", recorder.Code, recorder.Body)
 	}
 }
 

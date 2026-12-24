@@ -114,7 +114,7 @@ case "${1:-}" in
     ;;
   http://*|https://*|about:blank)
     # Claude Desktop on Linux links its "Update available" button to the Linux
-    # update docs. Route that click to Warden's in-app updater when connected,
+    # update docs. Route that click to Marchwarden's in-app updater when connected,
     # and fall back to opening the documentation page if signaling fails.
     if [ -z "$route$account$login" ] && [ "${XDG_RUNTIME_DIR:-}" -ef /run/desktop-session ] && is_claude_desktop_update_url "$1"; then
       update_mode=shared
@@ -173,7 +173,7 @@ case "${1:-}" in
     ;;
   *)
     # File operations belong to the desktop session, never the browser control
-    # token. The host resolves them only within Warden project directories.
+    # token. The host resolves them only within Marchwarden project directories.
     exec /usr/local/libexec/desktop-files --open "${1:-}"
     ;;
 esac

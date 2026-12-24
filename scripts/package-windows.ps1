@@ -25,7 +25,7 @@ $makeNSIS = Get-BuildCommand @('makensis.exe', 'makensis') -Optional
 if (-not $makeNSIS) { throw 'NSIS (makensis) is missing from PATH. See scripts/install-nsis.ps1 and docs/windows.md#windows-源码构建.' }
 $sevenZip = Get-BuildCommand @('7z.exe', '7zz', '7z')
 if (-not $SkipBuild) { & (Join-Path $PSScriptRoot 'build-windows.ps1') -Release:$Release -Sign:$Sign -OutputDirectory $AppDirectory -DependencyCache $DependencyCache }
-if ((Get-Content -LiteralPath (Join-Path $AppDirectory 'Warden.install-id') -Raw) -ne 'io.github.arthurpanhku.warden') { throw 'Invalid Warden app directory.' }
+if ((Get-Content -LiteralPath (Join-Path $AppDirectory 'Warden.install-id') -Raw) -ne 'io.github.arthurpanhku.warden') { throw 'Invalid Marchwarden app directory.' }
 if ((Get-Content -LiteralPath (Join-Path $AppDirectory 'version.txt') -Raw).Trim() -ne $version) { throw 'App version differs from VERSION; rebuild before packaging.' }
 $signTool = $null
 $qemuRuntime = Join-Path $AppDirectory 'resources/runtime/qemu'

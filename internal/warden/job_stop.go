@@ -19,7 +19,7 @@ var jobIDPattern = regexp.MustCompile(`^[a-f0-9]{12,64}$`)
 // it cannot cancel a subsequent start with a fresh ID.
 func RequestJobStop(profile, id string) error {
 	if !jobIDPattern.MatchString(id) {
-		return errors.New("invalid Warden job identifier")
+		return errors.New("invalid Marchwarden job identifier")
 	}
 	dir := filepath.Join(profile, "stopped-jobs")
 	if err := os.MkdirAll(dir, 0700); err != nil {
@@ -52,10 +52,10 @@ func InstanceJobID(state, name string) string {
 
 // ErrInstanceRecordInvalid reports a running record that names no verifiable
 // owner process, so whether the instance still runs cannot be determined.
-var ErrInstanceRecordInvalid = errors.New("invalid Warden instance running record")
+var ErrInstanceRecordInvalid = errors.New("invalid Marchwarden instance running record")
 
 // InstanceOwnerRunning includes a launching hostagent and drivers that
-// outlive their Warden owner. A job ID identifies a job, not a live process.
+// outlive their Marchwarden owner. A job ID identifies a job, not a live process.
 func InstanceOwnerRunning(state, name string) (running bool, jobID string, err error) {
 	if name == "" || filepath.Base(name) != name || name == "." || name == ".." {
 		return false, "", errors.New("invalid warden instance name")
@@ -93,12 +93,12 @@ func WatchJobStop(profile, id string, onStop func()) (func(), error) {
 		return func() {}, nil
 	}
 	if !jobIDPattern.MatchString(id) {
-		return nil, errors.New("invalid Warden job identifier")
+		return nil, errors.New("invalid Marchwarden job identifier")
 	}
 	path := filepath.Join(profile, "stopped-jobs", id)
 	stopped := func() bool { _, err := os.Lstat(path); return err == nil || !os.IsNotExist(err) }
 	if stopped() {
-		return nil, errors.New("Warden startup was cancelled")
+		return nil, errors.New("Marchwarden startup was cancelled")
 	}
 	done := make(chan struct{})
 	var once sync.Once

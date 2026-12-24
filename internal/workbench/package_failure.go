@@ -213,7 +213,7 @@ const (
 	PackageManagerBusyRecovery = controlapi.PackageManagerBusyRecovery
 	aptLockBusyCode            = "package.lock.busy"
 	aptLockBusyReason          = "环境中另一个软件包管理进程（例如首次开机的系统自动更新）在限定等待时间内仍未释放 APT 或 dpkg 锁"
-	aptLockBusyNext            = "该进程结束后锁会自动释放，请稍等几分钟后重新启动环境；Warden 不会删除锁文件或结束该进程，请不要手动删除。"
+	aptLockBusyNext            = "该进程结束后锁会自动释放，请稍等几分钟后重新启动环境；Marchwarden 不会删除锁文件或结束该进程，请不要手动删除。"
 )
 
 // A preceding wait message may remain in the tail after APT acquired the

@@ -13,7 +13,7 @@ import (
 	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
-// A Warden environment's host agent carries every connection of the guest
+// A Marchwarden environment's host agent carries every connection of the guest
 // through the egress gate. When the gate cannot be installed the agent must
 // end before it starts the environment: started without it, the network
 // stack would dial for the guest from the host directly.

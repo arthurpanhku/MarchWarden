@@ -33,15 +33,15 @@ const doc = (path: string) => `${repo}/blob/main/${path}`;
 
 export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
   en: {
-    title: 'Warden — an auditable environment for running AI agents under network control',
+    title: 'Marchwarden — an auditable environment for running AI agents under network control',
     description:
-      'Warden runs an AI coding agent in a Debian environment on your own machine and takes over the one thing isolation leaves open: where its traffic may go, and whether you can prove afterwards what left.',
-    home: 'Warden', navLabel: 'Site', start: 'Install', boundary: 'Know these boundaries',
+      'Marchwarden runs an AI coding agent in a Debian environment on your own machine and takes over the one thing isolation leaves open: where its traffic may go, and whether you can prove afterwards what left.',
+    home: 'Marchwarden', navLabel: 'Site', start: 'Install', boundary: 'Know these boundaries',
     hero: 'Let the agent run.', heroAccent: 'Keep the receipts.',
     tagline: 'An open-source, auditable environment for running AI agents under network control.',
     intro:
       'An agent reads your repository, installs packages, runs commands and fetches pages. Any of those can carry an instruction you did not write — and the agent acts on it with the permissions and the network you gave it.',
-    requirements: 'macOS · Windows · Linux', artAlt: 'The Warden mascot, in front of a boundary with a single gate',
+    requirements: 'macOS · Windows · Linux', artAlt: 'The Marchwarden mascot, in front of a boundary with a single gate',
     philosophyTitle: 'Three ideas',
     philosophyLead:
       'Isolation alone does not fix this. The damaging cases happen through access the agent was supposed to have, so a domain allowlist does not stop them either: github.com has to be on the list.',
@@ -96,7 +96,7 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['Shared projects are your real files', 'Edits and deletions change them on your machine, Git operations included. Use version control.'],
       ['One environment per profile', 'Projects in a profile share its tools, accounts and filesystem. They are not isolated from each other.'],
       ['Checks are evidence, not a guarantee', 'They report the current configuration and sampled observations.'],
-      ['Independent project', 'Warden drives Claude Code and Claude Desktop, products of Anthropic. It is a community project with no affiliation to Anthropic.'],
+      ['Independent project', 'Marchwarden drives Claude Code and Claude Desktop, products of Anthropic. It is a community project with no affiliation to Anthropic.'],
     ],
     downloadTitle: 'Download',
     downloadText: 'There is no signed installer yet. Build it yourself on macOS — one line:',
@@ -118,20 +118,20 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
     ],
     licenseTitle: 'License and attribution',
     licenseText:
-      'MIT. Warden derives from Claude Cage, which derives from agent-vm; both copyright lines are retained. Bundled components keep their own licenses — Mihomo ships as a separate executable under GPL-3.0.',
+      'MIT. Marchwarden derives from Claude Cage, which derives from agent-vm; both copyright lines are retained. Bundled components keep their own licenses — Mihomo ships as a separate executable under GPL-3.0.',
     independent:
-      'Warden is an independent community project. It is not affiliated with, endorsed by, or sponsored by Anthropic.',
+      'Marchwarden is an independent community project. It is not affiliated with, endorsed by, or sponsored by Anthropic.',
   },
   zh: {
-    title: 'Warden — 在网络管控下运行 AI 代理的可审计环境',
+    title: 'Marchwarden — 在网络管控下运行 AI 代理的可审计环境',
     description:
-      'Warden 在你自己的电脑上用一套 Debian 环境运行 AI 编码代理，并接管隔离本身解决不了的那件事：它的流量可以去哪里，以及事后能不能证明走出去的是什么。',
-    home: 'Warden', navLabel: '站内导航', start: '安装', boundary: '请先了解这些边界',
+      'Marchwarden 在你自己的电脑上用一套 Debian 环境运行 AI 编码代理，并接管隔离本身解决不了的那件事：它的流量可以去哪里，以及事后能不能证明走出去的是什么。',
+    home: 'Marchwarden', navLabel: '站内导航', start: '安装', boundary: '请先了解这些边界',
     hero: '放手让代理跑。', heroAccent: '留下可查的凭据。',
     tagline: '开源、可审计、在网络管控下运行 AI 代理的环境。',
     intro:
       '代理会读你的仓库、装依赖、执行命令、抓取网页。其中任何一步都可能夹带一条不是你写的指令——而代理会带着你给它的权限和网络去执行。',
-    requirements: 'macOS · Windows · Linux', artAlt: '薇登：Warden 的拟人形象，身后是只留一道闸口的边界',
+    requirements: 'macOS · Windows · Linux', artAlt: '薇登：Marchwarden 的拟人形象，身后是只留一道闸口的边界',
     philosophyTitle: '三个想法',
     philosophyLead:
       '光靠隔离解决不了。真正造成损害的情形，走的恰恰是代理本该拥有的访问权，所以域名白名单也拦不住——github.com 必须在名单上。',
@@ -185,7 +185,7 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['共享的项目就是你的真实文件', '里面的修改和删除会直接改到你机器上，包括 Git 操作。请用版本控制。'],
       ['一个配置一套环境', '同一配置下的项目共用它的工具、账号和文件系统，彼此之间并不隔离。'],
       ['检查是证据，不是保证', '它反映的是当前配置与采样观测。'],
-      ['独立项目', 'Warden 驱动 Anthropic 的 Claude Code 与 Claude Desktop，本身是独立的社区项目，与 Anthropic 无从属关系。'],
+      ['独立项目', 'Marchwarden 驱动 Anthropic 的 Claude Code 与 Claude Desktop，本身是独立的社区项目，与 Anthropic 无从属关系。'],
     ],
     downloadTitle: '下载',
     downloadText: '目前还没有签名的安装包。在 macOS 上自己构建，一行命令即可：',
@@ -207,8 +207,8 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
     ],
     licenseTitle: '许可与署名',
     licenseText:
-      'MIT。Warden 派生自 Claude Cage，后者派生自 agent-vm，两份版权声明均予保留。随附组件各自保留其许可——Mihomo 以独立可执行文件形式随附，遵循 GPL-3.0。',
+      'MIT。Marchwarden 派生自 Claude Cage，后者派生自 agent-vm，两份版权声明均予保留。随附组件各自保留其许可——Mihomo 以独立可执行文件形式随附，遵循 GPL-3.0。',
     independent:
-      'Warden 是独立的社区项目，与 Anthropic 无从属关系，未获其背书或赞助。',
+      'Marchwarden 是独立的社区项目，与 Anthropic 无从属关系，未获其背书或赞助。',
   },
 };

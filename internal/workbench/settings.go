@@ -227,7 +227,7 @@ func mountableEnvironmentDir(dir string) error {
 	if strings.HasPrefix(why, "contains whitespace") {
 		reason = "路径含有空格，Lima 无法把它共享进环境"
 	}
-	return errors.New("Warden 的内部传输目录 " + dir + " " + reason + "。该目录位于 Warden 配置目录旁，用户目录含空格（例如 Windows 账户名含空格）时就会出现。请把 Warden 配置目录移到不含空格的路径后再启动，步骤见故障排查文档“用户目录含空格时环境无法启动”。")
+	return errors.New("Marchwarden 的内部传输目录 " + dir + " " + reason + "。该目录位于 Marchwarden 配置目录旁，用户目录含空格（例如 Windows 账户名含空格）时就会出现。请把 Marchwarden 配置目录移到不含空格的路径后再启动，步骤见故障排查文档“用户目录含空格时环境无法启动”。")
 }
 
 // probeLocation uses the same fail-closed transport as the VM. No host resolver,

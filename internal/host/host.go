@@ -14,7 +14,7 @@ import (
 	"github.com/pbnjay/memory"
 )
 
-// Executable returns the path for launching Warden again and locating its
+// Executable returns the path for launching Marchwarden again and locating its
 // bundled resources. On macOS os.Executable can name the install-cli link,
 // which may be removed or repointed while a controller is running. Linux
 // already resolves the executable and Windows adds the app directory to PATH.

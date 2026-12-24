@@ -95,14 +95,14 @@ test("PhoneHistoryStore persists public visits, searches, deletes and clears ran
   await store.record(profile, "http://127.0.0.1:3000/private", "Private");
   await store.record(profile, "https://github.com/arthurpanhku/Warden", "Warden");
   clock += 1000;
-  await store.record(profile, "https://github.com/arthurpanhku/Warden", "Warden Repo");
+  await store.record(profile, "https://github.com/arthurpanhku/Warden", "Marchwarden Repo");
   clock += 2 * 60 * 60 * 1000;
   await store.record(profile, "https://www.youtube.com/watch?v=abc", "Live Stream");
 
   const listed = await store.request(profile, { mode: "list", query: "", limit: 10 });
   assert.equal(listed.items.length, 2);
   assert.equal(listed.items[0].url, "https://www.youtube.com/watch?v=abc");
-  assert.equal(listed.items[1].title, "Warden Repo");
+  assert.equal(listed.items[1].title, "Marchwarden Repo");
   assert.equal(listed.items[1].visitCount, 1);
 
   const searched = await store.request(profile, { mode: "list", query: "youtube" });

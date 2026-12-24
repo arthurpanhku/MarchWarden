@@ -1,4 +1,4 @@
-name: Publish Warden after an explicit release request
+name: Publish Marchwarden after an explicit release request
 on:
   workflow_dispatch:
     inputs:

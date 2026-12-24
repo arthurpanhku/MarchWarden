@@ -80,7 +80,7 @@ export function ProjectMedia({ reference, label, sessionID }) {
         if (!controller.signal.aborted)
           setError(
             e.status === 404
-              ? mobileText("未找到媒体文件，或电脑端 Warden 需要更新。")
+              ? mobileText("未找到媒体文件，或电脑端 Marchwarden 需要更新。")
               : e.message,
           );
       }

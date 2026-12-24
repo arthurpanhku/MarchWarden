@@ -1,5 +1,5 @@
 // Real client service and browser interaction, using only a fresh temp profile.
-// No cloud host or personal Warden configuration is accessed.
+// No cloud host or personal Marchwarden configuration is accessed.
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";

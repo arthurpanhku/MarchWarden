@@ -20,7 +20,7 @@ type NodeIssue struct {
 	Reason string `json:"reason"`
 }
 
-// Parse enforces Warden's import boundaries. Call Validate before committing a
+// Parse enforces Marchwarden's import boundaries. Call Validate before committing a
 // candidate source; protocol parameters are interpreted by the bundled core.
 // Store.Import also retains skipped-node details.
 func Parse(data []byte, sourceID string) ([]Node, error) {
@@ -71,7 +71,7 @@ func parseSourceNodes(data []byte, sourceID string, relays map[string]*RelayGrou
 		return nil, nil, errors.New("配置需要包含 1–3000 个 proxies 节点；仅含远程 provider 的配置请改为导入节点订阅链接")
 	}
 	types := map[string]bool{}
-	// Warden imports the protocols an operator can account for: an ordinary
+	// Marchwarden imports the protocols an operator can account for: an ordinary
 	// HTTP or SOCKS5 proxy, SSH, and WireGuard (amnezia-wg-option included),
 	// all parsed by the bundled core. Protocols whose purpose is to make
 	// traffic hard to identify are deliberately not imported.
@@ -81,7 +81,7 @@ func parseSourceNodes(data []byte, sourceID string, relays map[string]*RelayGrou
 	counts := map[string]int{}
 	keyErrors := make([]error, len(proxies))
 	for i, p := range proxies {
-		// Canonicalize only fields Warden reads or rewrites. Protocol parameters
+		// Canonicalize only fields Marchwarden reads or rewrites. Protocol parameters
 		// and opaque maps such as HTTP headers belong to the bundled core.
 		keyErrors[i] = normalizeImportKeys(p, "name", "type", "server", "port", "udp", "dialer-proxy")
 		name, _ := p["name"].(string)
@@ -125,8 +125,8 @@ func parseSourceNodes(data []byte, sourceID string, relays map[string]*RelayGrou
 			issue.Reason = "节点名称重复，无法确定代理链引用"
 		case !types[typ]:
 			// The type string comes from the source, so it is never echoed
-			// back: the message names the set Warden does import instead.
-			issue.Reason = "节点协议暂不支持，Warden 只导入 HTTP、SOCKS5、SSH、WireGuard 节点"
+			// back: the message names the set Marchwarden does import instead.
+			issue.Reason = "节点协议暂不支持，Marchwarden 只导入 HTTP、SOCKS5、SSH、WireGuard 节点"
 		case peerErr != nil:
 			issue.Reason = peerErr.Error()
 		case len(server) > 253 || len(servers) == 0 || (typ != "wireguard" && server == ""):
@@ -269,7 +269,7 @@ var ErrRelayRequired = errors.New("请在代理链中为此节点配置中转")
 func (n Node) NeedsRelay() bool { return n.Config["dialer-proxy"] == pendingDialer }
 
 // importDialerGroups resolves singleton wrappers and the two automatic group
-// strategies supported by Warden. Never forward provider URLs or probe options.
+// strategies supported by Marchwarden. Never forward provider URLs or probe options.
 func importDialerGroups(groups []map[string]any, sourceID string, names map[string]string, direct map[string]bool, relays map[string]*RelayGroup) map[string]string {
 	resolved := map[string]string{}
 	aliases := map[string]string{}

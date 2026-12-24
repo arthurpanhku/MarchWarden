@@ -76,18 +76,18 @@ func runDirectory(ctx context.Context, profile, hostDir string, client runShareC
 	}
 	state, err := client.projects(ctx)
 	if err != nil {
-		return "", runDirectoryError("无法确认当前目录是否已共享（Warden 未打开或控制服务不可用："+firstLine(err)+"）", false,
-			"无法确认当前目录是否已共享：%v\n请先打开 Warden 并等待环境就绪，或用 --workdir 指定环境中的目录。", err)
+		return "", runDirectoryError("无法确认当前目录是否已共享（Marchwarden 未打开或控制服务不可用："+firstLine(err)+"）", false,
+			"无法确认当前目录是否已共享：%v\n请先打开 Marchwarden 并等待环境就绪，或用 --workdir 指定环境中的目录。", err)
 	}
 	if !state.Ready {
-		return "", runDirectoryError("Warden 环境尚未就绪，无法确认当前目录是否已共享", false, "Warden 环境尚未就绪，命令没有运行。请在 Warden 中完成启动后重试。")
+		return "", runDirectoryError("Marchwarden 环境尚未就绪，无法确认当前目录是否已共享", false, "Marchwarden 环境尚未就绪，命令没有运行。请在 Marchwarden 中完成启动后重试。")
 	}
 	root, workspace := sharedRoot(state, dir)
 	if root == "" {
 		// Not shared: ask, or say how to share.
-		instructions := "在 Warden 的“项目”中添加该文件夹，或在终端中运行 warden run --here 并确认共享；也可以用 --workdir 指定环境中的目录。"
+		instructions := "在 Marchwarden 的“项目”中添加该文件夹，或在终端中运行 warden run --here 并确认共享；也可以用 --workdir 指定环境中的目录。"
 		if confirm == nil {
-			return "", runDirectoryError("当前目录未共享给 Warden", true, "当前目录尚未共享给 Warden，命令没有运行：%s\n%s", dir, instructions)
+			return "", runDirectoryError("当前目录未共享给 Marchwarden", true, "当前目录尚未共享给 Marchwarden，命令没有运行：%s\n%s", dir, instructions)
 		}
 		yes, err := confirm(dir)
 		if err != nil {

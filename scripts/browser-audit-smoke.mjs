@@ -87,7 +87,7 @@ try {
     "Runtime.evaluate",
     {
       expression:
-        "document.title = 'Warden test page'; document.body.innerHTML = '<input value=unsaved-text>'; window.wardenTestState = 42;",
+        "document.title = 'Marchwarden test page'; document.body.innerHTML = '<input value=unsaved-text>'; window.wardenTestState = 42;",
     },
     sessionId,
   );

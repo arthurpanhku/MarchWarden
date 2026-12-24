@@ -105,7 +105,7 @@ func (list claudeAccountList) byCLIName(name string) (string, error) {
 		id = a.ID
 	}
 	if id == "" {
-		return "", errors.New("找不到这个 Warden 账号名称。运行 warden account list 查看名称，或使用 warden claude 传入提示词和 Claude 子命令。")
+		return "", errors.New("找不到这个 Marchwarden 账号名称。运行 warden account list 查看名称，或使用 warden claude 传入提示词和 Claude 子命令。")
 	}
 	return id, nil
 }

@@ -35,7 +35,7 @@ import (
 	"github.com/arthurpanhku/Warden/internal/workbench"
 )
 
-const help = `Warden — local isolated Claude development
+const help = `Marchwarden — local isolated Claude development
 
 warden               Show this command overview
 warden claude [args...]   Run Claude Code with the default account in the current
@@ -44,10 +44,10 @@ warden claude [args...]   Run Claude Code with the default account in the curren
                    --warden-close-on-disconnect, given first, ends this interactive
                    session when the terminal disconnects instead of keeping it
                    for the workbench
-warden <name> [args...]   Use the named Warden account for this invocation.
+warden <name> [args...]   Use the named Marchwarden account for this invocation.
                    Example: warden sarah -p "Review this project"
                    Project invocations share the current folder automatically.
-warden start         Start Warden in the background and wait for its local environment
+warden start         Start Marchwarden in the background and wait for its local environment
                    --reset re-clones the VM; files and logins on its disk are lost
                    A project share that unmounted while the environment is
                    still running is remounted by restarting that VM: start
@@ -58,26 +58,26 @@ warden account list  Show account numbers, stable IDs, names, Claude emails and 
 warden account use SELECTOR|auto    Set the shared default account or enable automatic allocation
 warden account run SELECTOR [--] ARGS   Use an account just for this invocation
 warden account rename SELECTOR NAME     Change the local name used by warden <name>
-warden restart       Restart the local Warden service and environment using the existing disk
+warden restart       Restart the local Marchwarden service and environment using the existing disk
                    Running tasks are interrupted.
-warden update [--check] [--yes]   Update the installed Warden application
+warden update [--check] [--yes]   Update the installed Marchwarden application
                    --check only checks for a release. --yes confirms installation.
                    Save your work and run warden stop yourself if the environment is in use.
 warden update-tools  Update the tools installed inside the environment
 warden install-cli   Install the terminal command for this user
-warden desktop       Open the unified Warden workbench (desktop launcher)
+warden desktop       Open the unified Marchwarden workbench (desktop launcher)
 warden agent         Discover and use the versioned, JSON-only external Agent interface
 warden serve         Run the private localhost control service in the foreground
 warden server-entry --json  Issue a private SSH remote connection entry
 warden container-configure --json  Configure a Linux container from JSON stdin
-warden init          Create a private profile; add and select nodes in Warden settings
+warden init          Create a private profile; add and select nodes in Marchwarden settings
 warden check         Verify proxy transport (no VM required)
 warden guest-os --json  Check host prerequisites for a same-system guest
-warden proxy-start   Start Warden's bundled proxy core with the applied node
-warden proxy-stop    Stop Warden's core and close external networking
+warden proxy-start   Start Marchwarden's bundled proxy core with the applied node
+warden proxy-stop    Stop Marchwarden's core and close external networking
 warden setup         Build the isolated base VM through the specified proxy
-warden up            Open or bring forward the Warden desktop window
-warden login         Sign in to your Claude account in Warden's browser for Claude Code
+warden up            Open or bring forward the Marchwarden desktop window
+warden login         Sign in to your Claude account in Marchwarden's browser for Claude Code
                    --reset re-clones the VM before Claude sign-in; files and logins on its disk are lost
 warden access        Inspect legacy viewer credentials (diagnostics only)
 warden shell         Open a shell in the shared environment
@@ -119,7 +119,7 @@ func main() {
 func run() int {
 	hostproxy.CaptureEnvironment()
 	// Apply this before desktop/serve dispatch: the control service and every
-	// child process must keep Warden's isolation even when launched from a shell
+	// child process must keep Marchwarden's isolation even when launched from a shell
 	// configured to relax agent-vm's protections.
 	for _, name := range []string{
 		"AGENT_VM_UNSAFE_OPEN_NETWORK",
@@ -129,9 +129,9 @@ func run() int {
 	}
 	// The shared commands otherwise name agent-vm and suggest its installer.
 	cli.Command = "warden"
-	cli.UpdateHint = "run 'warden update' to update Warden"
+	cli.UpdateHint = "run 'warden update' to update Marchwarden"
 	// --reset deletes the environment's disk with the user's files and logins.
-	cli.StaleBaseHint = "提示：Warden 的基础镜像比当前环境新。当前环境的磁盘会保留，不需要重建；请在 Warden 的“设置 > 环境与恢复”中更新环境组件或环境工具，也可以运行 warden update-tools。"
+	cli.StaleBaseHint = "提示：Marchwarden 的基础镜像比当前环境新。当前环境的磁盘会保留，不需要重建；请在 Marchwarden 的“设置 > 环境与恢复”中更新环境组件或环境工具，也可以运行 warden update-tools。"
 	args, namedAccount, err := wardenArgs(os.Args[1:])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -551,7 +551,7 @@ func run() int {
 			if err := openWorkbench(entry.URL); err != nil {
 				return fail(err)
 			}
-			fmt.Println("Warden workbench opened.")
+			fmt.Println("Marchwarden workbench opened.")
 		}
 		return 0
 	}
@@ -738,7 +738,7 @@ func startEnvironment(args []string, stdio cli.IO, invoke func([]string, cli.IO)
 	if err := startServices(); err != nil {
 		return fail(err)
 	}
-	fmt.Fprintln(stdio.Stdout, "Warden local services are ready. External networking requires workbench verification.")
+	fmt.Fprintln(stdio.Stdout, "Marchwarden local services are ready. External networking requires workbench verification.")
 	return 0
 }
 

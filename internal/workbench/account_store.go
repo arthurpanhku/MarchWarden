@@ -150,7 +150,7 @@ func sealAccountKey(record *accountRecord, password string, key []byte) error {
 	if _, err = rand.Read(record.Nonce); err != nil {
 		return err
 	}
-	record.SealedKey = aead.Seal(nil, record.Nonce, key, []byte("Warden local account v1"))
+	record.SealedKey = aead.Seal(nil, record.Nonce, key, []byte("Marchwarden local account v1"))
 	return nil
 }
 
@@ -162,7 +162,7 @@ func openAccountKey(record *accountRecord, password string) ([]byte, error) {
 	defer clear(derived)
 	block, _ := aes.NewCipher(derived)
 	aead, _ := cipher.NewGCM(block)
-	key, err := aead.Open(nil, record.Nonce, record.SealedKey, []byte("Warden local account v1"))
+	key, err := aead.Open(nil, record.Nonce, record.SealedKey, []byte("Marchwarden local account v1"))
 	if err != nil {
 		return nil, errors.New("密码不正确")
 	}
@@ -249,7 +249,7 @@ func (a *localAccount) markMissingAccount(w http.ResponseWriter) {
 
 func (a *localAccount) desktopOnlyMobileMessage() string {
 	if a == nil {
-		return "Warden 已锁定，请先登录"
+		return "Marchwarden 已锁定，请先登录"
 	}
 	a.mu.Lock()
 	trustedLocal := a.record != nil && a.record.TrustedDevice != ""
@@ -363,7 +363,7 @@ func (a *localAccount) updateProfile(name, avatar string) error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if len(a.key) != 32 {
-		return errors.New("请先解锁 Warden")
+		return errors.New("请先解锁 Marchwarden")
 	}
 	record := *a.record
 	record.Username = name
@@ -382,7 +382,7 @@ func (a *localAccount) changePassword(oldPassword, newPassword string) error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if len(a.key) != 32 {
-		return errors.New("请先解锁 Warden")
+		return errors.New("请先解锁 Marchwarden")
 	}
 	if time.Now().Before(a.nextAttempt) {
 		return errors.New("请稍后再试")
@@ -419,7 +419,7 @@ func (a *localAccount) desktopKey() ([]byte, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if len(a.key) != 32 {
-		return nil, errors.New("请先登录 Warden，再打开 Claude Desktop")
+		return nil, errors.New("请先登录 Marchwarden，再打开 Claude Desktop")
 	}
 	// Base64 is accepted by the keyring without newline/encoding ambiguity.
 	encoded := make([]byte, base64.RawStdEncoding.EncodedLen(len(a.key)))

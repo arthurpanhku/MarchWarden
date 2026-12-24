@@ -37,7 +37,7 @@ async function buildStandInExecutable(directory) {
   return executable;
 }
 
-test("cleanup preserves a Warden executable still in use", { skip: process.platform !== "darwin", timeout: 180_000 }, async () => {
+test("cleanup preserves a Marchwarden executable still in use", { skip: process.platform !== "darwin", timeout: 180_000 }, async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "warden-cleanup-running-"));
   const buildDir = await mkdtemp(path.join(os.tmpdir(), "warden-cleanup-standin-"));
   let child;
@@ -79,7 +79,7 @@ async function app(directory, id = wardenID, executable = "/bin/sleep") {
   await mkdir(path.join(directory, "Contents/MacOS"), { recursive: true });
   await writeFile(
     path.join(directory, "Contents/Info.plist"),
-    `<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>${id}</string><key>CFBundleExecutable</key><string>Warden</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>`,
+    `<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>${id}</string><key>CFBundleExecutable</key><string>Marchwarden</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>`,
   );
   await copyFile(executable, path.join(directory, 'Contents/MacOS/Warden'));
   execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', directory], { stdio: 'ignore' });
@@ -124,7 +124,7 @@ test('cleanup retains project files added to a previously signed app', { skip: p
 });
 
 test(
-  "cleanup removes old Warden copies while retaining replacement, foreign apps and linked directories",
+  "cleanup removes old Marchwarden copies while retaining replacement, foreign apps and linked directories",
   { skip: process.platform !== "darwin" },
   async (t) => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "warden-cleanup-"));
@@ -153,7 +153,7 @@ test(
 );
 
 test(
-  "cleanup refuses to delete anything without a valid Warden replacement",
+  "cleanup refuses to delete anything without a valid Marchwarden replacement",
   { skip: process.platform !== "darwin" },
   async (t) => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "warden-cleanup-"));

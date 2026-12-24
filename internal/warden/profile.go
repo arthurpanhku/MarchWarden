@@ -26,7 +26,7 @@ type runningProfile struct {
 // at a different time than the record. After a reboot or crash the recorded
 // PID can be reused by an unrelated process. Records from older versions carry
 // no start time and keep the previous PID-only behavior. Where the platform
-// exposes start times, Warden can always read those of its own processes; an
+// exposes start times, Marchwarden can always read those of its own processes; an
 // unreadable one belongs to another account or a protected system process,
 // such as a Windows service that took over the PID after a reboot.
 func ProcessStartMatches(pid int, started string) bool {

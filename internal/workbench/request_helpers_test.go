@@ -26,7 +26,7 @@ func configImportRequest(s *Server, method, path, body string, trusted bool) *ht
 	return w
 }
 
-// desktopRequestForTest sends a JSON request as the trusted local Warden window.
+// desktopRequestForTest sends a JSON request as the trusted local Marchwarden window.
 func desktopRequestForTest(s *Server, method, path string, body []byte) *httptest.ResponseRecorder {
 	r := httptest.NewRequest(method, s.origin+path, bytes.NewReader(body))
 	r.Header.Set("Origin", s.origin)

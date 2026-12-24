@@ -224,7 +224,7 @@ func awakeTaskID(session, request string) string {
 	return hex.EncodeToString(sum[:16])
 }
 
-// Warden owns the live subprocess and the approval channel of mobile CLI turns.
+// Marchwarden owns the live subprocess and the approval channel of mobile CLI turns.
 // Only the current turn id and its original approval deadline enter the policy.
 func (m *mobileCLIStore) awakeTasks(now time.Time) []keepawake.Task {
 	m.mu.Lock()
