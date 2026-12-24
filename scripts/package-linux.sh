@@ -60,7 +60,7 @@ Maintainer: Marchwarden contributors <noreply@github.com>
 Depends: $dependencies, libwebkit2gtk-4.1-0 (>= 2.40), libglib2.0-bin, ca-certificates, systemd
 Suggests: $vm_packages, openssh-client, iproute2, git
 Recommends: dbus-user-session, fonts-noto-core, fonts-noto-cjk, libnotify-bin, zenity | kdialog
-Homepage: https://github.com/arthurpanhku/Warden
+Homepage: https://github.com/arthurpanhku/MarchWarden
 Description: Isolated coding workspace with a persistent Linux VM
  Marchwarden combines projects, terminals, a browser and an editor in a native
  desktop window. Select a local virtual machine or connect to a Marchwarden server over SSH.

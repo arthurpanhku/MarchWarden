@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const issueRepo = "/repos/arthurpanhku/Warden"
+const issueRepo = "/repos/arthurpanhku/MarchWarden"
 const issueRepoURL = "https://github.com/arthurpanhku/Warden/issues/"
 
 type appKey struct {

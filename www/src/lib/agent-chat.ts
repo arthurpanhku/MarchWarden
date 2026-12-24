@@ -724,7 +724,7 @@ function draftCard(draft: Draft, changed: () => void) {
   const msg = el(
     "p",
     "",
-    "确认后，项目机器人会将以上文字公开发布到 arthurpanhku/Warden。截图不会随草稿上传。",
+    "确认后，项目机器人会将以上文字公开发布到 arthurpanhku/MarchWarden。截图不会随草稿上传。",
   );
   const publish = btn("确认并公开提交", async () => {
     if (!title.value.trim() || !body.value.trim()) {

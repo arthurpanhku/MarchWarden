@@ -66,7 +66,7 @@ test('consolidation preserves macOS checksums and rejects conflicting version as
 
 test('only main CI or main merge queue runs of a commit on main can supply packages', () => {
   const sha = 'a'.repeat(40);
-  const base = { conclusion: 'success', head_repository: { full_name: 'arthurpanhku/Warden' }, head_sha: sha };
+  const base = { conclusion: 'success', head_repository: { full_name: 'arthurpanhku/MarchWarden' }, head_sha: sha };
   const onMain = () => ({ status: 'ahead' });
   for (const run of [
     { ...base, path: '.github/workflows/ci.yml', event: 'push', head_branch: 'main' },
