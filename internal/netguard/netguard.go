@@ -1,8 +1,11 @@
 // Package netguard decides what a VM may reach on the network: the internet,
 // never this machine, its local networks or the other VMs (through this
 // machine's loopback, where their ports are forwarded), unless the user
-// allows it in ~/.agent-vm/network. It runs in the hostagent, where every
-// connection the guest opens is made (Lima's per-instance netstack).
+// allows it in ~/.agent-vm/network. That file can also refuse: a deny line
+// overrides every allow, so a destination can be ruled out without first
+// enumerating everything that stays reachable. It runs in the hostagent,
+// where every connection the guest opens is made (Lima's per-instance
+// netstack).
 package netguard
 
 import (
@@ -37,12 +40,20 @@ type Policy struct {
 	// reach, subdomains included: an address is reachable once agent-vm's
 	// DNS gave it for one of them.
 	Domains []string
+	// Deny are refused whatever else says, including Open and an address an
+	// allow line or a resolved domain would otherwise permit. Refusing is
+	// never the unsafe answer, so nothing overrides it.
+	Deny []Rule
+	// DenyDomains are names the VMs may not resolve, subdomains included.
+	// A name they cannot resolve they cannot reach by name; reaching the
+	// same host by address is a separate question, for a Deny rule.
+	DenyDomains []string
 
 	mu       sync.Mutex
 	resolved map[netip.Addr]time.Time
 }
 
-// Rule is an allow line: a network, and a port or 0 for every one.
+// Rule is an allow or deny line: a network, and a port or 0 for every one.
 type Rule struct {
 	Net  netip.Prefix
 	Port uint16
@@ -68,31 +79,39 @@ func Load(stateDir string) (*Policy, error) {
 			continue
 		}
 		if len(fields) != 2 {
-			return nil, fmt.Errorf("%s/%s, line %d: want 'allow <address>' or 'domain <name>'", stateDir, FileName, n)
+			return nil, fmt.Errorf("%s/%s, line %d: want 'allow <address>', 'deny <address>', 'domain <name>' or 'deny-domain <name>'", stateDir, FileName, n)
 		}
 		switch fields[0] {
-		case "allow":
-			rules, err := parseAllow(fields[1])
+		case "allow", "deny":
+			rules, err := parseAddress(fields[1])
 			if err != nil {
 				return nil, fmt.Errorf("%s/%s, line %d: %v", stateDir, FileName, n, err)
 			}
-			p.Allow = append(p.Allow, rules...)
-		case "domain":
+			if fields[0] == "deny" {
+				p.Deny = append(p.Deny, rules...)
+			} else {
+				p.Allow = append(p.Allow, rules...)
+			}
+		case "domain", "deny-domain":
 			d := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(fields[1], "*."), "."))
 			if d == "" || strings.ContainsAny(d, "/:*") {
 				return nil, fmt.Errorf("%s/%s, line %d: %q is not a domain name", stateDir, FileName, n, fields[1])
 			}
-			p.Domains = append(p.Domains, d)
+			if fields[0] == "deny-domain" {
+				p.DenyDomains = append(p.DenyDomains, d)
+			} else {
+				p.Domains = append(p.Domains, d)
+			}
 		default:
-			return nil, fmt.Errorf("%s/%s, line %d: unknown %q (allow, domain)", stateDir, FileName, n, fields[0])
+			return nil, fmt.Errorf("%s/%s, line %d: unknown %q (allow, deny, domain, deny-domain)", stateDir, FileName, n, fields[0])
 		}
 	}
 	return p, sc.Err()
 }
 
-// parseAllow reads 10.0.0.5, 10.0.0.5:8080, [::1]:8080, 192.168.1.0/24,
-// localhost:11434 (127.0.0.1 and ::1).
-func parseAllow(s string) ([]Rule, error) {
+// parseAddress reads 10.0.0.5, 10.0.0.5:8080, [::1]:8080, 192.168.1.0/24,
+// localhost:11434 (127.0.0.1 and ::1), for an allow or a deny line.
+func parseAddress(s string) ([]Rule, error) {
 	if pf, err := netip.ParsePrefix(s); err == nil {
 		return []Rule{{Net: pf.Masked()}}, nil
 	}
@@ -181,13 +200,26 @@ func (p *Policy) Allows(network string, dst netip.AddrPort) bool {
 }
 
 func (p *Policy) allows(network string, dst netip.AddrPort, interfaceAddrs func() ([]net.Addr, error)) bool {
+	// Deny is read first and overrides everything, Open included: an allow
+	// line, a resolved domain, or isolation being off for debugging must not
+	// bring back an address the user has refused. Refusing is never the
+	// unsafe answer, and a compliance rule an environment variable could
+	// defeat would not be one. An invalid address matches no prefix, so
+	// reading this before the validity check below is safe.
+	a := dst.Addr().Unmap().WithZone("")
+	for _, r := range p.Deny {
+		if r.Net.Contains(a) && (r.Port == 0 || r.Port == dst.Port()) {
+			return false
+		}
+	}
+	// Open stays what it is otherwise: isolation off, the network kind and
+	// the address not even examined.
 	if p.Open {
 		return true
 	}
 	if !dst.IsValid() || network != "tcp" && network != "udp" {
 		return false
 	}
-	a := dst.Addr().Unmap().WithZone("")
 	for _, r := range p.Allow {
 		if r.Net.Contains(a) && (r.Port == 0 || r.Port == dst.Port()) {
 			return true
@@ -229,16 +261,30 @@ func offHost(a netip.Addr, interfaceAddrs func() ([]net.Addr, error)) bool {
 // their subdomains only. That includes host.lima.internal and the VM's own
 // name, which then get NXDOMAIN from the resolver.
 func (p *Policy) Name(name string) bool {
+	name = strings.ToLower(strings.TrimSuffix(name, "."))
+	// As for addresses, a refusal wins over Open and over the allowed list.
+	for _, d := range p.DenyDomains {
+		if name == d || strings.HasSuffix(name, "."+d) {
+			return false
+		}
+	}
 	if p.Open || len(p.Domains) == 0 {
 		return true
 	}
-	name = strings.ToLower(strings.TrimSuffix(name, "."))
 	for _, d := range p.Domains {
 		if name == d || strings.HasSuffix(name, "."+d) {
 			return true
 		}
 	}
 	return false
+}
+
+// DecidesNames reports whether the policy has anything to say about names,
+// and so whether the resolvers need its hooks. Either list counts: a policy
+// that only refuses names still has to see them, or its deny-domain lines
+// quietly do nothing.
+func (p *Policy) DecidesNames() bool {
+	return len(p.Domains) > 0 || len(p.DenyDomains) > 0
 }
 
 // Answered records the addresses given for an allowed name: reachable for

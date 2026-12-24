@@ -2360,6 +2360,9 @@ svg {
   color: var(--muted);
   flex: none;
 }
+/* The privileged entry is tinted so it does not read as one more ordinary
+   terminal in a list of three. */
+.terminal-create-menu .terminal-root-item svg { color: var(--danger); }
 .terminal-limit-note {
   margin: 0;
   padding: 6px 10px 8px;

@@ -88,6 +88,11 @@ func (m *terminalManager) startReplacing(input terminalRequest, cmd *exec.Cmd, w
 		title = fmt.Sprintf("Claude %d", m.sequence)
 	} else if kind == "claude-login" {
 		title = "Claude 账号登录"
+	} else if kind == "root" {
+		// Naming it in the tab is the point: a privileged shell should never
+		// be mistaken for one of the ordinary ones in the session list. These
+		// titles are not translated, so this one is language-neutral.
+		title = fmt.Sprintf("root %d", m.sequence)
 	}
 	session := newTerminalSession(file)
 	session.envID = input.sessionEnvID
@@ -587,7 +592,7 @@ func (s *Server) createTerminalLocked(input terminalRequest) (*terminalSession, 
 			return nil, err
 		}
 	}
-	if input.Kind != "" && input.Kind != "shell" && input.Kind != "claude" && input.Kind != "claude-login" {
+	if !validTerminalKind(input.Kind) {
 		return nil, errors.New("终端类型无效")
 	}
 	managed := input.Kind == "claude" || input.Kind == "claude-login"
@@ -958,18 +963,43 @@ func managedClaudeTerminalScript(workspace, command, accountID, subject string, 
 		shellescape.Quote(command) + " bash -lic " + shellescape.Quote(body)
 }
 
-func terminalEnvironment(workspace, terminalID string) string {
-	prefix := "cd " + shellescape.Quote(workspace) + " && exec env TERM=xterm-256color COLORTERM=truecolor WORKBENCH_TERMINAL=1 "
+// The variables a guest PTY needs. The root terminal passes them through
+// `sudo env` rather than inheriting them: the guest keeps sudo's default
+// env_reset, which drops everything not in env_keep, and a shell without TERM
+// renders as a dumb terminal.
+func terminalVariables(terminalID string) string {
+	variables := "TERM=xterm-256color COLORTERM=truecolor WORKBENCH_TERMINAL=1 "
 	if terminalID != "" {
 		// This shell starts a new PTY with its own host-registered identifier.
-		prefix += "TERM_SESSION_ID=" + shellescape.Quote(terminalID) + " "
+		variables += "TERM_SESSION_ID=" + shellescape.Quote(terminalID) + " "
 	}
-	return prefix
+	return variables
+}
+
+func terminalEnvironment(workspace, terminalID string) string {
+	return "cd " + shellescape.Quote(workspace) + " && exec env " + terminalVariables(terminalID)
+}
+
+// The kinds the workbench will start. Naming them in one place keeps an
+// unknown kind from falling through to a default shell.
+func validTerminalKind(kind string) bool {
+	switch kind {
+	case "", "shell", "root", "claude", "claude-login":
+		return true
+	}
+	return false
 }
 
 // The saved command is interpreted only by the guest's interactive shell.
 // Reconnecting a viewer never executes it again; exiting Claude leaves a shell.
 func terminalScript(workspace, kind, command, terminalID string) string {
+	// A root shell for looking at the environment itself: services, packages,
+	// logs. It is privileged inside the guest only. The guest is the sandbox,
+	// so this crosses no boundary the host relies on: the gate still rules the
+	// network and the shares still rule what of the host is reachable.
+	if kind == "root" {
+		return "cd " + shellescape.Quote(workspace) + " && exec sudo env " + terminalVariables(terminalID) + "bash -l"
+	}
 	prefix := terminalEnvironment(workspace, terminalID)
 	if kind != "claude" {
 		if terminalID != "" && (kind == "" || kind == "shell") {

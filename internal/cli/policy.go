@@ -35,8 +35,14 @@ func policyFingerprint(st state.Dir) string {
 		for _, r := range pol.Allow {
 			parts = append(parts, fmt.Sprintf("allow %v %d", r.Net, r.Port))
 		}
+		for _, r := range pol.Deny {
+			parts = append(parts, fmt.Sprintf("deny %v %d", r.Net, r.Port))
+		}
 		for _, d := range pol.Domains {
 			parts = append(parts, "domain "+d)
+		}
+		for _, d := range pol.DenyDomains {
+			parts = append(parts, "deny-domain "+d)
 		}
 	} else {
 		parts = append(parts, "network: "+err.Error())
@@ -73,13 +79,15 @@ func (s *start) notePolicyChange() {
 		s.name, netguard.FileName, guard.FileName)
 }
 
-// warnDomains says, once per start, that the network file's 'domain' lines
-// are experimental.
+// warnDomains says, once per start, that the network file's name-based lines
+// are experimental. It covers deny-domain for the same reason it covers
+// domain: both decide on names, and a guest that already knows the address
+// can still connect to it.
 func warnDomains(st state.Dir, w io.Writer) {
 	if quiet() {
 		return
 	}
-	if pol, err := netguard.Load(string(st)); err == nil && len(pol.Domains) > 0 {
-		fmt.Fprintf(w, "Warning: the 'domain' lines in %s are experimental: do not rely on them alone to confine a VM. AGENT_VM_QUIET=1 hides this.\n", st.Path(netguard.FileName))
+	if pol, err := netguard.Load(string(st)); err == nil && (len(pol.Domains) > 0 || len(pol.DenyDomains) > 0) {
+		fmt.Fprintf(w, "Warning: the name-based lines in %s ('domain', 'deny-domain') are experimental: they decide on names, so do not rely on them alone to confine a VM. Pair them with address lines. AGENT_VM_QUIET=1 hides this.\n", st.Path(netguard.FileName))
 	}
 }

@@ -81,7 +81,7 @@ func Run(args []string) bool {
 		logrus.Fatal(err)
 	}
 	usernet.Outbound = policy.Allows
-	if len(policy.Domains) > 0 {
+	if policy.DecidesNames() {
 		// Both resolvers the guest can reach: the gateway's, which every
 		// query gets whatever the guest's iptables say, and the hostagent's.
 		usernet.Names, usernet.Answered = policy.Name, policy.Answered

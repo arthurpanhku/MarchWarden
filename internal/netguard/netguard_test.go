@@ -154,7 +154,12 @@ func TestForms(t *testing.T) {
 }
 
 func TestLoadErrors(t *testing.T) {
-	for _, line := range []string{"allow", "allow nowhere", "allow 1.2.3.4:0", "deny 1.2.3.4", "domain a/b", "allow 1.2.3.4 5"} {
+	for _, line := range []string{
+		"allow", "allow nowhere", "allow 1.2.3.4:0", "domain a/b", "allow 1.2.3.4 5",
+		// A refusal is parsed like an allow, so it is wrong in the same ways.
+		"deny", "deny nowhere", "deny 1.2.3.4:0", "deny-domain a/b", "deny-domain",
+		"block 1.2.3.4", // still an unknown keyword
+	} {
 		dir := t.TempDir()
 		os.WriteFile(filepath.Join(dir, FileName), []byte(line+"\n"), 0o644)
 		if _, err := Load(dir); err == nil || !strings.Contains(err.Error(), "line 1") {

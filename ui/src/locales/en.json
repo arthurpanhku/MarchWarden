@@ -3748,5 +3748,7 @@
   "直接使用一个出口，或经中转连接最终出口。": "Use an exit directly, or reach the final exit through a relay.",
   "环境实际用来出网的节点（如独立的 SOCKS5 / HTTP / SSH 节点）。": "The node the environment actually leaves on, such as a standalone SOCKS5, HTTP or SSH node.",
   "适合填入服务商提供的独立 SOCKS5 / HTTP / SSH 节点；服务器请填远端 IP 或域名，不要填本机 127.0.0.1。": "For a standalone SOCKS5, HTTP or SSH node from a provider; give the remote IP or host name, not this computer's 127.0.0.1.",
-  "例如：美国出口节点": "For example: an exit node in the United States"
+  "例如：美国出口节点": "For example: an exit node in the United States",
+  "调试终端（root）": "Debug terminal (root)",
+  "以 root 打开客机终端，用于排查环境本身": "Open a guest terminal as root, for looking at the environment itself"
 }

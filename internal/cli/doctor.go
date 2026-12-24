@@ -16,7 +16,6 @@ import (
 
 	limaversion "github.com/lima-vm/lima/v2/pkg/version"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/env"
 	"github.com/arthurpanhku/Warden/internal/guard"
 	"github.com/arthurpanhku/Warden/internal/host"
@@ -27,6 +26,7 @@ import (
 	"github.com/arthurpanhku/Warden/internal/version"
 	"github.com/arthurpanhku/Warden/internal/vm"
 	"github.com/arthurpanhku/Warden/internal/vmname"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 // doctor counts what it finds.
@@ -191,8 +191,14 @@ func (e *app) doctorCmd(ctx context.Context, args []string) int {
 	switch pol, err := netguard.Load(string(e.state)); {
 	case err != nil:
 		d.line("fail", err.Error(), "No VM starts until it is fixed.")
+	case pol.Open && (len(pol.Deny) > 0 || len(pol.DenyDomains) > 0):
+		// Refusals outrank Open, so saying the VMs reach everything would be
+		// wrong here.
+		d.line("warn", "network isolation off (AGENT_VM_UNSAFE_OPEN_NETWORK=1): the VMs reach this machine and its networks, except what "+netguard.FileName+" refuses")
 	case pol.Open:
 		d.line("warn", "network isolation off (AGENT_VM_UNSAFE_OPEN_NETWORK=1): the VMs reach this machine and its networks")
+	case len(pol.Deny) > 0 || len(pol.DenyDomains) > 0:
+		d.line("info", netguard.FileName+": present, with lines that refuse")
 	case len(pol.Allow) > 0 || len(pol.Domains) > 0:
 		d.line("info", netguard.FileName+": present")
 	}

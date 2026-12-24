@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { placeMenu } from "./anchored-menu.mjs";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { TerminalSquare } from "lucide-react";
+import { ShieldAlert, TerminalSquare } from "lucide-react";
 import { AgentIcon } from "./agent-icon";
 import { accountCaption } from "./account-privacy";
 import { InlineSelect } from "./inline-select";
@@ -148,6 +148,10 @@ export function TerminalMenu({ choice, busy, atLimit = false, profiles, usesOffi
       </button>
       <button role="menuitem" disabled={busy || atLimit} onClick={configureCode}>
         <AgentIcon />{tr("Claude 终端")}
+      </button>
+      <button role="menuitem" className="terminal-root-item" disabled={busy || atLimit}
+        onClick={() => onSelect("root")} title={tr("以 root 打开客机终端，用于排查环境本身")}>
+        <ShieldAlert size={16} />{tr("调试终端（root）")}
       </button>
     </div>, document.body,
   );
