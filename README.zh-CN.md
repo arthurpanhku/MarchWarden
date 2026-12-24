@@ -138,6 +138,26 @@ Warden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，定位�
 [环境说明](docs/guide/guest-systems.md) ·
 [常见问题](docs/troubleshooting.md)
 
+## 吉祥物
+
+<div align="center">
+<img src="assets/warden-mascot-portrait.jpg" alt="薇登，Warden 的拟人形象：绿发少女，米白衬衫，发饰、领口缎带扣与手中账册封面上都是 Warden 标志，腰间挂着一把钥匙" width="260" />
+</div>
+
+**薇登** —— 名字就是 Warden 的音译。
+
+她守的是那道闸口，而这就是全部工作：发饰、领口的缎带扣、手里那本账册的封面，
+三处都是项目的标志，钥匙就挂在伸手可及的地方。账册才是重点——门禁不只是做判断，
+它还把判断本身记下来。
+
+<div align="center">
+<img src="assets/warden-mascot-sheet.jpg" alt="薇登的全身设定图，以及三枚 Q 版状态：检查进行中举起标志、通过后在报告上盖章、不通过时举手拦下并显示拒绝盾牌" width="680" />
+</div>
+
+右边三枚小图就是门禁的三个状态：**检查中**、报告签发后的**放行**，以及没通过时的**关闭**。
+
+两张插画由图像模型生成，作为本项目自己的角色素材；其中的标志、配色与道具都来自 Warden。
+
 ## 许可与来源
 
 MIT，见 [LICENSE](LICENSE)。Warden 派生自

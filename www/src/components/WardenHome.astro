@@ -4,7 +4,8 @@ import GoogleAnalytics from './GoogleAnalytics.astro';
 import '../styles/warden.css';
 import { wardenCopy, languages, type WardenLocale } from '../i18n/warden';
 import releaseData from '../data/release.json';
-import art from '../../../assets/warden-logo.svg';
+import { Image } from 'astro:assets';
+import art from '../../../assets/warden-mascot-portrait.jpg';
 interface Props { locale: WardenLocale }
 const { locale } = Astro.props;
 const c = wardenCopy[locale];
@@ -80,7 +81,7 @@ const canonical = new URL(pathFor(locale), Astro.site);
   <main id="main">
     <section class="story-hero wrap">
       <div class="story-copy"><span class="eyebrow"><span class="seed"></span>WARDEN{published.version && ` · v${published.version}`}</span><h1>{c.hero}{c.heroAccent && <><br /><em>{c.heroAccent}</em></>}</h1><p class="tagline">{c.tagline}</p><p class="hero-intro">{c.intro}</p><a class="button" href="#download" data-download-open aria-haspopup="dialog">{c.downloadLabel} ↓</a><a class="text-link ask-link" lang="zh-CN" href={base+"ask/"}>使用答疑 →</a><span class="requirements" dir="ltr">{c.requirements}</span></div>
-      <figure class="character"><img src={art.src} width={art.width} height={art.height} alt={c.artAlt} fetchpriority="high" /></figure>
+      <figure class="character"><Image src={art} widths={[420, 640, 864]} sizes="(max-width: 860px) 92vw, 480px" alt={c.artAlt} loading="eager" fetchpriority="high" /></figure>
     </section>
     <section id="philosophy" class="philosophy wrap" aria-labelledby="philosophy-title">
       <h2 id="philosophy-title">{c.philosophyTitle}</h2>

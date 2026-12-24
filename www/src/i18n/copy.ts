@@ -37,7 +37,7 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
     tagline: 'An open-source, auditable environment for running AI agents under network control.',
     intro:
       'An agent reads your repository, installs packages, runs commands and fetches pages. Any of those can carry an instruction you did not write — and the agent acts on it with the permissions and the network you gave it.',
-    requirements: 'macOS · Windows · Linux', artAlt: 'Warden',
+    requirements: 'macOS · Windows · Linux', artAlt: 'The Warden mascot, in front of a boundary with a single gate',
     philosophyTitle: 'Three ideas',
     philosophyLead:
       'Isolation alone does not fix this. The damaging cases happen through access the agent was supposed to have, so a domain allowlist does not stop them either: github.com has to be on the list.',
@@ -126,7 +126,7 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
     tagline: '开源、可审计、在网络管控下运行 AI 代理的环境。',
     intro:
       '代理会读你的仓库、装依赖、执行命令、抓取网页。其中任何一步都可能夹带一条不是你写的指令——而代理会带着你给它的权限和网络去执行。',
-    requirements: 'macOS · Windows · Linux', artAlt: 'Warden',
+    requirements: 'macOS · Windows · Linux', artAlt: '薇登：Warden 的拟人形象，身后是只留一道闸口的边界',
     philosophyTitle: '三个想法',
     philosophyLead:
       '光靠隔离解决不了。真正造成损害的情形，走的恰恰是代理本该拥有的访问权，所以域名白名单也拦不住——github.com 必须在名单上。',

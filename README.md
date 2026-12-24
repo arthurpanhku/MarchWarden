@@ -161,6 +161,29 @@ measured, and the judgements that were corrected along the way.
 [Guest environment](docs/guide/guest-systems.md) ·
 [Troubleshooting](docs/troubleshooting.md)
 
+## Mascot
+
+<div align="center">
+<img src="assets/warden-mascot-portrait.jpg" alt="薇登, the Warden mascot: a green-haired young woman in a cream blouse, the Warden mark on her hair clip, her ribbon brooch and the cover of the ledger she is holding, with a key on a chain at her waist" width="260" />
+</div>
+
+**薇登** (Wēidēng) — the name is just "Warden" said in Chinese.
+
+She keeps the gate, which is the whole job: the mark appears on her clip, on the
+ribbon at her throat and on the ledger she carries, and the key hangs where she can
+reach it. The ledger is the point — the gate does not only decide, it writes down
+what it decided.
+
+<div align="center">
+<img src="assets/warden-mascot-sheet.jpg" alt="Full-body reference for 薇登 and three chibi poses: holding up the Warden mark while a check runs, stamping a report once it passes, and a raised palm with a blocked shield when it does not" width="680" />
+</div>
+
+The three small poses are the gate's three states: **checking**, **open** once the
+report is signed, and **closed** when it is not.
+
+The two illustrations were produced with an image model and are the project's own
+character material; the marks, colours and props are Warden's.
+
 ## License and attribution
 
 MIT — see [LICENSE](LICENSE). Warden derives from
