@@ -53,8 +53,8 @@ const sources = [
   },
   {
     id: "home",
-    name: "住宅出口",
-    nodes: [{ id: "exit1", name: "美国住宅" }],
+    name: "固定出口",
+    nodes: [{ id: "exit1", name: "美国出口" }],
   },
 ];
 const usableIDs = new Set(["hk1", "hk2", "jp1", "exit1"]);
@@ -192,7 +192,7 @@ test("a node with an unresolved dialer needs a preceding relay", () => {
 });
 
 test("rejected update of the applied exit's source is reported with the route (#1574)", () => {
-  const error = `订阅更新移除或跳过了当前出口或中转节点 "美国住宅"：节点未包含在更新中；原配置已保留，请先应用其他节点再更新`;
+  const error = `订阅更新移除或跳过了当前出口或中转节点 "美国出口"：节点未包含在更新中；原配置已保留，请先应用其他节点再更新`;
   const failing = sources.map((source) => (source.id === "home" ? { ...source, error } : { ...source, error: "下载失败" }));
   assert.deepEqual(
     appliedRouteSourceErrors({ sources: failing, selected: "exit1" }).map((source) => source.error),

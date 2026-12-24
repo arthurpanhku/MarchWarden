@@ -35,7 +35,7 @@ macOS、Windows 和 Linux 上统一运行同一个轻量化 Debian 13 环境，�
 | 把安装、配置与排障交给自己的 Agent | [让 Agent 配置 Warden](agent.md) |
 | 安装应用、换盘、准备本机虚拟化 | [安装与首次启动](installation.md) |
 | 了解环境的要求、内容、空间占用和旧环境的处理 | [Debian 环境](guest-systems.md) |
-| 导入订阅、连接住宅代理、设置出口规则 | [网络与代理](network.md) |
+| 导入订阅、经中转连接出口、设置出口规则 | [网络与代理](network.md) |
 | 打开项目、启动 Claude 终端、传文件与截图 | [项目、终端与文件](workbench.md) |
 | 在本机项目目录使用 `warden claude` 或按名称选择账号，传入 Claude Code 参数、管道或恢复会话 | [本机终端命令与示例](workbench.md#在本机终端使用-claude-code) |
 | 添加多个订阅、为会话指定账号 | [多账号](accounts.md) |

@@ -284,7 +284,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
             );
           } else if (inChainIntent && totalUsable < 2) {
             setNotice(
-              tr("已导入 {0} 个节点。请再添加一个来源（如住宅 IP 出口），即可配对中转与出口。", importedSource.nodes.length),
+              tr("已导入 {0} 个节点。请再添加一个来源作为最终出口，即可配对中转与出口。", importedSource.nodes.length),
             );
           } else if (inChainIntent) {
             setNotice(
@@ -912,10 +912,10 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
       </p>
       <div className="proxy-help-callout">
         <strong>{tr("如何区分单节点与链式代理？")}</strong>
-        <p>{tr("单节点适合能直接连上的海外节点；如果你的住宅 IP、家宽或独享节点需要通过机场或中转机才能连上，请选择「链式代理」：")}</p>
+        <p>{tr("单节点适合本机能直接连上的节点；如果最终出口本机连不上，需要先经另一个节点中转，请选择「链式代理」：")}</p>
         <ul>
           <li>{tr("第 1 跳（中转代理）：选本机能直接连上的节点（如机场订阅或 Clash 里的日常节点），负责把流量转发出去。也可以切为「自动切换组」，中转断线时自动切到同组可用节点，最终出口 IP 始终不变。")}</li>
-          <li>{tr("第 2 跳（最终出口）：选你想让 Claude 和目标网站看到的节点（如静态住宅 IP、独立 SOCKS5/HTTP/SSH 节点）。两个节点可以来自不同来源。")}</li>
+          <li>{tr("第 2 跳（最终出口）：选环境实际用来出网的节点（如独立的 SOCKS5 / HTTP / SSH 节点）。两个节点可以来自不同来源。")}</li>
         </ul>
       </div>
       <ol className="proxy-help-steps">
@@ -937,7 +937,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
         <li>
           <strong>{tr("选择节点并启用")}</strong>
           <p>
-            {tr("导入完成后切到「节点」，选择最终出口，再点击「应用代理」。住宅代理无法从国内连接时，选择「链式代理」，在它前面添加可连接的中转节点；节点可以来自不同订阅。首次启用时若环境正在运行，需要重启；后续切换只重建网络连接。")}
+            {tr("导入完成后切到「节点」，选择最终出口，再点击「应用代理」。最终出口本机连不上时，选择「链式代理」，在它前面添加能连上的中转节点；节点可以来自不同订阅。首次启用时若环境正在运行，需要重启；后续切换只重建网络连接。")}
           </p>
         </li>
         <li>
@@ -1085,7 +1085,6 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
           <div className="proxy-scenario-card-top">
             <span className="proxy-scenario-title-wrap">
               <strong>{tr("中转代理 + 出口节点")}</strong>
-              <em className="proxy-scenario-tag">{tr("住宅 IP 推荐")}</em>
             </span>
             <span className="proxy-scenario-check" aria-hidden="true">
               {effectiveChain && <Check size={12} />}
@@ -1100,7 +1099,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
             <ArrowRight size={12} />
             <span>{tr("目标网站")}</span>
           </div>
-          <p>{tr("住宅或家宽等出口无法直连时使用：第 1 跳选本机能连上的中转（支持自动切换组），第 2 跳锁定最终出口，网站只看到出口 IP。")}</p>
+          <p>{tr("最终出口本机无法直连时使用：第 1 跳选本机能连上的中转（支持自动切换组），第 2 跳锁定最终出口。")}</p>
         </button>
       </div>
     </section>
@@ -1301,7 +1300,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                       ? effectiveChain
                         ? tr("按「本机 → 中转 → 出口 → 目标网站」顺序选择；节点可以来自不同来源。")
                         : tr("从下方列表或下拉框选 1 个节点作为出口，点击「应用代理」后即可开始安装。")
-                      : tr("直接使用一个出口，或经中转连接住宅代理。")}
+                      : tr("直接使用一个出口，或经中转连接最终出口。")}
                   </p>
                 </div>
                 {!initializing && (
@@ -1839,7 +1838,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                     </div>
                     <div className="proxy-role-primer-item">
                       <span className="proxy-hop-role-tag is-exit">2 · {tr("出口节点")}</span>
-                      <p>{tr("目标网站看到的最终 IP（如住宅 SOCKS5/HTTP/SSH 节点）。")}</p>
+                      <p>{tr("环境实际用来出网的节点（如独立的 SOCKS5 / HTTP / SSH 节点）。")}</p>
                     </div>
                   </div>
                 )}
@@ -2247,7 +2246,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                   {initializing && (
                     <p className="proxy-manual-tip">
                       <Info size={14} aria-hidden="true" />
-                      <span>{tr("适合填入服务商提供的独立 SOCKS5 / HTTP / SSH 节点（如静态住宅 IP）；服务器请填远端 IP 或域名，不要填本机 127.0.0.1。")}</span>
+                      <span>{tr("适合填入服务商提供的独立 SOCKS5 / HTTP / SSH 节点；服务器请填远端 IP 或域名，不要填本机 127.0.0.1。")}</span>
                     </p>
                   )}
                   <div className="field-row">
@@ -2255,7 +2254,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                       {tr("节点名称")}
                       <input
                         value={manual.name}
-                        placeholder={initializing ? tr("例如：美国住宅出口") : undefined}
+                        placeholder={initializing ? tr("例如：美国出口节点") : undefined}
                         onChange={(e) =>
                           setManual({ ...manual, name: e.target.value })
                         }
