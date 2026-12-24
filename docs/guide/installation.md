@@ -7,7 +7,7 @@ keywords: 下载 安装 环境 macOS Windows Linux Debian Apple Silicon WHPX KVM
 ---
 ## 选择安装包
 
-从[官网下载区](https://arthurpanhku.me/Warden/#download)选择平台。公开附件、签名和校验文件以 [GitHub Releases](https://github.com/arthurpanhku/MarchWarden/releases)为准。源码压缩包用于开发，不能直接安装。
+从[官网下载区](https://marchwarden.arthurpanhku.me/#download)选择平台。公开附件、签名和校验文件以 [GitHub Releases](https://github.com/arthurpanhku/MarchWarden/releases)为准。源码压缩包用于开发，不能直接安装。
 
 | 平台 | 要求与安装方式 |
 | --- | --- |

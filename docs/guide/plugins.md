@@ -97,7 +97,7 @@ Marchwarden 的核心路线是把有风险的运行外壳（Claude Code、Claude
 
 ## 常见插件示例
 
-可以在[官网插件市场](https://arthurpanhku.me/Warden/plugins/)在线浏览全部插件、权限声明与 SHA-256 校验值，或在 [warden-plugins](https://github.com/Lee-xeo/cage-plugins) 仓库查看源码。代表性插件包括：
+可以在[官网插件市场](https://marchwarden.arthurpanhku.me/plugins/)在线浏览全部插件、权限声明与 SHA-256 校验值，或在 [warden-plugins](https://github.com/Lee-xeo/cage-plugins) 仓库查看源码。代表性插件包括：
 
 - **`desktop-control`**（主机插件）：查看屏幕并控制本机键鼠，声明 `screen` 和 `input` 权限。
 - **`blender`**（主机插件）：连接并操作本机正在运行的 Blender（基于 `ahujasid/blender-mcp`）。

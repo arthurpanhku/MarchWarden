@@ -8,7 +8,7 @@ keywords: Agent CLI JSON 自动化 配置 接口 安装 诊断 修复 capabiliti
 
 你可以把下面这段话交给自己的 Agent，让它根据你的目标准备 Marchwarden。你只需提供自己的代理来源、选择工作环境，并在操作系统要求时完成授权。Marchwarden 账户密码、Claude 登录、许可证确认和项目共享范围由你决定。
 
-> 请阅读 https://arthurpanhku.me/Warden/agent.md ，协助我安装、配置并验证 Marchwarden。先在本平台默认位置查找已安装的 Marchwarden CLI 并运行 `agent capabilities`；没有可用 CLI 时，再使用官方 Release 安装包，安装后重新探测。从源码构建前先征得我的同意。完成后告诉我环境是否就绪、网络是否通过检查，以及还需要我完成什么。保留所有现有账户、项目和虚拟机数据。
+> 请阅读 https://marchwarden.arthurpanhku.me/agent.md ，协助我安装、配置并验证 Marchwarden。先在本平台默认位置查找已安装的 Marchwarden CLI 并运行 `agent capabilities`；没有可用 CLI 时，再使用官方 Release 安装包，安装后重新探测。从源码构建前先征得我的同意。完成后告诉我环境是否就绪、网络是否通过检查，以及还需要我完成什么。保留所有现有账户、项目和虚拟机数据。
 
 `warden agent` 在 v0.1.7 系列（自 v0.1.7-rc.1 起）引入；其中 Windows 官方安装包 0.2.5 已单独验证过，`warden agent capabilities` 会返回 `protocol: 1` 和 `status: completed`。本页按当前源码编写，所以较早的构建可能缺少后文提到的操作或字段。所装 CLI 的 `agent capabilities` 返回的 `protocol` 和 `data.operations` 在各平台和各版本上都是判断依据，不要只看版本字符串就推断某项接口存在或不存在。
 
@@ -41,7 +41,7 @@ macOS/Linux 也可先获取 `/warden-install.sh` 再运行，参数与下载助�
 
 ```sh
 curl --proto '=https' --proto-redir '=https' -fL \
-  https://arthurpanhku.me/Warden/agent-bootstrap.mjs -o agent-bootstrap.mjs
+  https://marchwarden.arthurpanhku.me/agent-bootstrap.mjs -o agent-bootstrap.mjs
 node agent-bootstrap.mjs plan --platform darwin-arm64
 node agent-bootstrap.mjs download --platform darwin-arm64 \
   --version v0.1.6-alpha-preview --destination /absolute/path/downloads

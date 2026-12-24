@@ -11,7 +11,7 @@ const run = promisify(execFile);
 // unfamiliar words to Claude and must never see the user's arguments.
 const cliFloor = '0.2.2-0';
 const updateUsage = 'Usage: warden update [--check] [--yes]';
-const installationGuide = 'https://arthurpanhku.me/Warden/docs/installation/';
+const installationGuide = 'https://marchwarden.arthurpanhku.me/docs/installation/';
 // These commands were already handled by Marchwarden in the first 0.2.2 previews.
 // Other first words may be account names and must never reach their Claude fallback.
 const legacyManagement = new Set([

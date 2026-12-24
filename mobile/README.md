@@ -2,7 +2,7 @@
 
 手机 Marchwarden 是远程客户端。点首页中央的「连接电脑」，用二维码或配对码连接主机，即可查看项目、接续 Claude Code 会话和处理工具审批。配对后还可在手机上操作主机里的浏览器和 Claude Desktop。代理、时区和语言在远程主机的 Marchwarden 中设置。右上角的设置提供主题和电脑连接选项。
 
-Android arm64 APK 可从[官网下载入口](https://arthurpanhku.me/Warden/#download)获取，支持 Android 8.0+。iOS 17+ 设备版由用户通过 Xcode 在本地构建并签名安装。
+Android arm64 APK 可从[官网下载入口](https://marchwarden.arthurpanhku.me/#download)获取，支持 Android 8.0+。iOS 17+ 设备版由用户通过 Xcode 在本地构建并签名安装。
 
 Android 界面支持简体中文和俄语，默认跟随系统语言。Android 13 及以上也可在系统的应用语言设置中单独为 Marchwarden 选择语言。手机的界面语言只影响本机显示。
 
