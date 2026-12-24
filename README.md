@@ -179,7 +179,10 @@ measured, and the judgements that were corrected along the way.
 <img src="assets/warden-mascot-portrait.jpg" alt="薇登, the MarchWarden mascot: a green-haired young woman in a cream blouse, the MarchWarden mark on her hair clip, her ribbon brooch and the cover of the ledger she is holding, with a key on a chain at her waist" width="260" />
 </div>
 
-**薇登** (Wēidēng) — the *-warden* half of the name, said in Chinese.
+**薇登** (Wēidēng) — the *-warden* half of the name, said in Chinese. In Chinese the
+project is 关令 (guān lìng), the office of the officer who keeps a mountain pass; 薇登 is
+the person who holds it. The officer at the Hangu Pass would not let Laozi through until
+he left something behind, which is the same bargain this gate drives.
 
 She keeps the gate, which is the whole job: the mark appears on her clip, on the
 ribbon at her throat and on the ledger she carries, and the key hangs where she can

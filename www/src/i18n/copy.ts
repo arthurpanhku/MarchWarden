@@ -10,7 +10,7 @@
 type Pair = readonly [string, string];
 
 export type SiteCopy = {
-  title: string; description: string; home: string; navLabel: string; start: string; boundary: string;
+  title: string; description: string; brand: string; home: string; navLabel: string; start: string; boundary: string;
   hero: string; heroAccent: string; tagline: string; intro: string; requirements: string; artAlt: string;
   philosophyTitle: string; philosophyLead: string; philosophyPremises: Pair[]; philosophyGoals: Pair[];
   why: string; whyText: string; whyNote: string; keyFeatures: string[];
@@ -36,7 +36,7 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
     title: 'MarchWarden — an auditable environment for running AI agents under network control',
     description:
       'MarchWarden runs an AI coding agent in a Debian environment on your own machine and takes over the one thing isolation leaves open: where its traffic may go, and whether you can prove afterwards what left.',
-    home: 'MarchWarden', navLabel: 'Site', start: 'Install', boundary: 'Know these boundaries',
+    brand: 'MarchWarden', home: 'MarchWarden', navLabel: 'Site', start: 'Install', boundary: 'Know these boundaries',
     hero: 'Let the agent run.', heroAccent: 'Keep the receipts.',
     tagline: 'An open-source, auditable environment for running AI agents under network control.',
     intro:
@@ -123,10 +123,10 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       'MarchWarden is an independent community project. It is not affiliated with, endorsed by, or sponsored by Anthropic.',
   },
   zh: {
-    title: 'MarchWarden — 在网络管控下运行 AI 代理的可审计环境',
+    title: 'MarchWarden 关令 — 在网络管控下运行 AI 代理的可审计环境',
     description:
-      'MarchWarden 在你自己的电脑上用一套 Debian 环境运行 AI 编码代理，并接管隔离本身解决不了的那件事：它的流量可以去哪里，以及事后能不能证明走出去的是什么。',
-    home: 'MarchWarden', navLabel: '站内导航', start: '安装', boundary: '请先了解这些边界',
+      'MarchWarden（中文名「关令」，守关的职司）在你自己的电脑上用一套 Debian 环境运行 AI 编码代理，并接管隔离本身解决不了的那件事：它的流量可以去哪里，以及事后能不能证明走出去的是什么。',
+    brand: 'MarchWarden 关令', home: 'MarchWarden 关令', navLabel: '站内导航', start: '安装', boundary: '请先了解这些边界',
     hero: '放手让代理跑。', heroAccent: '留下可查的凭据。',
     tagline: '开源、可审计、在网络管控下运行 AI 代理的环境。',
     intro:
