@@ -55,8 +55,10 @@ for (const code of codes) {
   const file = path.join(dist, code === defaultCode ? '' : code, 'index.html');
   assert.ok(fs.existsSync(file), `${code}: the locale route was not emitted`);
   const html = fs.readFileSync(file, 'utf8');
-  const picker = html.match(/<details\b[^>]*id="site-language"[^>]*>([\s\S]*?)<\/details>/)?.[1];
-  assert.ok(picker, `${code}: missing language picker`);
+  // The header offers every maintained language as a plain link, so the switch
+  // works with no JavaScript and needs no popup.
+  const picker = html.match(/<div\b[^>]*class="lang-toggle"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(picker, `${code}: missing language toggle`);
   const options = [...picker.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(options, codes.map(routeFor), `${code}: incorrect language destinations`);
   assert.equal([...picker.matchAll(/aria-current="page"/g)].length, 1, `${code}: current language must be marked once`);

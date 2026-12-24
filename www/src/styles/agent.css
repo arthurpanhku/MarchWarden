@@ -6,15 +6,15 @@
     "PingFang SC",
     "Microsoft YaHei",
     sans-serif;
-  color: #302e2a;
-  background: #fbfaf7;
+  color: #2b2e2d;
+  background: #f8faf9;
   font-synthesis: none;
-  --ink: #302e2a;
-  --muted: #736e65;
-  --line: #e3dfd6;
-  --accent: #a6482d;
-  --accent-soft: #f7e8df;
-  --rail: #f1efe8;
+  --ink: #2b2e2d;
+  --muted: #68706d;
+  --line: #d9e0dd;
+  --accent: #0f7a57;
+  --accent-soft: #e5f1ed;
+  --rail: #eaefed;
 }
 * {
   box-sizing: border-box;
@@ -104,18 +104,18 @@ button {
   gap: 10px;
   margin: 38px 0 32px;
   padding: 11px 13px;
-  border: 1px solid #d6cfc4;
+  border: 1px solid #c9d2ce;
   border-radius: 9px;
-  background: #fcfbf7;
+  background: #f8fbfa;
   font-size: 14px;
   font-weight: 550;
   text-align: left;
-  box-shadow: 0 1px 2px #39250d08;
+  box-shadow: 0 1px 2px #182e2608;
 }
 .new svg:last-child,
 .rail-foot svg:last-child {
   margin-left: auto;
-  color: #827b70;
+  color: #747e7a;
 }
 .rail-label {
   font-size: 12px;
@@ -134,7 +134,7 @@ button {
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
-  color: #6b6259;
+  color: #5e6663;
   font-size: 13px;
 }
 .history-item span {
@@ -143,17 +143,17 @@ button {
   white-space: nowrap;
 }
 .history-item[aria-current="true"] {
-  background: #e7e2d8;
-  color: #473b31;
+  background: #dce3e0;
+  color: #37423d;
 }
 .history-item:hover,
 .rail-foot a:hover {
-  background: #e9e5dc;
+  background: #dfe6e3;
 }
 .rail-foot {
   margin-top: auto;
   padding-top: 14px;
-  border-top: 1px solid #dcd7ce;
+  border-top: 1px solid #d2d8d6;
 }
 .rail-foot a {
   display: flex;
@@ -169,7 +169,7 @@ button {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #fcfbf8;
+  background: #f9fbfa;
 }
 .topbar {
   height: 64px;
@@ -232,13 +232,13 @@ button {
 .portrait {
   width: 78px;
   height: 78px;
-  background: #e2cab3;
-  border: 3px solid #fffdf8;
-  outline: 1px solid #ddc7ae;
+  background: #bfd6ce;
+  border: 3px solid #fafdfc;
+  outline: 1px solid #bad1c9;
   border-radius: 23px;
   overflow: hidden;
   transform: rotate(-3deg);
-  box-shadow: 1px 4px 0 #dcbda24a;
+  box-shadow: 1px 4px 0 #b0cec34a;
 }
 .portrait img {
   width: 100%;
@@ -267,16 +267,16 @@ button {
   flex: none;
 }
 #ask {
-  border: 1px solid #d9d1c5;
+  border: 1px solid #cad4d0;
   border-radius: 19px;
   padding: 16px 16px 11px;
-  background: #fffefa;
+  background: #fbfefd;
   box-shadow:
-    0 5px 18px #5843230a,
-    0 1px 3px #58432308;
+    0 5px 18px #304b410a,
+    0 1px 3px #304b4108;
 }
 #ask:focus-within {
-  border-color: #bca99a;
+  border-color: #a3b4ad;
 }
 #ask.dragging {
   outline: 2px dashed var(--accent);
@@ -296,7 +296,7 @@ textarea#question {
   line-height: 1.55;
 }
 textarea::placeholder {
-  color: #918b81;
+  color: #858d8a;
 }
 .toolbar,
 .toolbar > div {
@@ -320,7 +320,7 @@ textarea::placeholder {
 .tool {
   padding: 7px 9px;
   border-radius: 7px;
-  color: #6c665d;
+  color: #616866;
 }
 .tool[aria-pressed="true"] {
   color: var(--accent);
@@ -329,7 +329,7 @@ textarea::placeholder {
 .tool:hover,
 .shortcuts button:hover,
 .icon:hover {
-  background: #ede8df;
+  background: #e3eae7;
 }
 .send {
   background: var(--accent);
@@ -341,8 +341,8 @@ textarea::placeholder {
   place-items: center;
 }
 .send:disabled {
-  background: #e9dfd5;
-  color: #9c897b;
+  background: #dae4e0;
+  color: #83948e;
 }
 .shortcuts {
   display: flex;
@@ -354,11 +354,11 @@ textarea::placeholder {
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 8px 13px;
-  background: #f9f7f2;
-  color: #645d51;
+  background: #f4f7f6;
+  color: #565f5c;
 }
 .shortcuts svg {
-  color: #8d7259;
+  color: #668076;
 }
 .privacy {
   padding: 8px 14px 12px;
@@ -375,7 +375,7 @@ textarea::placeholder {
   text-underline-offset: 2px;
 }
 #status {
-  color: #8c4129;
+  color: #0a5c42;
   font-size: 13px;
   margin: 8px 3px 0;
 }
@@ -398,7 +398,7 @@ button[data-tip] {
 }
 button[data-tip]:is(:hover, :focus-visible)::after {
   content: attr(data-tip);
-  background: #39332e;
+  background: #313634;
   color: white;
   font-size: 11px;
   position: absolute;
@@ -473,8 +473,8 @@ button[data-tip]:is(:hover, :focus-visible)::after {
   margin: 0 0 22px;
 }
 .bubble {
-  background: #eee8de;
-  color: #382e25;
+  background: #e2eae7;
+  color: #2a3330;
   max-width: 85%;
   padding: 11px 16px;
   border-radius: 17px 17px 4px 17px;
@@ -527,7 +527,7 @@ button[data-tip]:is(:hover, :focus-visible)::after {
   overflow: auto;
   padding: 12px;
   border-radius: 8px;
-  background: #eeeae3;
+  background: #e6ebe9;
 }
 .answer code {
   font-size: 0.88em;
@@ -553,7 +553,7 @@ button[data-tip]:is(:hover, :focus-visible)::after {
   font-size: 12px;
   text-align: left;
   padding: 5px 8px;
-  background: #f5efe6;
+  background: #eaf1ee;
   border-radius: 6px;
 }
 .turn-tools button,
@@ -574,7 +574,7 @@ button[data-tip]:is(:hover, :focus-visible)::after {
 .progress::before {
   content: "";
   display: inline-block;
-  background: #bd7151;
+  background: #2f9b74;
   border-radius: 50%;
   width: 7px;
   height: 7px;
@@ -591,7 +591,7 @@ button[data-tip]:is(:hover, :focus-visible)::after {
   border-radius: 12px;
   padding: 15px;
   margin-top: 12px;
-  background: #fffefa;
+  background: #fbfefd;
 }
 .issue h3 {
   margin: 0 0 9px;
@@ -645,13 +645,13 @@ dialog {
   max-height: 100dvh;
   border: 0;
   border-left: 1px solid var(--line);
-  background: #fcfbf7;
+  background: #f8fbfa;
   color: var(--ink);
   padding: 20px 24px;
-  box-shadow: -8px 0 35px #3023150f;
+  box-shadow: -8px 0 35px #1c29240f;
 }
 dialog::backdrop {
-  background: #2d231f38;
+  background: #23292738;
 }
 dialog header,
 dialog header span,
@@ -700,7 +700,7 @@ dialog header {
     display: block;
     position: fixed;
     inset: 0;
-    background: #30251d50;
+    background: #222b2850;
     z-index: 11;
   }
   .menu {
@@ -793,7 +793,7 @@ dialog header {
   border-radius: 8px;
 }
 .history-row:has([aria-current="true"]) {
-  background: #e7e2d8;
+  background: #dce3e0;
 }
 .history-row .history-item {
   flex: 1;
@@ -814,7 +814,7 @@ dialog header {
 .history-action:hover,
 .history-action:focus-visible {
   color: var(--accent);
-  background: #dfd5c9;
+  background: #cedad5;
 }
 @media (hover: hover) {
   .history-action {
@@ -895,7 +895,7 @@ dialog header {
 .log-attachment,
 .sent-log {
   padding: 8px 10px;
-  background: #f5f1e9;
+  background: #ecf2f0;
   border: 1px solid var(--line);
   border-radius: 9px;
   font-size: 13px;

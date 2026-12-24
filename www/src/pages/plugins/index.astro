@@ -47,20 +47,22 @@ const description =
   <meta property="og:url" content={canonical} />
 </head>
 <body class="market-page">
-  <header class="nav wrap market-header">
-    <a class="brand" href={base} aria-label="Warden">
-      <img src={`${base}warden-icon.svg`} width="36" height="36" alt="" />
-      <span>Warden</span>
-    </a>
-    <nav aria-label="网站导航">
-      <a href={`${base}ask/`}>使用答疑</a>
-      <a href={`${base}plugins/`} aria-current="page">插件市场</a>
-      <a href={`${base}docs/`}>使用文档</a>
-      <a href={base}>官网首页</a>
-      <a href={MARKET_REPO_URL} target="_blank" rel="noopener noreferrer">warden-plugins ↗</a>
-      <a class="nav-download" href={`${base}#download`}>下载应用 ↓</a>
-    </nav>
-  </header>
+  <div class="site-header">
+    <header class="nav wrap market-header">
+      <a class="brand" href={base} aria-label="Warden">
+        <img src={`${base}warden-icon.svg`} width="36" height="36" alt="" />
+        <span>Warden</span>
+      </a>
+      <nav aria-label="网站导航">
+        <a href={`${base}ask/`}>使用答疑</a>
+        <a href={`${base}plugins/`} aria-current="page">插件市场</a>
+        <a href={`${base}docs/`}>使用文档</a>
+        <a href={base}>官网首页</a>
+        <a href={MARKET_REPO_URL} target="_blank" rel="noopener noreferrer">warden-plugins ↗</a>
+        <a class="nav-download" href={`${base}#download`}>下载应用 ↓</a>
+      </nav>
+    </header>
+  </div>
 
   <main id="main">
     <section class="pm-hero-band">
