@@ -73,14 +73,22 @@ agent 通过一座 MCP 桥访问你的电脑：桥跑在宿主侧，只监听 lo
 macOS 14+（Apple Silicon 与 Intel）· Windows 10 22H2 / 11 x64 · Debian 12 /
 Ubuntu 22.04 / 24.04 x86_64。暂不支持 Windows ARM64。
 
-从源码构建——工作台构建需要 [`uv`](https://docs.astral.sh/uv/)：
+在 macOS 上自己构建——一行命令，从零到一个能打开的应用：
 
 ```bash
-make
+git clone https://github.com/arthurpanhku/Warden.git && cd Warden && bash scripts/build-app.sh --install
 ```
 
+它会把 `Warden.app` 装到 `~/Applications`。构建用的是 adhoc 签名，而本地构建的应用
+不带隔离属性，因此**不需要任何开发者证书就能打开**——这恰好是本项目目前缺的东西。
+需要 Go 1.26、Node.js ^20.19 || >=22.12、[`uv`](https://docs.astral.sh/uv/) 和 Xcode
+命令行工具；脚本会逐项检查并指出缺哪个。
+
+Linux 上执行 `bash scripts/build-linux.sh`，Windows 上执行
+`pwsh -File scripts/build-windows.ps1`。单独的 `make` 只构建 `warden` 命令行：
+
 ```bash
-warden init && warden up
+make && warden init && warden up
 ```
 
 配置在 `~/.warden/config.json`，可用 `WARDEN_CONFIG` 覆盖。直接运行 `warden` 查看命令总览。

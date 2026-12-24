@@ -84,14 +84,23 @@ immediately and drops connections in flight.
 macOS 14+ (Apple Silicon and Intel) · Windows 10 22H2 / 11 x64 · Debian 12 /
 Ubuntu 22.04 / 24.04 x86_64. Windows ARM64 is not supported.
 
-Build from source — the workbench build needs [`uv`](https://docs.astral.sh/uv/):
+Build it yourself on macOS — one line, from nothing to an app you can open:
 
 ```bash
-make
+git clone https://github.com/arthurpanhku/Warden.git && cd Warden && bash scripts/build-app.sh --install
 ```
 
+That installs `Warden.app` into `~/Applications`. The build signs it ad hoc, and a locally
+built app carries no quarantine attribute, so it opens without any developer certificate —
+the thing this project does not have yet. Needs Go 1.26, Node.js ^20.19 || >=22.12,
+[`uv`](https://docs.astral.sh/uv/) and the Xcode command line tools; the script checks for
+each and says what is missing.
+
+On Linux run `bash scripts/build-linux.sh`, on Windows `pwsh -File scripts/build-windows.ps1`.
+`make` on its own builds only the `warden` CLI:
+
 ```bash
-warden init && warden up
+make && warden init && warden up
 ```
 
 Configuration lives at `~/.warden/config.json`; override it with `WARDEN_CONFIG`.

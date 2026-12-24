@@ -884,6 +884,10 @@ figure { margin: 0; }
 .quick-start { max-width: 950px; padding-bottom: 65px; }
 .quick-start h2 { margin: 15px 0 22px; }
 .quick-start pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f6f8f7; border: 1px solid #c6d3ce; border-radius: 8px; padding: 24px; line-height: 1.8; margin: 25px 0; }
+/* The build command in the download box: the same treatment, tighter, and it
+   must wrap rather than widen the box on a phone. */
+.download-box .build-command { white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; background: #f6f8f7; border: 1px solid #c6d3ce; border-radius: 8px; padding: 14px 16px; margin: 18px 0 10px; font-size: 13px; line-height: 1.7; }
+.download-box .build-note { text-align: start; }
 .steps-title { font-size: 29px; }
 .update-note { margin-top: 0; }
 

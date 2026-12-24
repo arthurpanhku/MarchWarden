@@ -9,6 +9,9 @@ export { languages, type WardenLocale } from './languages';
 import { languages, type WardenLocale } from './languages';
 import { siteCopy } from './copy';
 
+// Language-neutral, so it is not part of siteCopy.
+export { buildCommand } from './copy';
+
 export const locales = languages.map(language => language.code);
 
 export const wardenCopy = Object.fromEntries(

@@ -19,12 +19,16 @@ export type SiteCopy = {
   stepsTitle: string; steps: Pair[];
   boundaryTitle: string; boundaries: Pair[];
   downloadTitle: string; downloadText: string; downloadNote: string; updateNote: string;
+  buildNote: string;
   communityTitle: string; communityText: string; group: string; wechat: string;
   docsTitle: string; docs: { title: string; label: string; href: string }[];
   licenseTitle: string; licenseText: string; independent: string;
 };
 
 const repo = 'https://github.com/arthurpanhku/Warden';
+// One line from nothing to an app that opens: the build signs ad hoc, and a
+// locally built app is not quarantined, so it needs no developer certificate.
+export const buildCommand = 'git clone https://github.com/arthurpanhku/Warden.git && cd Warden && bash scripts/build-app.sh --install';
 const doc = (path: string) => `${repo}/blob/main/${path}`;
 
 export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
@@ -95,7 +99,8 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['Independent project', 'Warden drives Claude Code and Claude Desktop, products of Anthropic. It is a community project with no affiliation to Anthropic.'],
     ],
     downloadTitle: 'Download',
-    downloadText: 'There is no signed installer yet. Build from source; the guide walks through it.',
+    downloadText: 'There is no signed installer yet. Build it yourself on macOS — one line:',
+    buildNote: 'Installs Warden.app into ~/Applications. A locally built app is not quarantined, so it opens without a developer certificate. Needs Go, Node.js, uv and the Xcode command line tools; the script says what is missing. Linux and Windows build from the same repository.',
     downloadNote: 'macOS 14+ (Apple Silicon and Intel) · Windows 10 22H2 / 11 x64 · Debian 12 / Ubuntu 22.04 / 24.04 x86_64. Windows ARM64 is not supported.',
     updateNote: 'Signed macOS and Windows packages need developer certificates this project does not have yet.',
     communityTitle: 'Contributing',
@@ -183,7 +188,8 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['独立项目', 'Warden 驱动 Anthropic 的 Claude Code 与 Claude Desktop，本身是独立的社区项目，与 Anthropic 无从属关系。'],
     ],
     downloadTitle: '下载',
-    downloadText: '目前还没有签名的安装包。请从源码构建，指南里有完整步骤。',
+    downloadText: '目前还没有签名的安装包。在 macOS 上自己构建，一行命令即可：',
+    buildNote: '会把 Warden.app 装到 ~/Applications。本地构建的应用不带隔离属性，不需要开发者证书就能打开。需要 Go、Node.js、uv 和 Xcode 命令行工具，脚本会指出缺哪个。Linux 与 Windows 从同一份源码构建。',
     downloadNote: 'macOS 14+（Apple Silicon 与 Intel）· Windows 10 22H2 / 11 x64 · Debian 12 / Ubuntu 22.04 / 24.04 x86_64。不支持 Windows ARM64。',
     updateNote: '签名的 macOS 与 Windows 安装包需要开发者证书，本项目目前还没有。',
     communityTitle: '参与',
