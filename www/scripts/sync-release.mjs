@@ -1,4 +1,10 @@
-// Public downloads and metadata stay anonymous, including the manifest fallback.
+// Asset downloads stay anonymous, including the manifest fallback: fetching
+// them the way the public does is how this script proves the site advertises
+// something that is actually downloadable. Only this repository's own metadata
+// on api.github.com may carry a token, and only when one is configured. The
+// anonymous API allowance is shared per IP, so hosted runners exhaust it and
+// the release listing has no fallback of its own — it failed the whole website
+// build instead of merely slowing it down.
 import { createHash } from 'node:crypto';
 import { createWriteStream, realpathSync } from 'node:fs';
 import { appendFile, mkdir, writeFile, rm } from 'node:fs/promises';
@@ -18,20 +24,23 @@ const sourceArchive = name => /^mihomo-v[\d.]+-source\.tar\.gz$/.test(name) ||
   /^qemu-\d+\.\d+\.\d+-warden-changes-source\.tar\.gz$/.test(name) ||
   /^qemu-\d+\.\d+\.\d+-windows-full-source\.(?:tar\.)?(?:gz|xz|bz2|zst|zip|7z|tar)$/.test(name);
 
-export async function request(url, timeout = 180_000, { fetchImpl = fetch } = {}) {
+export const metadataToken = () => process.env.WARDEN_RELEASE_API_TOKEN || process.env.GITHUB_TOKEN || '';
+
+export async function request(url, timeout = 180_000, { fetchImpl = fetch, token = metadataToken() } = {}) {
   const target = new URL(url);
   const metadata = target.origin === 'https://api.github.com' &&
     (target.pathname === `/repos/${repository}/releases` || target.pathname.startsWith(`/repos/${repository}/releases/`));
-  const options = {
-    headers: { 'User-Agent': 'Warden-Release-Verification', Accept: metadata ? 'application/vnd.github+json' : 'application/octet-stream' },
-    signal: AbortSignal.timeout(timeout),
-  };
+  const headers = { 'User-Agent': 'Warden-Release-Verification', Accept: metadata ? 'application/vnd.github+json' : 'application/octet-stream' };
+  // Never on a download: a token must not leave api.github.com, and an
+  // anonymous fetch is the evidence this script exists to collect.
+  if (metadata && token) headers.Authorization = `Bearer ${token}`;
+  const options = { headers, signal: AbortSignal.timeout(timeout) };
   let response = await fetchImpl(url, options);
   if (metadata && response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0') {
     const tag = target.pathname.match(/^\/repos\/arthurpanhku\/Warden\/releases\/tags\/(v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/)?.[1];
     if (tag) {
       await response.body?.cancel();
-      console.warn('Anonymous GitHub API is rate limited; reading the requested version from its public checksum manifest.');
+      console.warn('The GitHub release API is rate limited; reading the requested version from its public checksum manifest.');
       return new Response(JSON.stringify(await publicManifestRelease(tag, fetchImpl)));
     }
   }

@@ -20,9 +20,37 @@ test('exhausted version API falls back to anonymous public manifest and attachme
     assert.equal(options.method, 'HEAD');
     return new Response('', { headers: { 'content-length': '100' } });
   };
-  const response = await request(`https://api.github.com/repos/arthurpanhku/Warden/releases/tags/${tag}`, 1000, { fetchImpl });
+  const response = await request(`https://api.github.com/repos/arthurpanhku/Warden/releases/tags/${tag}`, 1000, { fetchImpl, token: '' });
   assert.equal(releaseAssets(await response.json()).version, '0.2.0');
   assert.equal(calls.length, 4);
+});
+
+test('a token reaches this repository\'s release metadata and nothing else', async () => {
+  const seen = [];
+  const fetchImpl = async (url, options) => {
+    seen.push([url, options.headers.Authorization]);
+    return new Response('{}');
+  };
+  // The listing and a tag lookup are metadata for this repository.
+  for (const url of [
+    'https://api.github.com/repos/arthurpanhku/Warden/releases?per_page=100',
+    'https://api.github.com/repos/arthurpanhku/Warden/releases/tags/v0.2.0',
+  ]) await request(url, 1000, { fetchImpl, token: 'secret' });
+  // An asset download, another repository and another host never carry it:
+  // a token must not leave api.github.com, and the download being anonymous
+  // is the evidence this script collects.
+  for (const url of [
+    'https://github.com/arthurpanhku/Warden/releases/download/v0.2.0/SHA256SUMS',
+    'https://api.github.com/repos/someone/else/releases',
+    'https://example.test/repos/arthurpanhku/Warden/releases',
+  ]) await request(url, 1000, { fetchImpl, token: 'secret' });
+  assert.deepEqual(seen.map(([, auth]) => auth), [
+    'Bearer secret', 'Bearer secret', undefined, undefined, undefined,
+  ]);
+  // With no token configured even the metadata stays anonymous.
+  seen.length = 0;
+  await request('https://api.github.com/repos/arthurpanhku/Warden/releases', 1000, { fetchImpl, token: '' });
+  assert.deepEqual(seen.map(([, auth]) => auth), [undefined]);
 });
 
 test('ordinary API errors, unversioned lists and other origins do not use a fallback', async () => {
@@ -34,7 +62,7 @@ test('ordinary API errors, unversioned lists and other origins do not use a fall
     ['https://example.test/repos/arthurpanhku/Warden/releases', 403, { 'x-ratelimit-remaining': '0' }],
   ]) {
     let count = 0;
-    await assert.rejects(request(url, 1000, { fetchImpl: async (_url, options) => {
+    await assert.rejects(request(url, 1000, { token: '', fetchImpl: async (_url, options) => {
       count++; assert.equal(options.headers.Authorization, undefined);
       return new Response('', { status, headers });
     } }));

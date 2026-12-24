@@ -7,6 +7,13 @@ inputs:
   sync_release:
     description: Refresh download metadata from public GitHub releases before building
     default: 'true'
+  github_token:
+    description: >-
+      Read-only token for this repository's release metadata on api.github.com.
+      The anonymous allowance is shared per runner IP and runs out; asset
+      downloads stay anonymous either way. Optional: without it the sync falls
+      back to anonymous requests.
+    default: ''
 runs:
   using: composite
   steps:
@@ -30,6 +37,7 @@ runs:
       shell: bash
       env:
         RELEASE_TAG: ${{ inputs.release_tag }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
       run: |
         if [[ -n "$RELEASE_TAG" ]]; then
           node www/scripts/sync-release.mjs --tag "$RELEASE_TAG"
