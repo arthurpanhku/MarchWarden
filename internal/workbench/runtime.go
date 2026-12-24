@@ -438,15 +438,23 @@ func (s *Server) prepareEnvironmentProxy(reconnectContainer bool) (warden.Config
 	if err != nil {
 		return cfg, err
 	}
-	p, err := managedproxy.Applied(s.profile, cfg.ProxyURL, cfg.ProxyRevision)
-	if err != nil {
-		_ = s.closeProxyGate(err.Error())
-		return cfg, err
-	}
-	name, err := s.proxyEgressInterface(s.operationContext())
-	if err != nil {
-		_ = s.closeProxyGate(err.Error())
-		return cfg, err
+	// A direct environment leaves the machine on its own network: there is no
+	// node to apply and no core to bind, so neither the applied-node check nor
+	// the core restart below belongs to it. Running them anyway failed every
+	// start with "尚未选择代理节点", which is exactly what direct egress exists
+	// to avoid.
+	direct := cfg.DirectEgress()
+	var p managedproxy.Store
+	var name string
+	if !direct {
+		if p, err = managedproxy.Applied(s.profile, cfg.ProxyURL, cfg.ProxyRevision); err != nil {
+			_ = s.closeProxyGate(err.Error())
+			return cfg, err
+		}
+		if name, err = s.proxyEgressInterface(s.operationContext()); err != nil {
+			_ = s.closeProxyGate(err.Error())
+			return cfg, err
+		}
 	}
 	// Restore the isolated container worker and its closed gate first.
 	if reconnectContainer {
@@ -457,6 +465,9 @@ func (s *Server) prepareEnvironmentProxy(reconnectContainer bool) (warden.Config
 		if err := s.runWarden("container-runtime", "start"); err != nil {
 			return cfg, err
 		}
+	}
+	if direct {
+		return cfg, nil
 	}
 	configPath := filepath.Join(managedproxy.Dir(s.profile), "config.yaml")
 	if managedproxy.BindingMatches(configPath, name) && !proxyDNSOutdated(p, cfg) && proxyCoreRunning(s.operationContext(), s.profile, p) {

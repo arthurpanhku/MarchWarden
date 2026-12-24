@@ -262,7 +262,11 @@ func StartGateControl(configPath, instanceDir string, gate *EgressGate) (func(),
 			case <-ticker.C:
 				controlMu.Lock()
 				cfg, err := Load(configPath)
-				if err == nil {
+				// A direct environment has no node to apply, so asking for one
+				// here found none every second and closed the gate on a healthy
+				// run — whichever stage of the check happened to be in flight.
+				// Its own settings still have to match the gate's.
+				if err == nil && !cfg.DirectEgress() {
 					err = applied.Check(filepath.Dir(configPath), cfg.ProxyURL, cfg.ProxyRevision)
 				}
 				if err != nil || cfg.Fingerprint() != gate.Status().Configuration {

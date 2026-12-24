@@ -1017,8 +1017,13 @@ func (s *Server) warmColdRoute(ctx context.Context, client *warden.GateClient, p
 	}
 	started := time.Now()
 	s.setMessage("正在检查代理出口和环境隔离…")
-	err := managedproxy.WarmSelectedRoute(ctx, s.profile, proxyDelayPrimaryURL)
-	_ = diagnostics.New(s.profile).Record("info", "safety-probe", fmt.Sprintf("stage=route-warmup elapsed_ms=%d error=%v", time.Since(started).Milliseconds(), err))
+	// A direct environment has no core and no node to warm. Asking for one
+	// anyway only records a core failure in the diagnostics of a healthy run.
+	var err error
+	if cfg, e := loadConfig(s.configPath); e != nil || !cfg.DirectEgress() {
+		err = managedproxy.WarmSelectedRoute(ctx, s.profile, proxyDelayPrimaryURL)
+		_ = diagnostics.New(s.profile).Record("info", "safety-probe", fmt.Sprintf("stage=route-warmup elapsed_ms=%d error=%v", time.Since(started).Milliseconds(), err))
+	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}

@@ -40,6 +40,13 @@ func (s *Server) saveExitPolicyConfig(cfg warden.Config) error {
 	if err != nil {
 		return err
 	}
+	// A direct environment has no node, so there is no per-node policy for the
+	// binding to anchor to: config.json alone owns it. Demanding an applied
+	// node here failed the first start of every direct environment, right
+	// after its exit had been probed successfully.
+	if cfg.DirectEgress() {
+		return writePrivate(s.configPath, cfg)
+	}
 	p, err := managedproxy.Applied(s.profile, cfg.ProxyURL, cfg.ProxyRevision)
 	if err != nil {
 		return err

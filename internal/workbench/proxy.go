@@ -1061,6 +1061,13 @@ func (s *Server) checkProxyHealthWith(runningStage func(context.Context, string,
 		_ = s.closeProxyGate("代理配置无法读取，外网保持关闭")
 		return
 	}
+	// A direct environment runs no core and applies no node, so it has no
+	// proxy health to report. Reporting it as unready closed the gate of a
+	// healthy run every few seconds, which is what kept a finished check from
+	// ever leaving the environment authorized.
+	if cfg.DirectEgress() {
+		return
+	}
 	// Every five seconds: reuse the parse while the store bytes are unchanged.
 	p, err := s.proxyStore.Load(s.profile)
 	ctx, cancel := context.WithTimeout(s.lifetimeContext(), 2*time.Second)
