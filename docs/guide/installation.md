@@ -7,7 +7,7 @@ keywords: 下载 安装 环境 macOS Windows Linux Debian Apple Silicon WHPX KVM
 ---
 ## 选择安装包
 
-从[官网下载区](https://arthurpanhku.me/Warden/#download)选择平台。公开附件、签名和校验文件以 [GitHub Releases](https://github.com/arthurpanhku/Warden/releases)为准。源码压缩包用于开发，不能直接安装。
+从[官网下载区](https://arthurpanhku.me/Warden/#download)选择平台。公开附件、签名和校验文件以 [GitHub Releases](https://github.com/arthurpanhku/MarchWarden/releases)为准。源码压缩包用于开发，不能直接安装。
 
 | 平台 | 要求与安装方式 |
 | --- | --- |
@@ -15,7 +15,7 @@ keywords: 下载 安装 环境 macOS Windows Linux Debian Apple Silicon WHPX KVM
 | Windows | Windows 10 22H2 / 11、x64。运行 `.exe` 安装器，启用“Windows 虚拟机监控程序平台”，并在系统要求时重启。未签名预览包会明确标注。 |
 | Linux | Debian 12 / Ubuntu 22.04 / 24.04、x86_64。需要 KVM 与当前用户的访问权限。执行 `sudo apt install ./Warden-<版本>-linux-amd64.deb` 补齐应用依赖，再从应用菜单打开。 |
 
-Ubuntu 24.04 ARM64 可按 Linux 指南在本机从源码构建并安装 `.deb`，本机环境需要 KVM。Windows ARM64 暂不支持。平台依赖详情见 [Windows 指南](https://github.com/arthurpanhku/Warden/blob/main/docs/windows.md)与 [Linux 指南](https://github.com/arthurpanhku/Warden/blob/main/docs/linux.md)。
+Ubuntu 24.04 ARM64 可按 Linux 指南在本机从源码构建并安装 `.deb`，本机环境需要 KVM。Windows ARM64 暂不支持。平台依赖详情见 [Windows 指南](https://github.com/arthurpanhku/MarchWarden/blob/main/docs/windows.md)与 [Linux 指南](https://github.com/arthurpanhku/MarchWarden/blob/main/docs/linux.md)。
 
 这里选择的是运行 Marchwarden 的电脑平台。三个平台上的环境都是 Debian 13，无需另外选择系统，见[Debian 环境](guest-systems.md)。
 
@@ -39,7 +39,7 @@ npm 安装终端入口。单独输入 `warden` 可查看帮助。运行 `warden 
 
 首次使用需要先创建用户名和密码，密码至少 8 个字符。这个账户用于解锁当前 Marchwarden，Claude 订阅需要另外在环境里登录。注册后请保存恢复密钥，忘记密码时可在登录页使用它重置；保存与补设步骤见[账户恢复](settings.md#保存恢复密钥)。
 
-完整桌面版在创建账户时默认勾选“记住我”，可以取消；勾选后同一系统用户以后打开 Marchwarden 可自动进入。新安装没有跳过注册的入口；以前创建的免账号工作区仍可继续使用，适用范围见[受信任的本机登录](https://github.com/arthurpanhku/Warden/blob/main/docs/getting-started.md#受信任的本机登录)。已有账户可在登录页或“设置 → 账户”调整“记住我”。在支持 Touch ID 的 macOS 安装包中，还可以开启指纹解锁。手动锁定后仍需验证，退出账户会撤销快捷登录授权。账户密码不会加密整个项目目录或虚拟磁盘。
+完整桌面版在创建账户时默认勾选“记住我”，可以取消；勾选后同一系统用户以后打开 Marchwarden 可自动进入。新安装没有跳过注册的入口；以前创建的免账号工作区仍可继续使用，适用范围见[受信任的本机登录](https://github.com/arthurpanhku/MarchWarden/blob/main/docs/getting-started.md#受信任的本机登录)。已有账户可在登录页或“设置 → 账户”调整“记住我”。在支持 Touch ID 的 macOS 安装包中，还可以开启指纹解锁。手动锁定后仍需验证，退出账户会撤销快捷登录授权。账户密码不会加密整个项目目录或虚拟磁盘。
 
 若以前已有账户，现在再次出现创建页面，先停止操作并查[数据目录问题](troubleshooting.md#原账户与数据看不见了)。
 

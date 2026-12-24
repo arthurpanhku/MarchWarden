@@ -684,7 +684,7 @@ function draftCard(draft: Draft, changed: () => void) {
   function receipt() {
     const link = el("a", "", "查看 Issue #" + draft.issueNumber + " ↗");
     link.href =
-      "https://github.com/arthurpanhku/Warden/issues/" + draft.issueNumber;
+      "https://github.com/arthurpanhku/MarchWarden/issues/" + draft.issueNumber;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     card.replaceChildren(

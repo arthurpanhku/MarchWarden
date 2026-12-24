@@ -57,5 +57,5 @@ If personal files remain inside the installation folder, the folder remains
 available for a later installation.
 Microsoft WebView2 is a shared runtime and is not removed by Marchwarden uninstall.
 
-Getting started: https://github.com/arthurpanhku/Warden/blob/main/docs/windows.md
-Issues: https://github.com/arthurpanhku/Warden/issues
+Getting started: https://github.com/arthurpanhku/MarchWarden/blob/main/docs/windows.md
+Issues: https://github.com/arthurpanhku/MarchWarden/issues

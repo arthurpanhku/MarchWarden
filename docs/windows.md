@@ -84,7 +84,7 @@ Windows 同时安装了原生 Claude Desktop（MSIX）或 CLI 时，先确认连
 | 工具 | 版本与用途 |
 | --- | --- |
 | [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows) | 用 `pwsh --version` 检查。系统自带的 `powershell.exe` 是 5.1。 |
-| [Git](https://git-scm.com/install/windows)、[Node.js](https://nodejs.org/en/download) | Git 用于获取源码，CI 使用 Node.js 24 和随附的 npm 构建工作台。建议使用 24.x 的最新补丁版。若旧版 Node 以 `0xC0000409` 退出，可切换到较新的 Node 24。Node 24.22.1 已在相同的 Windows 检出目录通过复验。[#301](https://github.com/arthurpanhku/Warden/issues/301) `build-windows.ps1` 在构建 QEMU 之前，会用 PATH 上的 Node 在本次构建目录中执行收集许可证时的 `fs.cpSync` 复制；若该 Node 在此路径下崩溃（例如中文路径下的 Node 24.14.0，而 24.23.0 正常），构建会立即停止并给出版本与处理方法。[#1525](https://github.com/arthurpanhku/Warden/issues/1525) |
+| [Git](https://git-scm.com/install/windows)、[Node.js](https://nodejs.org/en/download) | Git 用于获取源码，CI 使用 Node.js 24 和随附的 npm 构建工作台。建议使用 24.x 的最新补丁版。若旧版 Node 以 `0xC0000409` 退出，可切换到较新的 Node 24。Node 24.22.1 已在相同的 Windows 检出目录通过复验。[#301](https://github.com/arthurpanhku/MarchWarden/issues/301) `build-windows.ps1` 在构建 QEMU 之前，会用 PATH 上的 Node 在本次构建目录中执行收集许可证时的 `fs.cpSync` 复制；若该 Node 在此路径下崩溃（例如中文路径下的 Node 24.14.0，而 24.23.0 正常），构建会立即停止并给出版本与处理方法。[#1525](https://github.com/arthurpanhku/MarchWarden/issues/1525) |
 | [Go](https://go.dev/dl/) | 核对根目录 [go.mod](../go.mod) 和 [tools/tailnet/go.mod](../tools/tailnet/go.mod)。当前最低版本分别为 1.26.10 和 1.27.3。安装 Go 1.27.3 可同时满足两者。使用 `GOTOOLCHAIN=auto` 时可联网下载所需工具链。 |
 | [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | 在仓库根目录运行 `dotnet --version`，应输出 [global.json](../global.json) 锁定的 10.0.404。构建还会核对 [dependencies.json](../packaging/windows/dependencies.json) 中的 .NET 运行时 10.0.15。 |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/)、[7-Zip](https://www.7-zip.org/) | 工作台构建需要 `uv` 运行 noVNC 补丁脚本。Windows 构建需要完整的 7-Zip（`7z` 或 `7zz`）解包依赖，其中须包含 PE/NSIS 格式支持；构建开始时会用 `7z i` 检查，精简版即使同名也会被拒绝。可用 `uv --version` 和 `Get-Command 7z, 7zz -ErrorAction SilentlyContinue` 检查。 |
@@ -94,7 +94,7 @@ Windows 同时安装了原生 Claude Desktop（MSIX）或 CLI 时，先确认连
 先在可写的本地 NTFS 目录中打开 PowerShell，用 Git 获取源码。仓库中的 Lima 配置和模板包含相对符号链接。请确认当前用户有创建符号链接的权限，例如已启用 Windows 开发者模式。[Git for Windows 符号链接说明](https://gitforwindows.org/symbolic-links.html)
 
 ```powershell
-git clone -c core.symlinks=true https://github.com/arthurpanhku/Warden.git
+git clone -c core.symlinks=true https://github.com/arthurpanhku/MarchWarden.git
 Set-Location Marchwarden
 Get-Content .\third_party\lima\pkg\cidata\cloud-config.yaml -TotalCount 1
 ```
@@ -137,7 +137,7 @@ $env:WARDEN_MSYS2_ROOT = 'C:\msys64'
 
 QEMU 下载前会分别编译、链接并运行最小 C 和 C++ 程序。默认 GCC 和 G++ 的 `-B` 指向 MSYS2 的 `ucrt64/bin`，使汇编器和链接器从同一目录加载工具链 DLL。这能避开 `System32` 内旧版 `zlib1.dll` 与 GCC 默认子工具的冲突。如果设置了 `CC` 或 `CXX`，构建沿用对应的显式配置。
 
-预检失败时，终端显示失败阶段、可取得的退出码和本地 `compiler-preflight.log` 的路径。详细编译器输出保存在这个日志里。若系统目录有 `zlib1.dll` 且日志出现 DLL 加载或汇编器错误，可先清除自定义的 `CC` 和 `CXX`，让构建使用默认工具目录后重试。如果失败发生在随后的 QEMU 配置阶段，脚本会显示 `config.log` 和 `meson-logs/meson-log.txt` 所在目录。[#403](https://github.com/arthurpanhku/Warden/issues/403)
+预检失败时，终端显示失败阶段、可取得的退出码和本地 `compiler-preflight.log` 的路径。详细编译器输出保存在这个日志里。若系统目录有 `zlib1.dll` 且日志出现 DLL 加载或汇编器错误，可先清除自定义的 `CC` 和 `CXX`，让构建使用默认工具目录后重试。如果失败发生在随后的 QEMU 配置阶段，脚本会显示 `config.log` 和 `meson-logs/meson-log.txt` 所在目录。[#403](https://github.com/arthurpanhku/MarchWarden/issues/403)
 
 如果日志只有 `CC compile/link exited with 1 (0x00000001)`，可以在 PowerShell 中直接运行同一套 GCC 的 C 编译前端，读取 Windows 返回的状态码。将第一行改为构建实际使用的 MSYS2 目录。若报错阶段是 `CXX`，将 `gcc.exe` 换成 `g++.exe`，将 `cc1` 换成 `cc1plus`。
 
@@ -150,7 +150,7 @@ $frontend = & "$bin\gcc.exe" "-B$bin/" -print-prog-name=cc1
 '0x{0:X8}' -f $LASTEXITCODE
 ```
 
-`0xC0000135` 表示 Windows 加载程序时缺少 DLL，具体依赖仍需核查。若得到 `0x00000000`，该编译前端可以启动，继续检查原命令的汇编和链接步骤。[#1344](https://github.com/arthurpanhku/Warden/issues/1344)
+`0xC0000135` 表示 Windows 加载程序时缺少 DLL，具体依赖仍需核查。若得到 `0x00000000`，该编译前端可以启动，继续检查原命令的汇编和链接步骤。[#1344](https://github.com/arthurpanhku/MarchWarden/issues/1344)
 
 依赖默认缓存到 `_output/windows-deps`，可给构建和打包命令传入相同的 `-DependencyCache` 复用缓存。QEMU 按源码、构建脚本和 `CC`/`CXX` 分目录缓存。完整运行时通过加载及哈希校验后才写入缓存，失败后可以直接重试。云部署包的 Linux Mihomo 归档缓存在 `_output/linux-deps`，下载完成并通过 SHA-256 校验后才写入缓存。也可先运行 `.\scripts\fetch-windows-dependencies.ps1` 预取。若公司网络要求代理，在当前构建会话按需设置 `HTTPS_PROXY`、`HTTP_PROXY` 和获准使用的 `GOPROXY`，再重试 NuGet、Go 或构建依赖下载。保留原有证书与哈希校验。
 
@@ -169,7 +169,7 @@ Start-ScheduledTask WardenBuildOnce   # 完成后 Unregister-ScheduledTask Warde
 
 源码构建常见主机环境问题排查：
 
-- **`Your Windows doesn't fully support CET`**。部分补丁较旧的 Windows 10 22H2 可以运行 `dotnet --version`，但无法启动 SDK 的原生 C# 编译器或打包后的 `Warden.exe`。构建脚本会在编译 QEMU 之前运行所选 SDK 的 `Roslyn\bincore\csc.exe -version`。遇到此错误时，先安装可用的 Windows 更新，重启后重试构建。[#1714](https://github.com/arthurpanhku/Warden/issues/1714)
+- **`Your Windows doesn't fully support CET`**。部分补丁较旧的 Windows 10 22H2 可以运行 `dotnet --version`，但无法启动 SDK 的原生 C# 编译器或打包后的 `Warden.exe`。构建脚本会在编译 QEMU 之前运行所选 SDK 的 `Roslyn\bincore\csc.exe -version`。遇到此错误时，先安装可用的 Windows 更新，重启后重试构建。[#1714](https://github.com/arthurpanhku/MarchWarden/issues/1714)
 - **Go 编译进程（`compile.exe`）停在 0% CPU 且无报错挂起**：通常是第三方企业/高校同步盘（如 AnyShare 文件监控服务）或安全软件向子进程注入了 Hook DLL。可在 PowerShell 运行 `(Get-Process compile).Modules` 查看加载的非系统 DLL，并将 `go.exe`、`compile.exe`、`link.exe`、`vet.exe`、`asm.exe`、`cgo.exe`（以及运行期使用的 `warden.exe`、`Warden.exe`、`mihomo.exe`、`qemu-system-x86_64.exe`、`qemu-img.exe`、`ssh.exe`）加入其排除列表，或构建期间暂停该服务。
 - **低完整性（Low Mandatory Level / Low IL）检出目录导致 `verify-vm-assets` 报 `mkdir %TEMP%\warden-vm-assets-*: Access is denied`**：部分自动化 Agent 沙箱创建的目录带有 `Low Mandatory Level` 标签，从该目录启动的可执行文件继承低完整性级别，无法写入中等完整性的 `%TEMP%`。`build-windows.ps1` 会在开始前调用 `icacls` 与 `whoami /groups` 预检并提示。遇到此情况请将仓库复制到不带低完整性标签的普通本地目录（如 `C:\src\Warden`）再构建；若仅因默认 `%TEMP%` 对构建子进程不可写，也可在构建前设置 `$env:WARDEN_TEMP`（或 `TEMP`/`TMP`）指向可写临时目录。
 

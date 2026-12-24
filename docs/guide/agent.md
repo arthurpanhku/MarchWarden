@@ -17,7 +17,7 @@ keywords: Agent CLI JSON 自动化 配置 接口 安装 诊断 修复 capabiliti
 1. **探测已有安装。** 按下表找到本平台的默认 CLI，Windows 以注册表记录的安装目录为准，然后运行 `agent capabilities`。满足以下条件时直接使用这个安装，不用重新下载或构建：stdout 是单个 JSON 对象，`status` 为 `completed`，`protocol` 是本页描述的版本（当前为 `1`），并且 `data.operations` 包含后续要用的操作。
 2. **必要时安装官方版本。** 找不到 CLI、命令未知、协议不符或缺少所需操作时，按[下载、校验与安装](#下载校验与安装)用下载助手获取官方 Release 安装包，核对 `SHA256SUMS` 和签名状态后，在用户授权的上下文中安装或升级。升级前先保存并停止任务，保留所有数据。
 3. **重新探测。** 安装后对实际安装路径再运行一次 `agent capabilities`。仍不满足时，向用户报告版本、路径和错误摘要，由用户决定下一步。
-4. **按需从源码构建。** 当用户要求从源码构建，或所需功能还没进入已发布版本且用户同意时，按[构建说明](https://github.com/arthurpanhku/Warden/blob/main/.github/CONTRIBUTING.md#工作台构建)操作。构建完成后同样先运行 `agent capabilities`。
+4. **按需从源码构建。** 当用户要求从源码构建，或所需功能还没进入已发布版本且用户同意时，按[构建说明](https://github.com/arthurpanhku/MarchWarden/blob/main/.github/CONTRIBUTING.md#工作台构建)操作。构建完成后同样先运行 `agent capabilities`。
 
 ## Agent 从哪里开始
 
@@ -61,7 +61,7 @@ Intel Mac 的平台参数为 `darwin-amd64`；Windows 可用 PowerShell 下载�
 
 安装、更新与卸载只处理应用文件。保留 `.warden`、用户指定的数据目录、共享项目与持久虚拟机磁盘。已有账户重新出现创建界面时，首先核对 `config_path` 与原数据位置；不要创建替代账户或初始化旧数据目录。下载成功与应用已安装是两个状态；安装后验证真实 CLI 文件和 `agent capabilities`，再开始配置。
 
-通过 SSH 在 Windows 上从源码构建或打包时，进程位于会话 0，工作台自检无法创建窗口，构建脚本会在开始时停止。请在用户已登录的桌面会话中运行，或用交互式登录的一次性计划任务运行，并把输出写入日志文件以便读取结果。计划任务示例见 [Windows 源码构建](https://github.com/arthurpanhku/Warden/blob/main/docs/windows.md#windows-源码构建)。
+通过 SSH 在 Windows 上从源码构建或打包时，进程位于会话 0，工作台自检无法创建窗口，构建脚本会在开始时停止。请在用户已登录的桌面会话中运行，或用交互式登录的一次性计划任务运行，并把输出写入日志文件以便读取结果。计划任务示例见 [Windows 源码构建](https://github.com/arthurpanhku/MarchWarden/blob/main/docs/windows.md#windows-源码构建)。
 
 ## 第一次配置的完整顺序
 
@@ -76,7 +76,7 @@ warden agent call account.status
 warden agent host.inspect
 ```
 
-在 Linux x86_64 主机上，`host.inspect` 检查 QEMU、`/dev/kvm` 的读写权限，以及本机 Debian 环境 UEFI 启动所需的可读取 OVMF 固件，任一项缺失时 `hostCheckPassed` 为 `false`。[Linux 指南](https://github.com/arthurpanhku/Warden/blob/main/docs/linux.md#安装前准备)
+在 Linux x86_64 主机上，`host.inspect` 检查 QEMU、`/dev/kvm` 的读写权限，以及本机 Debian 环境 UEFI 启动所需的可读取 OVMF 固件，任一项缺失时 `hostCheckPassed` 为 `false`。[Linux 指南](https://github.com/arthurpanhku/MarchWarden/blob/main/docs/linux.md#安装前准备)
 
 `warden agent doctor` 在安装环境之前也会复用同一探测，给出 `host_virtualization_*` 检查：`ok` 表示本机可以运行 Debian 环境；`blocked` 附带 `host.inspect` 的原因与处理方法（Marchwarden 不会修改系统功能或启动设置）；`unknown` 表示当前上下文无法观测主机（如受限沙箱），不是不支持的结论；轻量客户端与容器运行时为 `not_applicable`。`--scope desktop|selected` 读取所选目标的快照，不以本机探测代替目标主机的检查。`host.inspect` 在无法观测主机时返回 `undetermined: true`。
 

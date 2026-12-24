@@ -25,10 +25,10 @@ export type SiteCopy = {
   licenseTitle: string; licenseText: string; independent: string;
 };
 
-const repo = 'https://github.com/arthurpanhku/Warden';
+const repo = 'https://github.com/arthurpanhku/MarchWarden';
 // One line from nothing to an app that opens: the build signs ad hoc, and a
 // locally built app is not quarantined, so it needs no developer certificate.
-export const buildCommand = 'git clone https://github.com/arthurpanhku/Warden.git && cd Warden && bash scripts/build-app.sh --install';
+export const buildCommand = 'git clone https://github.com/arthurpanhku/MarchWarden.git && cd Warden && bash scripts/build-app.sh --install';
 const doc = (path: string) => `${repo}/blob/main/${path}`;
 
 export const siteCopy: Record<'en' | 'zh', SiteCopy> = {

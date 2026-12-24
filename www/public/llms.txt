@@ -8,7 +8,7 @@
 - [Plugin Marketplace](https://claude-cage.com/plugins/): Browse open MCP tools and Marchwarden UI extensions from warden-plugins.
 - [Plugins & Marketplace guide](https://claude-cage.com/docs/plugins/): Open plugin marketplace (MCP + UI extensions), host authorization and permissions.
 - [Download helper](https://claude-cage.com/agent-bootstrap.mjs): Node.js 20+, public release discovery and verified package download. Returns an installation plan; does not install.
-- [Releases](https://github.com/arthurpanhku/Warden/releases): Published packages and platform-specific validation limits.
+- [Releases](https://github.com/arthurpanhku/MarchWarden/releases): Published packages and platform-specific validation limits.
 
 Discover installed capabilities before changing anything: <installed CLI> agent capabilities
 Startup order: probe the existing per-platform CLI first; if it is missing or lacks required operations, install a compatible official release using the verified download helper, then probe again. Build from source only as a deliberate, user-approved fallback.

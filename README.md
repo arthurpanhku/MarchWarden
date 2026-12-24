@@ -90,7 +90,7 @@ Ubuntu 22.04 / 24.04 x86_64. Windows ARM64 is not supported.
 Build it yourself on macOS — one line, from nothing to an app you can open:
 
 ```bash
-git clone https://github.com/arthurpanhku/Warden.git && cd Warden && bash scripts/build-app.sh --install
+git clone https://github.com/arthurpanhku/MarchWarden.git && cd Warden && bash scripts/build-app.sh --install
 ```
 
 That installs `Warden.app` into `~/Applications`. The build signs it ad hoc, and a locally
@@ -125,7 +125,7 @@ Run `warden` with no arguments for the command overview.
 
 Marchwarden is a fork of [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), repositioned
 from personal use toward auditable, policy-controlled agent operation. The first public
-version is [v0.2.8](https://github.com/arthurpanhku/Warden/releases/tag/v0.2.8) — **source
+version is [v0.2.8](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.2.8) — **source
 only, with no installer**: signed macOS and Windows packages need developer certificates
 this project does not have yet.
 

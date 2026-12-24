@@ -78,7 +78,7 @@ Ubuntu 22.04 / 24.04 x86_64。暂不支持 Windows ARM64。
 在 macOS 上自己构建——一行命令，从零到一个能打开的应用：
 
 ```bash
-git clone https://github.com/arthurpanhku/Warden.git && cd Warden && bash scripts/build-app.sh --install
+git clone https://github.com/arthurpanhku/MarchWarden.git && cd Warden && bash scripts/build-app.sh --install
 ```
 
 它会把 `Warden.app` 装到 `~/Applications`。构建用的是 adhoc 签名，而本地构建的应用
@@ -109,7 +109,7 @@ make && warden init && warden up
 
 Marchwarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，定位从个人自用转向
 可审计、按策略管控的代理运行。第一个公开版本是
-[v0.2.8](https://github.com/arthurpanhku/Warden/releases/tag/v0.2.8)——**只有源码，没有
+[v0.2.8](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.2.8)——**只有源码，没有
 安装包**：签名的 macOS 与 Windows 安装包需要开发者证书，本项目目前还没有。
 
 已移除，因为它们的用途是让流量难以识别：
