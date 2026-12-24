@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="t d">
+  <title id="t">Warden</title>
+  <desc id="d">The Warden mark on the brand surface: a closed boundary with one opening, so what runs inside has exactly one way out and it passes through a checked gate. This is the source for the macOS, Windows, Linux and mobile application icons; regenerate them with scripts/render-icons.sh.</desc>
+  <rect width="1024" height="1024" fill="#faf8f4"/>
+  <!-- assets/warden-logo.svg, placed on the canvas: the mark's inked bounds
+       (7.5 7.5 56 49, stroke included) are centred and drawn 600px wide. -->
+  <g transform="translate(131.643 169.143) scale(10.714286)">
+    <g fill="none" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M54 25 L54 22 A12 12 0 0 0 42 10 L22 10 A12 12 0 0 0 10 22 L10 42 A12 12 0 0 0 22 54 L42 54 A12 12 0 0 0 54 42 L54 39"/>
+      <path d="M41 32 L61 32"/>
+    </g>
+    <circle cx="23" cy="32" r="5.5" fill="#1D9E75"/>
+  </g>
+</svg>
