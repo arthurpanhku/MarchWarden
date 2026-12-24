@@ -64,7 +64,12 @@ jobs:
 
   deploy:
     needs: build
-    if: always() && needs.build.result == 'success' && (github.event_name == 'workflow_dispatch' || github.event_name == 'release') && (github.ref == 'refs/heads/main' || github.event_name == 'release')
+    # A push to main publishes. Until this included push the site only moved on
+    # an explicit dispatch, and because a skipped job does not fail, every push
+    # still reported success while the published site stayed behind.
+    # release.yml and platform-preview.yml reach this workflow through
+    # workflow_call and are dispatch-only, so they are unaffected.
+    if: always() && needs.build.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'release') && (github.ref == 'refs/heads/main' || github.event_name == 'release')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
