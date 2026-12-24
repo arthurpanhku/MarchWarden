@@ -22,7 +22,7 @@ import (
 )
 
 const issueRepo = "/repos/arthurpanhku/MarchWarden"
-const issueRepoURL = "https://github.com/arthurpanhku/Warden/issues/"
+const issueRepoURL = "https://github.com/arthurpanhku/MarchWarden/issues/"
 
 type appKey struct {
 	ID  int64  `json:"id"`

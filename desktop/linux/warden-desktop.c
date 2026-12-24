@@ -1215,9 +1215,9 @@ static gboolean bridge_received(WebKitUserContentManager *manager, JSCValue *val
         else reply_error(reply, "Linux 版本使用 Marchwarden 账户密码解锁。");
     } else if (!strcmp(name, "appReference")) {
         const char *kind = text_member(request, "kind");
-        const char *uri = !strcmp(kind, "source") ? "https://github.com/arthurpanhku/Warden/commits/main"
-            : !strcmp(kind, "releases") ? "https://github.com/arthurpanhku/Warden/releases"
-            : !strcmp(kind, "proxy-migration") ? "https://github.com/arthurpanhku/Warden/blob/main/docs/guide/network.md#%E4%BB%8E%E6%9C%AC%E6%9C%BA%E4%BB%A3%E7%90%86%E8%BD%AF%E4%BB%B6%E5%AF%BC%E5%85%A5" : NULL;
+        const char *uri = !strcmp(kind, "source") ? "https://github.com/arthurpanhku/MarchWarden/commits/main"
+            : !strcmp(kind, "releases") ? "https://github.com/arthurpanhku/MarchWarden/releases"
+            : !strcmp(kind, "proxy-migration") ? "https://github.com/arthurpanhku/MarchWarden/blob/main/docs/guide/network.md#%E4%BB%8E%E6%9C%AC%E6%9C%BA%E4%BB%A3%E7%90%86%E8%BD%AF%E4%BB%B6%E5%AF%BC%E5%85%A5" : NULL;
         if (!uri) reply_error(reply, "未知的项目页面");
         else {
             GError *error = NULL;

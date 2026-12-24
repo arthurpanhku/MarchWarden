@@ -53,7 +53,7 @@ export async function installRelease(plan) {
   const version = plan.release.slice(1);
   parseVersion(version);
   const name = `Warden-${version}-linux-amd64.deb`;
-  const url = `https://github.com/arthurpanhku/Warden/releases/download/v${version}/${name}`;
+  const url = `https://github.com/arthurpanhku/MarchWarden/releases/download/v${version}/${name}`;
   if (plan.release !== 'v' + version || plan.asset !== name || plan.url !== url || plan.platform !== 'linux-amd64' ||
       !/^[a-f0-9]{64}$/.test(plan.sha256) || !Number.isSafeInteger(plan.size) || plan.size <= 0 || plan.size > 2 ** 31) {
     throw new Error('Invalid official Debian release information.');
