@@ -62,7 +62,7 @@ func TestClaudeDefaultDiscoveryJoinAndLiveIdentity(t *testing.T) {
 	join(a, 409)
 	current = a
 	join(a, 200)
-	// Warden no longer picks an account on its own; name the discovered one.
+	// Marchwarden no longer picks an account on its own; name the discovered one.
 	first := panel().Accounts[0].ID
 	choice, err := s.selectClaudeAccount(first, false, "/p")
 	if err != nil || choice.Subject != a.subject() || choice.GuestID != "default" || !validClaudeID(choice.ID) {
@@ -533,7 +533,7 @@ func TestClaudeIndependentLoginKeepsDefaultIdentityAndMakesBothAccountsAvailable
 		t.Fatal(err)
 	}
 	// Both subscriptions stay usable side by side. Each is named explicitly
-	// and keeps its own guest profile; Warden never picks between them.
+	// and keeps its own guest profile; Marchwarden never picks between them.
 	first, err := s.selectClaudeAccount(stable, false, "")
 	if err != nil || first.ID != stable || first.GuestID != independent || first.Subject != a.subject() {
 		t.Fatal(first, err)

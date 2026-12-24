@@ -367,7 +367,7 @@ func TestWardenCustomSetupUsesBashRegardlessOfGuestLoginShell(t *testing.T) {
 		t.Fatalf("%d: %s", result, te.out())
 	}
 	if len(commands) != 2 || commands[1] != "bash -l" {
-		t.Fatalf("Warden script ran in the guest login shell: %v", commands)
+		t.Fatalf("Marchwarden script ran in the guest login shell: %v", commands)
 	}
 }
 

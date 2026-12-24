@@ -55,7 +55,7 @@ func (s *Server) installTailnetNow() error {
 
 func (s *Server) installTailnet() error {
 	if !s.vmRunning() {
-		return errors.New("请先启动 Warden 环境")
+		return errors.New("请先启动 Marchwarden 环境")
 	}
 	ctx, cancel := context.WithTimeout(s.operationContext(), 2*time.Minute)
 	defer cancel()
@@ -71,7 +71,7 @@ func (s *Server) installTailnet() error {
 	}
 	payload, err := tailnetassets.Linux(name)
 	if err != nil {
-		return errors.New("此构建缺少 Tailscale 客机组件，请安装完整的 Warden 构建")
+		return errors.New("此构建缺少 Tailscale 客机组件，请安装完整的 Marchwarden 构建")
 	}
 	defer payload.Close()
 	reader, err := gzip.NewReader(payload)

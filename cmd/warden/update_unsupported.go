@@ -11,5 +11,5 @@ import (
 )
 
 func installHostUpdate(context.Context, string, appupdate.State, *os.File, *os.File, *os.File, bool) error {
-	return errors.New("请通过此平台的原安装渠道更新 Warden。")
+	return errors.New("请通过此平台的原安装渠道更新 Marchwarden。")
 }

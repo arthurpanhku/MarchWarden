@@ -207,7 +207,7 @@ func (r *clientPluginSyncRunner) runOnce(ctx context.Context) (locked bool, busy
 			continue
 		}
 		if unavailable := manifest.Unavailable(remoteManifest.Version, true); unavailable != "" {
-			skipped = append(skipped, clientPluginSyncItem{Name: name, Version: manifest.Version, Reason: "远程 Warden 版本暂不兼容此插件"})
+			skipped = append(skipped, clientPluginSyncItem{Name: name, Version: manifest.Version, Reason: "远程 Marchwarden 版本暂不兼容此插件"})
 			continue
 		}
 

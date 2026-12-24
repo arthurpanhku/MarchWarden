@@ -92,7 +92,7 @@ func (s *Server) changeGuestHostname(expected, target string) error {
 	ready := s.ready && !s.closing
 	s.mu.Unlock()
 	if !ready || !s.localVMStorage() || s.storageRecoveryStatus().Required {
-		return errors.New("Warden 环境尚未就绪")
+		return errors.New("Marchwarden 环境尚未就绪")
 	}
 	ctx := s.operationContext()
 	profile, err := guestprofile.Load(s.profile)
@@ -146,15 +146,15 @@ func (s *Server) applyHostnameChange(ctx context.Context, profile *guestprofile.
 	if err := s.runGuestHostnameScript(ctx, "change", *change); err != nil {
 		return fmt.Errorf("写入来宾主机名失败: %w", err)
 	}
-	s.setMessage("正在重启 Warden 环境")
+	s.setMessage("正在重启 Marchwarden 环境")
 	if err := s.hookStopEnv(); err != nil {
-		return fmt.Errorf("停止 Warden 环境失败: %w", err)
+		return fmt.Errorf("停止 Marchwarden 环境失败: %w", err)
 	}
 	if err := s.writeHostnameMetadata(ctx, change.Instance, profile, change.Target, change.Target); err != nil {
 		return err
 	}
 	if err := s.startHostnameEnvironment(); err != nil {
-		return fmt.Errorf("启动 Warden 环境失败: %w", err)
+		return fmt.Errorf("启动 Marchwarden 环境失败: %w", err)
 	}
 	if err := s.verifyGuestHostname(ctx, change.Target, true); err != nil {
 		return err
@@ -178,7 +178,7 @@ func (s *Server) recoverHostnameChange() error {
 		change.Instance != warden.InstanceName(s.profile, s.environmentDir()) ||
 		change.GuestHostname == "" || change.Target == "" ||
 		change.ProfileHostname == "" || change.IdentityHostname == "" {
-		return errors.New("上次主机名修改记录与当前 Warden 环境不匹配")
+		return errors.New("上次主机名修改记录与当前 Marchwarden 环境不匹配")
 	}
 	if change.IdentityUUID == "" {
 		return errors.New("旧版主机名修改记录缺少设备 UUID，无法核对原设备。已保留修改记录与备份，请手动核对原环境后恢复")
@@ -194,7 +194,7 @@ func (s *Server) recoverHostnameChange() error {
 	if change.Verified {
 		if !s.vmRunning() {
 			if err := s.startHostnameEnvironment(); err != nil {
-				return fmt.Errorf("启动 Warden 环境失败: %w", err)
+				return fmt.Errorf("启动 Marchwarden 环境失败: %w", err)
 			}
 		}
 		if err := s.verifyGuestHostname(ctx, change.Target, true); err != nil {
@@ -216,7 +216,7 @@ func (s *Server) rollbackHostnameChange(change hostnameChange) error {
 	if !change.GuestWriteStarted {
 		if !s.vmRunning() {
 			if err := s.startHostnameEnvironment(); err != nil {
-				return fmt.Errorf("恢复 Warden 环境失败: %w", err)
+				return fmt.Errorf("恢复 Marchwarden 环境失败: %w", err)
 			}
 		}
 		if err := s.startFirefoxAfterHostname(ctx); err != nil {
@@ -235,7 +235,7 @@ func (s *Server) rollbackHostnameChange(change hostnameChange) error {
 		}
 		guestRestored = true
 		if err := s.hookStopEnv(); err != nil {
-			return fmt.Errorf("停止 Warden 环境失败: %w", err)
+			return fmt.Errorf("停止 Marchwarden 环境失败: %w", err)
 		}
 	}
 	if err := s.writeHostnameMetadata(ctx, change.Instance, profile, change.IdentityHostname, change.ProfileHostname); err != nil {
@@ -262,7 +262,7 @@ func (s *Server) rollbackHostnameChange(change hostnameChange) error {
 		startErr = s.startHostnameEnvironment()
 	}
 	if startErr != nil {
-		return fmt.Errorf("恢复后启动 Warden 环境失败: %w", startErr)
+		return fmt.Errorf("恢复后启动 Marchwarden 环境失败: %w", startErr)
 	}
 	if err := s.verifyGuestHostname(ctx, change.GuestHostname, false); err != nil {
 		return err

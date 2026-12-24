@@ -92,12 +92,12 @@ func (s *Server) serveMobileDesktopUpload(w http.ResponseWriter, r *http.Request
 	}
 	p.mu.Unlock()
 	if slot == nil {
-		http.Error(w, "请通过电脑 Warden 的二维码或配对码连接这台主机，再添加图片。", http.StatusForbidden)
+		http.Error(w, "请通过电脑 Marchwarden 的二维码或配对码连接这台主机，再添加图片。", http.StatusForbidden)
 		return
 	}
 	epoch, _ := r.Context().Value(accountEpochKey{}).(context.Context)
 	if epoch == nil || epoch.Err() != nil {
-		http.Error(w, "请先解锁 Warden", http.StatusLocked)
+		http.Error(w, "请先解锁 Marchwarden", http.StatusLocked)
 		return
 	}
 	sessionID := r.PathValue("id")
@@ -127,7 +127,7 @@ func (s *Server) serveMobileDesktopUpload(w http.ResponseWriter, r *http.Request
 	}
 	if !s.phoneSurfaceNetwork(r.Context()) {
 		s.retirePhoneSurfaceState(state, phoneDesktop, b)
-		http.Error(w, "请在电脑启动 Warden，并确保网络检查已放行。", http.StatusConflict)
+		http.Error(w, "请在电脑启动 Marchwarden，并确保网络检查已放行。", http.StatusConflict)
 		return
 	}
 	if b.uploads == nil {

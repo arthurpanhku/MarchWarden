@@ -45,7 +45,7 @@ type startFixture struct {
 }
 
 // newStartFixture models a rootless Docker container exited by OOM whose
-// scope still sits, populated, in Warden's slice. The fake engine fails the
+// scope still sits, populated, in Marchwarden's slice. The fake engine fails the
 // first `failures` starts with stderr.
 func newStartFixture(t *testing.T, failures int, stderr string) *startFixture {
 	t.Helper()
@@ -129,7 +129,7 @@ func TestStartExistingRecoveryGuardRails(t *testing.T) {
 		{"dead", func(f *startFixture) { f.container.State.Status, f.container.State.Dead = "dead", true }},
 		{"other container", func(f *startFixture) { f.container.ID = strings.Repeat("f", 64) }},
 		{"other name", func(f *startFixture) { f.container.Name = "/" + f.r.Name() + "-copy" }},
-		{"outside Warden slice", func(f *startFixture) { f.container.HostConfig.CgroupParent = "user.slice" }},
+		{"outside Marchwarden slice", func(f *startFixture) { f.container.HostConfig.CgroupParent = "user.slice" }},
 		{"unsafe configuration", func(f *startFixture) { f.container.HostConfig.Privileged = true }},
 		{"systemd unavailable", func(f *startFixture) {
 			f.r.scopes = func(context.Context) (containerScopes, error) { return nil, errors.New("no bus") }

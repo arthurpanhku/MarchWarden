@@ -143,7 +143,7 @@ func TestControllerRestartAfterGracefulAndForcedExit(t *testing.T) {
 			if !desktopclient.ControllerLockFree(profile) {
 				t.Fatal("exited process left the OS lock held")
 			}
-			// Occupy the old port with a different service while reopening Warden.
+			// Occupy the old port with a different service while reopening Marchwarden.
 			listener, err := net.Listen("tcp4", net.JoinHostPort("127.0.0.1", strconv.Itoa(old.Port)))
 			if err != nil {
 				t.Fatal(err)

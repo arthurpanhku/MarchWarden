@@ -50,7 +50,7 @@ func needsState(args []string) bool {
 // Main runs agent-vm with args (os.Args[1:]) and returns its exit status.
 func Main(args []string, io IO) int { return MainInVMDir(args, io, "") }
 
-// MainInVMDir lets Warden select its persistent VM without changing the host working directory.
+// MainInVMDir lets Marchwarden select its persistent VM without changing the host working directory.
 func MainInVMDir(args []string, io IO, dir string) int {
 	ctx := context.Background()
 	if !needsState(args) {

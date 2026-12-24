@@ -70,7 +70,7 @@ test('combines both platforms, deduplicates identical sources and keeps website 
   const packagedSources = {
     [extraSource]: 'QEMU repository source fixture',
     [`qemu-keycodemapdb-${dependencies.qemuKeycodemap.version}-source.tar.gz`]: 'keymap source fixture',
-    [`qemu-${dependencies.qemu.version}-warden-changes-source.tar.gz`]: 'Warden QEMU patch fixture',
+    [`qemu-${dependencies.qemu.version}-warden-changes-source.tar.gz`]: 'Marchwarden QEMU patch fixture',
   };
   await platform(f.mac, macAssets());
   await platform(f.windows, { ...windowsAssets(), ...packagedSources });

@@ -11,7 +11,7 @@ import {
 } from './release-control.mjs';
 import { readPin } from './proxy-core.mjs';
 
-const repository = 'arthurpanhku/Warden';
+const repository = 'arthurpanhku/MarchWarden';
 const base = `/repos/${repository}`;
 const currentVersion = (await readFile(new URL('../VERSION', import.meta.url), 'utf8')).trim();
 const windowsDependencies = JSON.parse(await readFile(new URL('../packaging/windows/dependencies.json', import.meta.url), 'utf8'));

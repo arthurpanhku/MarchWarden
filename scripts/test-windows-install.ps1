@@ -7,7 +7,7 @@ if (-not $IsWindows) { throw 'Installation smoke tests must run on Windows.' }
 # Exercise QEMU's bundled firmware lookup from a path outside Windows-1252.
 $target = Join-Path $env:LOCALAPPDATA ('Programs/Warden-测试-' + [guid]::NewGuid().ToString('N'))
 $savedKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeWarden'
-if (Test-Path $savedKey) { throw 'Use a disposable Windows user without an existing Warden installation.' }
+if (Test-Path $savedKey) { throw 'Use a disposable Windows user without an existing Marchwarden installation.' }
 $fixture = Join-Path $PSScriptRoot 'personal-data-fixture.mjs'
 $manifest = Join-Path ([IO.Path]::GetTempPath()) ('warden-personal-data-' + [guid]::NewGuid().ToString('N') + '.json')
 Invoke-BuildTool 'node' @($fixture, 'seed', $env:USERPROFILE, $manifest)
@@ -30,7 +30,7 @@ function Run-Installer {
                     $value = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -AsHashtable
                     $safe = @{phase = $value['phase']; status = $value['status']; helperExit = $value['helperExit']; operation = $value['operation']; pointerSize = $value['pointerSize']}
                     if ($value['errors']) { $safe.errors = @($value['errors'] | Select-Object -First 4 | ForEach-Object { @{type = $_['type']; hresult = $_['hresult']} }) }
-                    Write-Host ('Warden installer diagnostic: ' + ($safe | ConvertTo-Json -Depth 4 -Compress))
+                    Write-Host ('Marchwarden installer diagnostic: ' + ($safe | ConvertTo-Json -Depth 4 -Compress))
                 }
             } catch { Write-Warning 'The bounded installer diagnostic could not be read.' }
         }
@@ -116,7 +116,7 @@ while (((Test-Path -LiteralPath $target) -or (Test-Path $savedKey) -or
 if (Test-Path -LiteralPath (Join-Path $target 'Warden.exe')) { throw 'Uninstall left Warden.exe behind.' }
 if (Test-Path -LiteralPath (Join-Path $target 'Uninstall.exe')) { throw 'Uninstall left its launcher behind.' }
 if (Test-Path -LiteralPath $target) { throw 'Uninstall left packaged files or directories that would block installation into the same folder.' }
-if (Test-Path $savedKey) { throw 'Uninstall left the Warden registration behind.' }
+if (Test-Path $savedKey) { throw 'Uninstall left the Marchwarden registration behind.' }
 Assert-PersonalData
 Assert-Shortcuts $false $false
 Write-Host 'Install, WebView2 workbench, reinstall, uninstall and user-data preservation passed. VM startup was not tested.'

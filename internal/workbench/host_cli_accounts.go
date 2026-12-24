@@ -162,7 +162,7 @@ func (s *Server) cliAccountCommand(ctx context.Context, c *hostCLIConn, in hostC
 		if err := s.renameHostCLIAccount(ctx, in.Account, in.Name); err != nil {
 			return err
 		}
-		return c.event(hostCLIEvent{Type: "exit", Message: "Warden 账号名称已保存。"})
+		return c.event(hostCLIEvent{Type: "exit", Message: "Marchwarden 账号名称已保存。"})
 	}
 	list, err := s.cliAccountRoster()
 	if err != nil {

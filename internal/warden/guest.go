@@ -305,7 +305,7 @@ fi
 }
 
 // DebianPrepareScript runs before Lima's own dependency installation as well
-// as Warden setup. Its version check also covers previously created guests.
+// as Marchwarden setup. Its version check also covers previously created guests.
 var DebianPrepareScript = DebianPrepareScriptFor("")
 
 // DebianMirrorEnv carries the workbench's Debian source choice to the host
@@ -424,7 +424,7 @@ warden_install_tool mise
 warden_install_tool gh
 warden_install_tool code-server
 warden_install_tool claude
-printf 'Warden tool packages are ready; applying browser and editor components.\n'
+printf 'Marchwarden tool packages are ready; applying browser and editor components.\n'
 `
 }
 

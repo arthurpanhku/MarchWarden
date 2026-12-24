@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.repository == 'arthurpanhku/Warden' && github.ref == 'refs/heads/main' && inputs.unsigned_windows
+    if: github.repository == 'arthurpanhku/MarchWarden' && github.ref == 'refs/heads/main' && inputs.unsigned_windows
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

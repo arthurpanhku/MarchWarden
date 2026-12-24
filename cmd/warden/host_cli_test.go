@@ -42,7 +42,7 @@ func TestClaudeCloseOnDisconnectOption(t *testing.T) {
 		{[]string{closeOnDisconnectFlag}, []string{}, true},
 		{[]string{closeOnDisconnectFlag, "-r", "id", "--model", "sonnet"}, []string{"-r", "id", "--model", "sonnet"}, true},
 		{[]string{closeOnDisconnectFlag, "--", "login", ""}, []string{"--", "login", ""}, true},
-		// Only the first word is Warden's. Later, and after "--", it is Claude's.
+		// Only the first word is Marchwarden's. Later, and after "--", it is Claude's.
 		{[]string{"-c", closeOnDisconnectFlag}, []string{"-c", closeOnDisconnectFlag}, false},
 		{[]string{"--", closeOnDisconnectFlag}, []string{"--", closeOnDisconnectFlag}, false},
 		{[]string{closeOnDisconnectFlag, closeOnDisconnectFlag}, []string{closeOnDisconnectFlag}, true},

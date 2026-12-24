@@ -32,7 +32,7 @@ for (const platform of ["darwin", "windows", "linux"]) {
       socket.send(Buffer.from(warning.slice(22)));
     });
     await page.reload();
-    await page.getByRole("button", { name: "启动 Warden 环境", exact: true }).click();
+    await page.getByRole("button", { name: "启动 Marchwarden 环境", exact: true }).click();
     await page.getByRole("button", { name: "新建终端", exact: true }).first().click();
     await page.getByRole("menuitem", { name: /Claude/ }).first().click();
     await page.getByRole("combobox", { name: "启动账号" }).getByText(/personal/).waitFor();

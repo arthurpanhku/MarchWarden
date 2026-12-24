@@ -41,7 +41,7 @@ func ReadRecord(profile string) (Record, error) {
 		return r, err
 	}
 	if err = json.Unmarshal(b, &r); err != nil || !filepath.IsAbs(r.Directory) || !ValidID(r.ID) {
-		return Record{}, errors.New("Warden 环境存储配置损坏，请先恢复配置")
+		return Record{}, errors.New("Marchwarden 环境存储配置损坏，请先恢复配置")
 	}
 	return r, nil
 }

@@ -1,4 +1,4 @@
-// Package managedproxy owns Warden's private proxy sources and generated core configuration.
+// Package managedproxy owns Marchwarden's private proxy sources and generated core configuration.
 package managedproxy
 
 import (
@@ -61,7 +61,7 @@ type Store struct {
 	RouteHops    []RouteHop                   `json:"route_hops,omitempty"`
 	Sources      []Source                     `json:"sources"`
 	ExitPolicies map[string]exitpolicy.Policy `json:"exit_policies,omitempty"`
-	// GuestDNS and BootstrapDNS copy the Warden DNS settings when a route is
+	// GuestDNS and BootstrapDNS copy the Marchwarden DNS settings when a route is
 	// applied, so a core restarted from this store keeps using them.
 	GuestDNS     []string `json:"guest_dns,omitempty"`
 	BootstrapDNS []string `json:"bootstrap_dns,omitempty"`
@@ -175,7 +175,7 @@ func parseStore(b []byte, missing bool) (Store, error) {
 		AutoPort *bool `json:"auto_port"`
 	}
 	if len(b) > maxStoreSize || json.Unmarshal(b, &record) != nil || record.Version != 1 || record.Port < 1024 || record.Port > 65535 || len(record.Auth) != 48 {
-		return record.Store, errors.New("Warden 代理配置无效，请恢复私有配置备份")
+		return record.Store, errors.New("Marchwarden 代理配置无效，请恢复私有配置备份")
 	}
 	// A legacy profile with the former default keeps it while free. Newer
 	// records distinguish a manual selection of the same number from auto.
@@ -525,13 +525,13 @@ func (s Store) runtimeWithSocket(socketPath string) ([]byte, error) {
 		}
 	}
 	// Infrastructure DNS bootstraps only the core's server domains. Guest DNS
-	// remains behind Warden Egress, and there is no host-system resolver fallback.
+	// remains behind Marchwarden Egress, and there is no host-system resolver fallback.
 	// Top-level ipv6 (mihomo v1.19.33: resolver.DisableIPv6 = !ipv6, global to
 	// the core) also makes every proxy server domain resolve AAAA and dial over
 	// IPv6. It is enabled only when a node on the selected route uses a
 	// literal IPv6 server address, so the core can dial that hop; other loaded
 	// nodes never turn it on. dns.ipv6 only controls AAAA answers of the core's
-	// own DNS listener (none is configured) and stays false. Warden Egress keeps
+	// own DNS listener (none is configured) and stays false. Marchwarden Egress keeps
 	// blocking all guest IPv6 and enforcing IPv4 exits.
 	dns := map[string]any{"enable": true, "ipv6": false, "use-hosts": false, "use-system-hosts": false, "default-nameserver": s.NodeResolvers(), "proxy-server-nameserver": s.NodeResolvers(), "nameserver": s.coreNameservers()}
 	policies, err := s.sourceDNSPolicies(blocked)

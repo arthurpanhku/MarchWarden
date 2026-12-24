@@ -1,0 +1,112 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { check, builtNames } from "./check-names.mjs";
+
+// Each case below is a rename mistake that actually reached this repository
+// and cost a round of CI, or in one case would have shipped an App that does
+// not open. The check exists for these; if it stops catching one, it has been
+// weakened rather than tidied.
+
+const buildApp = ({ app = "Warden", display = "MarchWarden", executable = "Warden", icon = "Warden" } = {}) => `
+app_name=${app}
+display_name=${display}
+build_output="\${WARDEN_BUILD_OUTPUT:-$PWD/_output/$app_name.app}"
+xcrun swiftc desktop/Warden.swift -o "$bundle/Contents/MacOS/${executable}"
+iconutil -c icns _output/Warden.iconset -o "$bundle/Contents/Resources/${icon}.icns"
+<key>CFBundleName</key><string>$display_name</string>
+<key>CFBundleExecutable</key><string>${executable === "Warden" ? "Warden" : executable}</string>
+<key>CFBundleIconFile</key><string>${icon}</string>
+`;
+
+// A tree that is internally consistent: the bundle is Warden.app everywhere,
+// the product is displayed as MarchWarden, the repository is MarchWarden.
+const consistent = {
+  "scripts/build-app.sh": buildApp(),
+  "a.yml": 'tar -C _output Warden.app\ncodesign --verify _output/Warden.app\n',
+  "b.mjs": 'const bundle = "Warden.app";\n',
+  "guard.yml": "if: github.repository == 'arthurpanhku/MarchWarden'\n",
+};
+const run = (files, { origin = "arthurpanhku/MarchWarden" } = {}) => check({
+  origin,
+  files: { bundle: Object.keys(files).filter(f => f !== "guard.yml"), repository: ["guard.yml"] },
+  readFile: name => {
+    if (!(name in files)) throw new Error(`no ${name}`);
+    return files[name];
+  },
+  listFiles: () => Object.keys(files),
+});
+
+test("a consistent tree reports nothing", () => {
+  assert.deepEqual(run(consistent), []);
+});
+
+test("CFBundleExecutable that does not name the built file is caught", () => {
+  // The rename moved this value and left the file; macOS then refuses to open
+  // the App with "its executable is missing", and no signature check notices.
+  const files = { ...consistent };
+  files["scripts/build-app.sh"] = buildApp().replace(
+    "<key>CFBundleExecutable</key><string>Warden</string>",
+    "<key>CFBundleExecutable</key><string>Marchwarden</string>");
+  const problems = run(files);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /CFBundleExecutable is "Marchwarden" but the executable is built as "Warden"/);
+});
+
+test("CFBundleIconFile that does not name the generated icon is caught", () => {
+  const files = { ...consistent };
+  files["scripts/build-app.sh"] = buildApp().replace(
+    "<key>CFBundleIconFile</key><string>Warden</string>",
+    "<key>CFBundleIconFile</key><string>Marchwarden</string>");
+  assert.match(run(files).join("\n"), /CFBundleIconFile is "Marchwarden"/);
+});
+
+test("renaming app_name alone is caught, though it redefines what is expected", () => {
+  // The trap: ask only whether the other files match app_name and this passes,
+  // because app_name is the thing that moved.
+  const files = { ...consistent, "scripts/build-app.sh": buildApp({ app: "Marchwarden" }) };
+  assert.match(run(files).join("\n"), /but 2 of 3 files that handle the bundle name it "Warden\.app"/);
+});
+
+test("one file naming the bundle differently is caught", () => {
+  const files = { ...consistent, "a.yml": 'tar -C _output Marchwarden.app\n' };
+  assert.match(run(files).join("\n"), /names the bundle "Marchwarden\.app"/);
+});
+
+test("a guard naming the wrong repository is caught, because it would only skip", () => {
+  const files = { ...consistent, "guard.yml": "if: github.repository == 'arthurpanhku/Warden'\n" };
+  assert.match(run(files).join("\n"), /guards on "arthurpanhku\/Warden".*skips its job instead of failing/s);
+});
+
+test("a stale repository link anywhere is caught", () => {
+  const files = { ...consistent, "cmd/warden/update_test.go": 'want := "https://github.com/arthurpanhku/Warden/releases"\n' };
+  assert.match(run(files).join("\n"), /cmd\/warden\/update_test\.go still names the repository/);
+});
+
+test("import and package paths are exempt per occurrence, not per file", () => {
+  // The same .go file may hold a module path that must not move and a link
+  // that must. Exempting the file would have hidden the link above.
+  const files = {
+    ...consistent,
+    "internal/cli/setup.go": 'import agentvm "github.com/arthurpanhku/Warden"\n',
+    "internal/warden/x.go": 'import "github.com/arthurpanhku/Warden/internal/netguard"\n',
+    "mobile/android/package.sh": 'javac "$work/generated/io/github/arthurpanhku/warden/mobile/R.java"\n',
+  };
+  assert.deepEqual(run(files), []);
+});
+
+test("the module path and release notes keep the old spelling", () => {
+  const files = {
+    ...consistent,
+    "go.mod": "module github.com/arthurpanhku/Warden\n",
+    "docs/releases/v0.1.8.md": "see https://github.com/arthurpanhku/Warden/releases/tag/v0.1.8\n",
+  };
+  assert.deepEqual(run(files), []);
+});
+
+test("build-app.sh is read for what it writes, not what it says", () => {
+  const names = builtNames(buildApp({ display: "MarchWarden" }));
+  assert.equal(names.bundle, "Warden");
+  assert.equal(names.display, "MarchWarden");
+  assert.equal(names.executable, "Warden");
+  assert.equal(names.icon, "Warden");
+});

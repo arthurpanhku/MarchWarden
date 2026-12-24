@@ -44,7 +44,7 @@ internal static class UpdateRecovery
     // the launched process need not be the one showing the candidate. An App
     // left running from the installation restarts the controller that rollback
     // stopped and holds program files open. Only its exact launcher path is
-    // matched; other Warden installations keep running.
+    // matched; other Marchwarden installations keep running.
     public static async Task<bool> StopInstalledApps(string target)
     {
         var launcher = Path.Combine(target, "Warden.exe");
@@ -73,7 +73,7 @@ internal static class UpdateRecovery
         while (RunningFrom(prefix) is { } running)
         {
             if (DateTime.UtcNow >= deadline)
-                throw new IOException("新版 Warden 的 " + running + " 仍在运行，安装目录尚未改动。请退出 Warden 后重试恢复");
+                throw new IOException("新版 Marchwarden 的 " + running + " 仍在运行，安装目录尚未改动。请退出 Marchwarden 后重试恢复");
             await Task.Delay(250);
         }
     }

@@ -248,7 +248,7 @@ if (OperatingSystem.IsWindows())
             helper.WaitForExit();
             return helper.ExitCode == 0 ? @"Global\Warden.Installation-" + folderKey : "helper exit " + helper.ExitCode;
         };
-        var nsisTarget = Path.Combine(Path.GetTempPath(), "Warden 安装 " + Guid.NewGuid().ToString("N"));
+        var nsisTarget = Path.Combine(Path.GetTempPath(), "Marchwarden 安装 " + Guid.NewGuid().ToString("N"));
         var lockName = UpdateInstaller.FolderInstallationMutex(nsisTarget);
         var dotted = Path.Combine(nsisTarget, "resources", "..");
         var trailing = nsisTarget + Path.DirectorySeparatorChar;

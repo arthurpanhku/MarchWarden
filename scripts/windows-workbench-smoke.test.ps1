@@ -65,7 +65,7 @@ try {
     $report = Join-Path $directory 'smoke.json'
     $fixture = Join-Path $directory 'fixture.json'
     $profile = Join-Path $directory 'profile'
-    $storageError = '请选择具体项目，不要共享主目录、Warden 配置或包含配置的上级目录'
+    $storageError = '请选择具体项目，不要共享主目录、Marchwarden 配置或包含配置的上级目录'
     $controllerLogs = Join-Path $profile 'logs'
     New-Item -ItemType Directory -Path $controllerLogs -Force | Out-Null
     @(
@@ -122,7 +122,7 @@ try {
         Assert-SmokeContract (-not $failure.Contains('unrelated-private-controller-message')) 'Unsafe controller or report content leaked.'
     }
     $timeoutFailure = ''
-    try { Stop-WindowsWorkbenchAcceptance 'Warden workbench acceptance timed out.' $profile }
+    try { Stop-WindowsWorkbenchAcceptance 'Marchwarden workbench acceptance timed out.' $profile }
     catch { $timeoutFailure = $_.Exception.Message }
     Assert-SmokeContract ($timeoutFailure.Contains('timed out') -and $timeoutFailure.Contains($storageError)) 'Missing backend evidence on timeout.'
     [IO.File]::WriteAllText($report, '{"success":true,"nativeBridgeReady":true}')

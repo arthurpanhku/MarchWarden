@@ -1,4 +1,4 @@
-// Starting always requires a node applied by the Warden proxy manager.
+// Starting always requires a node applied by the Marchwarden proxy manager.
 // A direct environment leaves on this machine's own network, so there is no
 // node to import or apply: requiring one is what made a first run impossible
 // for anyone who does not already have a proxy.

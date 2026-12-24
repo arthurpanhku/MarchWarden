@@ -11,7 +11,7 @@ import (
 // that is the operator's policy, expressed in Policy and evaluated there.
 //
 // It never returns Failed. Missing or unusable evidence is Unknown, which
-// keeps the gate closed: Warden cannot confirm the network environment, so it
+// keeps the gate closed: Marchwarden cannot confirm the network environment, so it
 // does not open external access. Only a configured policy produces Failed.
 //
 // The check applies to observed EXIT addresses, never to destination servers

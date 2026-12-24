@@ -373,7 +373,7 @@ export function WorkspaceSidebar({
           title={tr("工作台")}
         >
           <img className="brand-logo" src={logo} alt="" />
-          <span>Warden</span>
+          <span>Marchwarden</span>
         </button>
         <button
           className="icon-button"

@@ -81,7 +81,7 @@ func ServerEntry(configPath string) (RemoteEntry, error) {
 	var result RemoteEntry
 	c, err := desktopclient.ConnectController(filepath.Dir(configPath))
 	if err != nil {
-		return result, errors.New("云端 Warden 服务尚未运行或无法认证，请检查服务状态")
+		return result, errors.New("云端 Marchwarden 服务尚未运行或无法认证，请检查服务状态")
 	}
 	defer c.Close()
 	entry, err := url.Parse(c.Launch.URL)

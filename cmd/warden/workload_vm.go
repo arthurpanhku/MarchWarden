@@ -28,7 +28,7 @@ func runVMCommand(path, state string, args, startArgs []string, cfg warden.Confi
 		return 0
 	}
 	var err error
-	// Every Warden operation targets this profile's one persistent environment.
+	// Every Marchwarden operation targets this profile's one persistent environment.
 	var runVMDir string
 	switch args[0] {
 	case "up", "login", "shell", "run", "claude", "stop", "doctor", "access", "name":

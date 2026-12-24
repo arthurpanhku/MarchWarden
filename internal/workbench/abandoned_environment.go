@@ -15,7 +15,7 @@ import (
 	"github.com/arthurpanhku/Warden/internal/state"
 )
 
-// removedGuestsDir, in state, holds environments of systems Warden no longer
+// removedGuestsDir, in state, holds environments of systems Marchwarden no longer
 // runs that the user chose to keep while starting a new Debian environment.
 // It is on the same disk as the environment, so setting one aside only
 // renames its files.

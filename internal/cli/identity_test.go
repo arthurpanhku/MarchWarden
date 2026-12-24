@@ -7,11 +7,11 @@ import (
 )
 
 // A program that embeds the shared commands names itself and says how it
-// updates: Warden must not send its users to agent-vm's installer.
+// updates: Marchwarden must not send its users to agent-vm's installer.
 func TestEmbeddingProgramIdentity(t *testing.T) {
 	savedCommand, savedHint := Command, UpdateHint
 	t.Cleanup(func() { Command, UpdateHint = savedCommand, savedHint })
-	Command, UpdateHint = "warden", "update Warden with its installer"
+	Command, UpdateHint = "warden", "update Marchwarden with its installer"
 
 	var stdout, stderr bytes.Buffer
 	io := IO{Stdout: &stdout, Stderr: &stderr}
@@ -19,7 +19,7 @@ func TestEmbeddingProgramIdentity(t *testing.T) {
 		t.Fatalf("an unmet minimum returned %d", code)
 	}
 	got := stderr.String()
-	for _, want := range []string{"Error: warden ", "Update it:  update Warden with its installer"} {
+	for _, want := range []string{"Error: warden ", "Update it:  update Marchwarden with its installer"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the version error lacks %q: %q", want, got)
 		}

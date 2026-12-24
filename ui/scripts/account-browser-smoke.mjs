@@ -160,7 +160,7 @@ try {
   await dropdown.waitFor();
   assert.deepEqual(actions, ["browser-claude", "second-login"]);
   await page.getByTitle("网络与隔离检查", { exact: true }).click({ timeout: 5000 });
-  await page.getByRole("button", { name: "在 Warden 中打开" }).first().click({ timeout: 5000 });
+  await page.getByRole("button", { name: "在 Marchwarden 中打开" }).first().click({ timeout: 5000 });
   await checkBrowserArea(pane);
   assert.deepEqual(publicLinks, ["https://ip.net.coffee/claude/"]);
   assert.equal(await createButtons.count(), 0);

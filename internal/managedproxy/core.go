@@ -29,7 +29,7 @@ import (
 // errCoreFromOtherInstall refuses to stop a core that is still running from
 // another install directory. A record whose process has exited is stale
 // whichever directory wrote it, and is discarded instead (#1439).
-var errCoreFromOtherInstall = errors.New("Warden 代理进程不属于当前安装目录")
+var errCoreFromOtherInstall = errors.New("Marchwarden 代理进程不属于当前安装目录")
 
 // Preserve causes for errors.Is/As without exposing private socket paths,
 // request URLs, credentials or response contents in displayed/logged errors.
@@ -40,7 +40,7 @@ type coreError struct {
 }
 
 func (e *coreError) Error() string {
-	message := "Warden 代理核心操作失败（" + e.stage + "）"
+	message := "Marchwarden 代理核心操作失败（" + e.stage + "）"
 	var nested *coreError
 	var errno syscall.Errno
 	var network net.Error
@@ -74,7 +74,7 @@ func CorePath() (string, error) {
 }
 
 // corePathFor resolves symlinks first (macOS os.Executable keeps an install-cli
-// alias), so only the real Warden executable's directory is searched.
+// alias), so only the real Marchwarden executable's directory is searched.
 func corePathFor(exe string) (string, error) {
 	if runtime.GOOS != "windows" {
 		resolved, err := filepath.EvalSymlinks(exe)
@@ -101,7 +101,7 @@ func missingCoreError(name, goos string) error {
 	if goos == "windows" {
 		build = "源码构建请运行 scripts/build-windows.ps1"
 	}
-	return fmt.Errorf("Warden 随附代理核心缺失：%s 应与 warden 可执行文件位于同一目录，或位于其上级目录的 proxy-core 中；请重新安装完整应用，%s", name, build)
+	return fmt.Errorf("Marchwarden 随附代理核心缺失：%s 应与 warden 可执行文件位于同一目录，或位于其上级目录的 proxy-core 中；请重新安装完整应用，%s", name, build)
 }
 func Validate(ctx context.Context, profile string, s Store) error {
 	core, err := CorePath()
@@ -187,7 +187,7 @@ func validateCoreConfig(parent context.Context, profile, core, dir, config strin
 	}
 	cause := &coreError{stage: "启动配置校验", err: err}
 	_ = log.Record("error", "proxy-validation", cause.Error())
-	return &validationFailure{"无法启动 Warden 自带代理核心", cause}
+	return &validationFailure{"无法启动 Marchwarden 自带代理核心", cause}
 }
 
 func API(ctx context.Context, profile, method, path string, body any, reply any) error {
@@ -525,7 +525,7 @@ func launchdProcessAlive(pid int) bool {
 // Start's listen reports it as a real conflict.
 func stopDarwinService(profile string, bootout func() error, ownProcess func() bool) error {
 	if bootout() != nil {
-		return errors.New("未能停止 Warden 专属代理进程")
+		return errors.New("未能停止 Marchwarden 专属代理进程")
 	}
 	waitWhileOwnProcessHoldsPort(configuredMixedPort(profile), proxyPortReleaseTimeout, ownProcess)
 	return nil
@@ -622,7 +622,7 @@ func Start(ctx context.Context, profile string, s Store) error {
 	// Never attach to or kill an unknown listener, even if it uses our port.
 	l, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", s.Port))
 	if err != nil {
-		return errors.New("Warden 代理端口已被占用，请更换独立端口")
+		return errors.New("Marchwarden 代理端口已被占用，请更换独立端口")
 	}
 	l.Close()
 	_, err = CorePath()
@@ -662,7 +662,7 @@ func Start(ctx context.Context, profile string, s Store) error {
 	}
 	bootstrap, kickstart := launchdStartArgs(os.Getuid(), label(profile), servicePath(profile))
 	if exec.CommandContext(ctx, "launchctl", bootstrap...).Run() != nil {
-		return errors.New("无法启动 Warden 自带代理核心")
+		return errors.New("无法启动 Marchwarden 自带代理核心")
 	}
 	// RunAtLoad is only a request: a GUI domain in on-demand-only mode keeps
 	// the job pending. Start it explicitly; without -k a running job is kept.

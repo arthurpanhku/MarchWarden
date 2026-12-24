@@ -111,7 +111,7 @@ func (s *Server) hostCLILogin(ctx context.Context, c *hostCLIConn) error {
 	}
 	focus := hostCLIFocus{Desktop: t.browserInstanceID}
 	s.requestCLIBrowser(focus)
-	if err := c.event(hostCLIEvent{Type: "notice", Message: "请在 Warden 浏览器中完成 Claude 账号授权。"}); err != nil {
+	if err := c.event(hostCLIEvent{Type: "notice", Message: "请在 Marchwarden 浏览器中完成 Claude 账号授权。"}); err != nil {
 		return err
 	}
 	select {

@@ -263,7 +263,7 @@ func TestHostCLIStatusReportsRunningVMLocked(t *testing.T) {
 func TestHostCLIConcurrentLaunchersSpawnOneService(t *testing.T) {
 	exe := os.Getenv("WARDEN_TEST_WARDEN_CLI")
 	if !filepath.IsAbs(exe) {
-		t.Skip("set WARDEN_TEST_WARDEN_CLI to a built Warden executable")
+		t.Skip("set WARDEN_TEST_WARDEN_CLI to a built Marchwarden executable")
 	}
 	config := filepath.Join(t.TempDir(), "profile", "config.json")
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

@@ -1,4 +1,4 @@
-// Package warden supplies the configuration and network boundary of Warden.
+// Package warden supplies the configuration and network boundary of Marchwarden.
 package warden
 
 import (
@@ -36,7 +36,7 @@ type Config struct {
 	// "proxy" both mean every connection goes through ProxyURL, which is what
 	// profiles written before this field expect. "direct" sends connections
 	// out the machine's own network instead, confined by the netguard
-	// allowlist: no third-party proxy is needed to run Warden at all.
+	// allowlist: no third-party proxy is needed to run Marchwarden at all.
 	EgressMode string `json:"egress_mode,omitempty"`
 	// DNS holds backup and bootstrap resolvers from dns.json beside this file.
 	DNS DNSOptions `json:"-"`

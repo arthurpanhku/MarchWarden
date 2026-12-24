@@ -80,7 +80,7 @@ func EnvironmentIdentityDir(profile string) string {
 	return EnvironmentDir(profile)
 }
 
-// InstanceName is shared by the controller and each Warden CLI subprocess.
+// InstanceName is shared by the controller and each Marchwarden CLI subprocess.
 // It uses the same spelling as the CLI's AbsDir, including Windows drives.
 func InstanceName(profile, workspace string) string {
 	if saved, err := LoadEnvironmentRecord(profile); err == nil && saved.IdentityDirectory != "" &&

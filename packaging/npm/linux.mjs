@@ -39,12 +39,12 @@ export async function findInstallation() {
   const directory = await lstat('/usr/lib/warden');
   if (!info.isFile() || info.uid !== 0 || (info.mode & 0o022) || !(info.mode & 0o111) ||
       !directory.isDirectory() || directory.uid !== 0 || (directory.mode & 0o022) || await realpath(cli) !== cli) {
-    throw new Error('Check the ownership and permissions of the system Warden installation.');
+    throw new Error('Check the ownership and permissions of the system Marchwarden installation.');
   }
   const owner = await system('/usr/bin/dpkg-query', ['--search', cli], { capture: true });
   const state = await system('/usr/bin/dpkg-query', ['--show', '--showformat=${db:Status-Status} ${Architecture}', 'warden'], { capture: true });
   if (owner !== 'warden: ' + cli || state !== 'installed amd64') {
-    throw new Error('The Warden executable does not belong to an installed warden amd64 system package.');
+    throw new Error('The Marchwarden executable does not belong to an installed warden amd64 system package.');
   }
   return cli;
 }
@@ -53,7 +53,7 @@ export async function installRelease(plan) {
   const version = plan.release.slice(1);
   parseVersion(version);
   const name = `Warden-${version}-linux-amd64.deb`;
-  const url = `https://github.com/arthurpanhku/Warden/releases/download/v${version}/${name}`;
+  const url = `https://github.com/arthurpanhku/MarchWarden/releases/download/v${version}/${name}`;
   if (plan.release !== 'v' + version || plan.asset !== name || plan.url !== url || plan.platform !== 'linux-amd64' ||
       !/^[a-f0-9]{64}$/.test(plan.sha256) || !Number.isSafeInteger(plan.size) || plan.size <= 0 || plan.size > 2 ** 31) {
     throw new Error('Invalid official Debian release information.');
@@ -81,6 +81,6 @@ export async function installRelease(plan) {
     return await findInstallation();
   } finally {
     // Remove only the unique root-owned directory just returned by mktemp.
-    await system('/usr/bin/rm', ['-rf', '--', stage], asRoot).catch(() => console.error('Warden: could not remove ' + stage));
+    await system('/usr/bin/rm', ['-rf', '--', stage], asRoot).catch(() => console.error('Marchwarden: could not remove ' + stage));
   }
 }

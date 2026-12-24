@@ -32,7 +32,7 @@ ManifestSupportedOS all
 !define APP_ID "io.github.arthurpanhku.warden"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeWarden"
 !define WEBVIEW2_APP_ID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
-Name "Warden ${VERSION}"
+Name "Marchwarden ${VERSION}"
 OutFile "${OUTPUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\Warden"
 InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
@@ -40,8 +40,8 @@ VIProductVersion "${VERSION_NUMERIC}"
 VIAddVersionKey /LANG=1033 "ProductName" "Warden"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=1033 "FileDescription" "Warden Windows Installer"
-VIAddVersionKey /LANG=1033 "LegalCopyright" "Warden contributors"
+VIAddVersionKey /LANG=1033 "FileDescription" "Marchwarden Windows Installer"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "Marchwarden contributors"
 
 !ifdef SIGN_SCRIPT
   !uninstfinalize '"${SIGN_PWSH}" -NoProfile -File "${SIGN_SCRIPT}" -Path "%1"' = 0
@@ -49,7 +49,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Warden contributors"
 
 !define MUI_ABORTWARNING
 !define MUI_LANGDLL_ALLLANGUAGES
-!define MUI_LANGDLL_WINDOWTITLE "Warden"
+!define MUI_LANGDLL_WINDOWTITLE "Marchwarden"
 !define MUI_LANGDLL_INFO "$(WardenInstallerLanguage)"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Warden.exe"
 !define MUI_FINISHPAGE_RUN_NOTCHECKED
@@ -769,9 +769,9 @@ Section "Warden" Main
   ; (#1617). Re-read InstallLocation, and keep this helper's code separate
   ; from the language seed below. Published files stay either way.
   ClearErrors
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Warden"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Marchwarden"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Warden contributors"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Marchwarden contributors"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '$\"$INSTDIR\Uninstall.exe$\" /S'

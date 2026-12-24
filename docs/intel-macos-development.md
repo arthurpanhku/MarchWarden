@@ -4,7 +4,7 @@
 
 ## 运行方式
 
-Intel Mac 使用随包的 QEMU 和 Hypervisor.framework 硬件虚拟化运行环境，Apple Silicon 继续使用 Virtualization.framework。两者共用 Warden 的账户、工作台、项目共享和网络检查流程。
+Intel Mac 使用随包的 QEMU 和 Hypervisor.framework 硬件虚拟化运行环境，Apple Silicon 继续使用 Virtualization.framework。两者共用 Marchwarden 的账户、工作台、项目共享和网络检查流程。
 
 ## 构建独立测试包
 

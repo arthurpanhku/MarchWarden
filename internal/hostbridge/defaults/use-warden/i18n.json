@@ -1,10 +1,10 @@
 {
   "zh-CN": {
-    "displayName": "控制 Warden",
-    "description": "让 Claude 在受控边界内查看 Warden 状态、调整外观与显示偏好，并在你逐次确认后启停或重载扩展插件。"
+    "displayName": "控制 Marchwarden",
+    "description": "让 Claude 在受控边界内查看 Marchwarden 状态、调整外观与显示偏好，并在你逐次确认后启停或重载扩展插件。"
   },
   "en": {
-    "displayName": "Control Warden",
-    "description": "Lets Claude look at Warden's state, adjust its appearance and display preferences, and start, stop or reload plugins within a controlled boundary once you confirm each step."
+    "displayName": "Control Marchwarden",
+    "description": "Lets Claude look at Marchwarden's state, adjust its appearance and display preferences, and start, stop or reload plugins within a controlled boundary once you confirm each step."
   }
 }

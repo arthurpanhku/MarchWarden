@@ -19,15 +19,15 @@ import '../../styles/warden.css';
 import '../../styles/plugins-market.css';
 
 const base = import.meta.env.BASE_URL;
-const repo = 'https://github.com/arthurpanhku/Warden';
+const repo = 'https://github.com/arthurpanhku/MarchWarden';
 const plugins = normalizeMarketIndex(rawMarketIndex, base);
 const counts = countByCategory(plugins);
 const hostCount = plugins.filter(p => p.kind === 'host').length;
 const guestCount = plugins.filter(p => p.kind === 'guest').length;
 const canonical = new URL(`${base}plugins/`, Astro.site);
-const title = '插件市场 · Warden';
+const title = '插件市场 · MarchWarden';
 const description =
-  'Warden 开放插件市场（warden-plugins）：插件 = MCP + 扩展，为轻量化本地隔离环境中的 Claude 接入安全、受控的本机与环境能力，并定制工作台页面。';
+  'MarchWarden 开放插件市场（warden-plugins）：插件 = MCP + 扩展，为轻量化本地隔离环境中的 Claude 接入安全、受控的本机与环境能力，并定制工作台页面。';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -41,7 +41,7 @@ const description =
   <link rel="canonical" href={canonical} />
   <link rel="icon" href={`${base}warden-icon.svg`} />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Warden" />
+  <meta property="og:site_name" content="MarchWarden" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
@@ -49,9 +49,9 @@ const description =
 <body class="market-page">
   <div class="site-header">
     <header class="nav wrap market-header">
-      <a class="brand" href={base} aria-label="Warden">
+      <a class="brand" href={base} aria-label="MarchWarden">
         <img src={`${base}warden-icon.svg`} width="36" height="36" alt="" />
-        <span>Warden</span>
+        <span>MarchWarden</span>
       </a>
       <nav aria-label="网站导航">
         <a href={`${base}ask/`}>使用答疑</a>
@@ -69,7 +69,7 @@ const description =
       <div class="pm-hero wrap">
         <div class="pm-hero-copy">
           <span class="eyebrow"><span class="seed"></span>WARDEN PLUGIN MARKETPLACE · MCP + 扩展</span>
-          <h1>把能力接进 Warden，<br /><em>把风险留在门外。</em></h1>
+          <h1>把能力接进 MarchWarden，<br /><em>把风险留在门外。</em></h1>
           <p class="pm-hero-lead">
             在轻量化本地隔离环境里运行 Claude，再通过开放插件市场按需连接本机桌面、Office 文档、Blender、浏览器自动化与自定义工作台页面。开源社区在 <code>warden-plugins</code> 自由共建，每一次越出环境的调用均受权限声明与确认弹窗保护。
           </p>
@@ -104,7 +104,7 @@ const description =
             <span class="pm-eq-op" aria-hidden="true">＋</span>
             <div class="pm-eq-box">
               <strong>沙箱扩展页面</strong>
-              <span>定制 Warden 侧栏视图与专属工作流</span>
+              <span>定制 MarchWarden 侧栏视图与专属工作流</span>
             </div>
           </div>
 
@@ -180,7 +180,7 @@ const description =
           if (plugin.source?.project) {
             metaParts.push(plugin.source.license ? `${plugin.source.project} · ${plugin.source.license}` : plugin.source.project);
           } else if (plugin.author?.official) {
-            metaParts.push('Warden 官方');
+            metaParts.push('MarchWarden 官方');
           } else if (plugin.author?.name) {
             metaParts.push(plugin.author.name);
           } else if (plugin.minBytes > 0) {
@@ -245,7 +245,7 @@ const description =
           <span class="eyebrow"><span class="seed"></span>OPEN ECOSYSTEM · 解耦协作</span>
           <h2 id="pm-build-title">用任何语言写插件，<br />把能力贡献给社区</h2>
           <p>
-            插件采用标准输入输出 MCP 协议与静态 HTML 沙箱页面，无需依赖特定 SDK。社区可以直接在 <code>warden-plugins</code> 提 PR 上架，让全球 Warden 用户一键安装。
+            插件采用标准输入输出 MCP 协议与静态 HTML 沙箱页面，无需依赖特定 SDK。社区可以直接在 <code>warden-plugins</code> 提 PR 上架，让全球 MarchWarden 用户一键安装。
           </p>
           <ol class="pm-build-steps">
             <li>
@@ -266,7 +266,7 @@ const description =
               <span>03</span>
               <div>
                 <strong>向 warden-plugins 提交 PR</strong>
-                <p>按 PR 模板填写信息并附上插件在 Warden 中的运行效果图，自动化脚本完成清单校验、打包与 SHA-256 索引生成，合入后自动同步到所有 Warden 客户端与官网市场。</p>
+                <p>按 PR 模板填写信息并附上插件在 MarchWarden 中的运行效果图，自动化脚本完成清单校验、打包与 SHA-256 索引生成，合入后自动同步到所有 MarchWarden 客户端与官网市场。</p>
               </div>
             </li>
           </ol>
@@ -311,7 +311,7 @@ const description =
   </main>
 
   <footer class="wrap">
-    <a class="brand" href={base}><img src={`${base}warden-icon.svg`} width="28" height="28" alt="" />Warden</a>
+    <a class="brand" href={base}><img src={`${base}warden-icon.svg`} width="28" height="28" alt="" />MarchWarden</a>
     <div>
       <a href={`${base}plugins/`}>插件市场</a>
       <a href={`${base}docs/`}>使用文档</a>
@@ -319,7 +319,7 @@ const description =
       <a href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a href={`${base}privacy/`}>统计与隐私</a>
     </div>
-    <small>Warden 是独立社区项目，与 Anthropic 无隶属关系。插件索引与压缩包来自开源仓库 warden-plugins，安装时由客户端核对 SHA-256。</small>
+    <small>MarchWarden 是独立社区项目，与 Anthropic 无隶属关系。插件索引与压缩包来自开源仓库 warden-plugins，安装时由客户端核对 SHA-256。</small>
   </footer>
 
   <dialog id="pm-dialog" class="pm-dialog" aria-labelledby="pm-dialog-title">

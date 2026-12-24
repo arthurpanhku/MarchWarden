@@ -125,14 +125,14 @@ func (p *maintenanceProxy) close() {
 func (p *maintenanceProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	expected := "Basic " + base64.StdEncoding.EncodeToString([]byte("install:"+p.token))
 	if subtle.ConstantTimeCompare([]byte(r.Header.Get("Proxy-Authorization")), []byte(expected)) != 1 {
-		w.Header().Set("Proxy-Authenticate", `Basic realm="Warden maintenance"`)
+		w.Header().Set("Proxy-Authenticate", `Basic realm="Marchwarden maintenance"`)
 		http.Error(w, "Maintenance authentication required", 407)
 		return
 	}
 	if r.Method == http.MethodConnect {
 		if !p.allowsDestination(r.Host, true) {
 			p.recordBlocked(r.Host)
-			http.Error(w, "Not a Warden software source", 403)
+			http.Error(w, "Not a Marchwarden software source", 403)
 			return
 		}
 		remote, err := p.dial(p.ctx, "tcp", r.Host)
@@ -185,7 +185,7 @@ func (p *maintenanceProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			blocked = r.URL.Host
 		}
 		p.recordBlocked(blocked)
-		http.Error(w, "Not a Warden software source", 403)
+		http.Error(w, "Not a Marchwarden software source", 403)
 		return
 	}
 	request := r.Clone(p.ctx)
@@ -340,8 +340,8 @@ func maintenanceProxyFailure(action string, cause error, blocked []string, unrev
 	}
 	hosts := strings.Join(blocked, "、")
 	if unreviewedPlugin != "" {
-		reason := "该插件版本未经当前版本 Warden 审核，额外下载源未开放"
-		detail := fmt.Sprintf("安装代理已拒绝未放行的下载源（%s）。插件 %s 的当前版本或文件与本版 Warden 已审核内容不一致。请在插件市场更新或重新安装该插件，或升级 Warden 后重试。", hosts, unreviewedPlugin)
+		reason := "该插件版本未经当前版本 Marchwarden 审核，额外下载源未开放"
+		detail := fmt.Sprintf("安装代理已拒绝未放行的下载源（%s）。插件 %s 的当前版本或文件与本版 Marchwarden 已审核内容不一致。请在插件市场更新或重新安装该插件，或升级 Marchwarden 后重试。", hosts, unreviewedPlugin)
 		return usererror.New(action, reason, detail, cause)
 	}
 	detail := fmt.Sprintf("安装代理已拒绝访问 %s。请检查软件源或插件的下载地址是否变更。", hosts)

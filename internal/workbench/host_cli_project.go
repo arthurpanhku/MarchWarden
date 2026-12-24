@@ -46,7 +46,7 @@ func (s *Server) checkCLIAccountUse(account claudeSelection, changing bool) erro
 }
 
 // Caller holds the environment operation lock. A lock during a mount must
-// not turn into a persisted directory grant after the user has locked Warden.
+// not turn into a persisted directory grant after the user has locked Marchwarden.
 func (s *Server) shareCLIProject(ctx context.Context, dir string) error {
 	s.mu.Lock()
 	previous := s.projectShares[dir]

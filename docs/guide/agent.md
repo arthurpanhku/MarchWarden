@@ -1,14 +1,14 @@
 ---
-title: 让 Agent 配置 Warden
+title: 让 Agent 配置 Marchwarden
 description: 给外部 Agent 的完整入口：下载校验、安装、配置代理与环境、任务跟踪、故障定位和恢复。
 group: 开始使用
 order: 5
 keywords: Agent CLI JSON 自动化 配置 接口 安装 诊断 修复 capabilities doctor llms
 ---
 
-你可以把下面这段话交给自己的 Agent，让它根据你的目标准备 Warden。你只需提供自己的代理来源、选择工作环境，并在操作系统要求时完成授权。Warden 账户密码、Claude 登录、许可证确认和项目共享范围由你决定。
+你可以把下面这段话交给自己的 Agent，让它根据你的目标准备 Marchwarden。你只需提供自己的代理来源、选择工作环境，并在操作系统要求时完成授权。Marchwarden 账户密码、Claude 登录、许可证确认和项目共享范围由你决定。
 
-> 请阅读 https://arthurpanhku.me/Warden/agent.md ，协助我安装、配置并验证 Warden。先在本平台默认位置查找已安装的 Warden CLI 并运行 `agent capabilities`；没有可用 CLI 时，再使用官方 Release 安装包，安装后重新探测。从源码构建前先征得我的同意。完成后告诉我环境是否就绪、网络是否通过检查，以及还需要我完成什么。保留所有现有账户、项目和虚拟机数据。
+> 请阅读 https://arthurpanhku.me/Warden/agent.md ，协助我安装、配置并验证 Marchwarden。先在本平台默认位置查找已安装的 Marchwarden CLI 并运行 `agent capabilities`；没有可用 CLI 时，再使用官方 Release 安装包，安装后重新探测。从源码构建前先征得我的同意。完成后告诉我环境是否就绪、网络是否通过检查，以及还需要我完成什么。保留所有现有账户、项目和虚拟机数据。
 
 `warden agent` 在 v0.1.7 系列（自 v0.1.7-rc.1 起）引入；其中 Windows 官方安装包 0.2.5 已单独验证过，`warden agent capabilities` 会返回 `protocol: 1` 和 `status: completed`。本页按当前源码编写，所以较早的构建可能缺少后文提到的操作或字段。所装 CLI 的 `agent capabilities` 返回的 `protocol` 和 `data.operations` 在各平台和各版本上都是判断依据，不要只看版本字符串就推断某项接口存在或不存在。
 
@@ -17,11 +17,11 @@ keywords: Agent CLI JSON 自动化 配置 接口 安装 诊断 修复 capabiliti
 1. **探测已有安装。** 按下表找到本平台的默认 CLI，Windows 以注册表记录的安装目录为准，然后运行 `agent capabilities`。满足以下条件时直接使用这个安装，不用重新下载或构建：stdout 是单个 JSON 对象，`status` 为 `completed`，`protocol` 是本页描述的版本（当前为 `1`），并且 `data.operations` 包含后续要用的操作。
 2. **必要时安装官方版本。** 找不到 CLI、命令未知、协议不符或缺少所需操作时，按[下载、校验与安装](#下载校验与安装)用下载助手获取官方 Release 安装包，核对 `SHA256SUMS` 和签名状态后，在用户授权的上下文中安装或升级。升级前先保存并停止任务，保留所有数据。
 3. **重新探测。** 安装后对实际安装路径再运行一次 `agent capabilities`。仍不满足时，向用户报告版本、路径和错误摘要，由用户决定下一步。
-4. **按需从源码构建。** 当用户要求从源码构建，或所需功能还没进入已发布版本且用户同意时，按[构建说明](https://github.com/arthurpanhku/Warden/blob/main/.github/CONTRIBUTING.md#工作台构建)操作。构建完成后同样先运行 `agent capabilities`。
+4. **按需从源码构建。** 当用户要求从源码构建，或所需功能还没进入已发布版本且用户同意时，按[构建说明](https://github.com/arthurpanhku/MarchWarden/blob/main/.github/CONTRIBUTING.md#工作台构建)操作。构建完成后同样先运行 `agent capabilities`。
 
 ## Agent 从哪里开始
 
-下文的 `warden agent` 是供外部 Agent 配置和检查 Warden 的 JSON 接口，安装包中的实际命令见下表。在本机终端向 Claude Code 提问、传入管道或恢复会话，请用 `warden claude` 启动默认账号的会话，用 `warden claude -p` 读取管道或用 `warden claude -r` 恢复会话。脚本要选指定账号时，可用 `warden sarah -p`，其中 `sarah` 是已登记的名称。Linux 安装包的命令名为 `warden`。[主机终端使用示例](workbench.md#在本机终端使用-claude-code)
+下文的 `warden agent` 是供外部 Agent 配置和检查 Marchwarden 的 JSON 接口，安装包中的实际命令见下表。在本机终端向 Claude Code 提问、传入管道或恢复会话，请用 `warden claude` 启动默认账号的会话，用 `warden claude -p` 读取管道或用 `warden claude -r` 恢复会话。脚本要选指定账号时，可用 `warden sarah -p`，其中 `sarah` 是已登记的名称。Linux 安装包的命令名为 `warden`。[主机终端使用示例](workbench.md#在本机终端使用-claude-code)
 
 | 平台 | 默认 CLI 位置 | 调用示例 |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ keywords: Agent CLI JSON 自动化 配置 接口 安装 诊断 修复 capabiliti
 | Windows | 安装目录下的 `resources\warden.exe`。首次安装时若固定盘 D: 的根目录可创建暂存目录，则默认 `D:\Warden`，否则 `%LOCALAPPDATA%\Programs\Warden`；升级沿用原目录，以注册表记录为准 | `& (Join-Path (Get-ItemPropertyValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeWarden' InstallLocation) 'resources\warden.exe') agent capabilities` |
 | Linux | `/usr/bin/warden` | `warden agent capabilities` |
 
-`agent capabilities` 输出本构建的协议版本、操作清单、输入字段和退出码，不启动后台或创建配置。首次配置与每次升级后都先读取一次。机器阅读入口为 `/agent.md`、`/llms.txt`、`/llms-full.txt`，使用 Warden 的外部 Agent 从本页开始。
+`agent capabilities` 输出本构建的协议版本、操作清单、输入字段和退出码，不启动后台或创建配置。首次配置与每次升级后都先读取一次。机器阅读入口为 `/agent.md`、`/llms.txt`、`/llms-full.txt`，使用 Marchwarden 的外部 Agent 从本页开始。
 
 所有 `agent` 命令自动输出 JSON，`--json` 可省略。示例把 `warden` 作为占位命令；执行时替换为上表路径。`--config /absolute/path/config.json` 明确选择配置；省略时使用 `WARDEN_CONFIG`，两者都未设置时，完整版使用 `~/.warden/config.json`，轻量客户端使用 `~/.warden/client/config.json`。每次输出中的 `config_path` 是实际目标。桌面配置的远端选择不会改变这个目标；管理服务器时，也可通过下文的 desktop / selected 范围管理桌面连接，或在授权的 SSH 通道内运行服务器接口。
 
@@ -37,7 +37,7 @@ keywords: Agent CLI JSON 自动化 配置 接口 安装 诊断 修复 capabiliti
 
 下载助手位于官网的 `/agent-bootstrap.mjs`，需要 Node.js 20 或更新版本，无额外依赖。可以先下载并检查脚本，再执行。它只发现 Release、下载和校验安装包；输出后续安装步骤与参数数组。Agent 按平台执行安装，系统权限提示由用户处理。
 
-macOS/Linux 也可先获取 `/warden-install.sh` 再运行，参数与下载助手相同，需要 Node 和 curl。`/install.sh` 保留给上游 agent-vm 兼容流程，安装 Warden 时使用本节列出的专用入口。
+macOS/Linux 也可先获取 `/warden-install.sh` 再运行，参数与下载助手相同，需要 Node 和 curl。`/install.sh` 保留给上游 agent-vm 兼容流程，安装 Marchwarden 时使用本节列出的专用入口。
 
 ```sh
 curl --proto '=https' --proto-redir '=https' -fL \
@@ -51,7 +51,7 @@ Intel Mac 的平台参数为 `darwin-amd64`；Windows 可用 PowerShell 下载�
 
 助手从同一标签读取安装包与 `SHA256SUMS`，拒绝不完整附件、重复校验项、HTTP 降级和校验不符。下载使用独立临时文件，成功后才生成目标文件；目标已存在时保留它并报错。失败后可以重新下载到新的目标目录。Windows 只有未签名预览包时，返回 `unsigned_package_requires_consent`；用户明确选择该预览后才添加 `--allow-unsigned`。
 
-下载使用主机网络，需能访问 GitHub 与 Release 附件；指定 `--version` 时不需要 GitHub API。Node 22.21+ 与 24.5+ 支持通过 `node --use-env-proxy agent-bootstrap.mjs ...`（或 `NODE_USE_ENV_PROXY=1`）使用用户明确配置的 `HTTPS_PROXY` / `HTTP_PROXY`；也可使用用户现有的主机 TUN。不要回显代理凭据。未启用该选项或更旧 Node 的 fetch 不采用这些环境代理；也可用会读取代理的 curl 下载 `plan` 输出的 `url`，再按其 `sha256` 校验。下载网络失败返回 `download_connection_failed`、`download_timeout`（连续 120 秒未收到数据）或 `download_interrupted`，`next_action` 为 `check_host_network`；设置了代理变量而 Node 未使用时，`message` 会说明启用方式。先排查主机下载网络再重试 `download`，避免反复重建 Warden 配置。
+下载使用主机网络，需能访问 GitHub 与 Release 附件；指定 `--version` 时不需要 GitHub API。Node 22.21+ 与 24.5+ 支持通过 `node --use-env-proxy agent-bootstrap.mjs ...`（或 `NODE_USE_ENV_PROXY=1`）使用用户明确配置的 `HTTPS_PROXY` / `HTTP_PROXY`；也可使用用户现有的主机 TUN。不要回显代理凭据。未启用该选项或更旧 Node 的 fetch 不采用这些环境代理；也可用会读取代理的 curl 下载 `plan` 输出的 `url`，再按其 `sha256` 校验。下载网络失败返回 `download_connection_failed`、`download_timeout`（连续 120 秒未收到数据）或 `download_interrupted`，`next_action` 为 `check_host_network`；设置了代理变量而 Node 未使用时，`message` 会说明启用方式。先排查主机下载网络再重试 `download`，避免反复重建 Marchwarden 配置。
 
 | 平台 | 安装与验证 |
 | --- | --- |
@@ -61,7 +61,7 @@ Intel Mac 的平台参数为 `darwin-amd64`；Windows 可用 PowerShell 下载�
 
 安装、更新与卸载只处理应用文件。保留 `.warden`、用户指定的数据目录、共享项目与持久虚拟机磁盘。已有账户重新出现创建界面时，首先核对 `config_path` 与原数据位置；不要创建替代账户或初始化旧数据目录。下载成功与应用已安装是两个状态；安装后验证真实 CLI 文件和 `agent capabilities`，再开始配置。
 
-通过 SSH 在 Windows 上从源码构建或打包时，进程位于会话 0，工作台自检无法创建窗口，构建脚本会在开始时停止。请在用户已登录的桌面会话中运行，或用交互式登录的一次性计划任务运行，并把输出写入日志文件以便读取结果。计划任务示例见 [Windows 源码构建](https://github.com/arthurpanhku/Warden/blob/main/docs/windows.md#windows-源码构建)。
+通过 SSH 在 Windows 上从源码构建或打包时，进程位于会话 0，工作台自检无法创建窗口，构建脚本会在开始时停止。请在用户已登录的桌面会话中运行，或用交互式登录的一次性计划任务运行，并把输出写入日志文件以便读取结果。计划任务示例见 [Windows 源码构建](https://github.com/arthurpanhku/MarchWarden/blob/main/docs/windows.md#windows-源码构建)。
 
 ## 第一次配置的完整顺序
 
@@ -76,15 +76,15 @@ warden agent call account.status
 warden agent host.inspect
 ```
 
-在 Linux x86_64 主机上，`host.inspect` 检查 QEMU、`/dev/kvm` 的读写权限，以及本机 Debian 环境 UEFI 启动所需的可读取 OVMF 固件，任一项缺失时 `hostCheckPassed` 为 `false`。[Linux 指南](https://github.com/arthurpanhku/Warden/blob/main/docs/linux.md#安装前准备)
+在 Linux x86_64 主机上，`host.inspect` 检查 QEMU、`/dev/kvm` 的读写权限，以及本机 Debian 环境 UEFI 启动所需的可读取 OVMF 固件，任一项缺失时 `hostCheckPassed` 为 `false`。[Linux 指南](https://github.com/arthurpanhku/MarchWarden/blob/main/docs/linux.md#安装前准备)
 
-`warden agent doctor` 在安装环境之前也会复用同一探测，给出 `host_virtualization_*` 检查：`ok` 表示本机可以运行 Debian 环境；`blocked` 附带 `host.inspect` 的原因与处理方法（Warden 不会修改系统功能或启动设置）；`unknown` 表示当前上下文无法观测主机（如受限沙箱），不是不支持的结论；轻量客户端与容器运行时为 `not_applicable`。`--scope desktop|selected` 读取所选目标的快照，不以本机探测代替目标主机的检查。`host.inspect` 在无法观测主机时返回 `undetermined: true`。
+`warden agent doctor` 在安装环境之前也会复用同一探测，给出 `host_virtualization_*` 检查：`ok` 表示本机可以运行 Debian 环境；`blocked` 附带 `host.inspect` 的原因与处理方法（Marchwarden 不会修改系统功能或启动设置）；`unknown` 表示当前上下文无法观测主机（如受限沙箱），不是不支持的结论；轻量客户端与容器运行时为 `not_applicable`。`--scope desktop|selected` 读取所选目标的快照，不以本机探测代替目标主机的检查。`host.inspect` 在无法观测主机时返回 `undetermined: true`。
 
 在完整版中，`init` 仅创建缺失的默认配置，已有有效配置会保留，损坏配置会报错。`warden agent service.start` 启动缺失的本机控制服务，复用同一构建的现有服务，遇到不匹配的构建会报错。此时虚拟机保持原来的状态，Agent 完成配置后可调用 `environment.start`。用户在主机终端运行 `warden start` 则会一并启动本机虚拟机，等待环境就绪。`doctor` 只读取当前状态。[主机终端命令](workbench.md#后台服务与运行环境)
 
-`service.start` 继承调用者进程所在的权限与沙箱上下文，无法脱离调用者沙箱运行；在受限的 Agent 沙箱中仅放开 Warden 配置目录的写入权限不足以调用系统虚拟化接口或运行虚拟机。若 Agent 运行在受限沙箱内，请在宿主普通环境中启动原生 Warden 桌面应用，让后台服务在沙箱外运行后再由 Agent 连接操作。`host.inspect` 是在当前 CLI 进程内执行的本地探测：在 macOS 受限沙箱中读取 `kern.hv_support` 可能返回权限错误（如 `Operation not permitted`），这只说明当前调用上下文无权检测，不代表主机缺乏虚拟化或已运行的原生桌面后台不可用；不要据此触发重建、重装或误判主机不兼容，应在普通终端运行 `sysctl kern.hv_support` 核对，或结合已运行原生后台的 `status`、`guest.options` 判断状态（`guest.options` 返回 `available: false` 也反映当前环境就绪状态，而非硬件虚拟化检测结果）。
+`service.start` 继承调用者进程所在的权限与沙箱上下文，无法脱离调用者沙箱运行；在受限的 Agent 沙箱中仅放开 Marchwarden 配置目录的写入权限不足以调用系统虚拟化接口或运行虚拟机。若 Agent 运行在受限沙箱内，请在宿主普通环境中启动原生 Marchwarden 桌面应用，让后台服务在沙箱外运行后再由 Agent 连接操作。`host.inspect` 是在当前 CLI 进程内执行的本地探测：在 macOS 受限沙箱中读取 `kern.hv_support` 可能返回权限错误（如 `Operation not permitted`），这只说明当前调用上下文无权检测，不代表主机缺乏虚拟化或已运行的原生桌面后台不可用；不要据此触发重建、重装或误判主机不兼容，应在普通终端运行 `sysctl kern.hv_support` 核对，或结合已运行原生后台的 `status`、`guest.options` 判断状态（`guest.options` 返回 `available: false` 也反映当前环境就绪状态，而非硬件虚拟化检测结果）。
 
-账户存在且已解锁时继续下一步。否则让用户在 Warden 中创建或解锁；用户选择通过 Agent 提供密码时，可用下面的私有输入格式调用 `account.create` 或 `account.unlock`。命令行参数不接受密码。账户创建只适用于真正空白的 profile。密码由用户保管：用户让 Agent 代为生成时，Agent 须在创建前把密码私下交给用户，并在配置结束前保留在访问受限的位置。退出 Warden 窗口等操作会锁定本机账户，之后的配置需要用同一密码调用 `account.unlock`。
+账户存在且已解锁时继续下一步。否则让用户在 Marchwarden 中创建或解锁；用户选择通过 Agent 提供密码时，可用下面的私有输入格式调用 `account.create` 或 `account.unlock`。命令行参数不接受密码。账户创建只适用于真正空白的 profile。密码由用户保管：用户让 Agent 代为生成时，Agent 须在创建前把密码私下交给用户，并在配置结束前保留在访问受限的位置。退出 Marchwarden 窗口等操作会锁定本机账户，之后的配置需要用同一密码调用 `account.unlock`。
 
 ```json
 {"username":"用户选择的名称","password":"用户提供的密码","confirm_password":"同一个密码"}
@@ -99,7 +99,7 @@ warden agent call account.unlock --input -
 
 ### 导入代理并确认出口
 
-先读 `proxy.status`。有 `blocked_reason` 的旧节点须迁移：导入真实中转与最终出口，显式调用 `proxy.route` 应用新链，并核对出口和检查结果。节点带有 `relay_required: true` 时，出口已导入，需通过 `proxy.route` 在该节点前指定中转。其他已保存的可用来源可以复用。首次导入支持含 `proxies` 或 `payload` 的 Clash/Mihomo 配置，以及受支持的 v2rayN 明文节点分享链接。Warden 的节点地址必须指向具体代理服务器。迁移步骤见[把原客户端的代理链迁到 Warden](network.md#把原客户端的代理链迁到-warden)。
+先读 `proxy.status`。有 `blocked_reason` 的旧节点须迁移：导入真实中转与最终出口，显式调用 `proxy.route` 应用新链，并核对出口和检查结果。节点带有 `relay_required: true` 时，出口已导入，需通过 `proxy.route` 在该节点前指定中转。其他已保存的可用来源可以复用。首次导入支持含 `proxies` 或 `payload` 的 Clash/Mihomo 配置，以及受支持的 v2rayN 明文节点分享链接。Marchwarden 的节点地址必须指向具体代理服务器。迁移步骤见[把原客户端的代理链迁到 Marchwarden](network.md#把原客户端的代理链迁到-warden)。
 
 ```json
 {"name":"我的代理","url":"https://用户自己的订阅地址","interval_hours":0,"host_download":true}
@@ -110,7 +110,7 @@ warden agent call proxy.import --input /private/path/subscription.json --wait 2m
 warden agent call proxy.status
 ```
 
-`host_download:true` 明确允许主机联网下载这份订阅，仅用于订阅获取；环境不会因此获得直连回退。已有 Warden 代理时，可省略它让订阅经过现有代理。不要自动从本机浏览器、代理软件或其他 Agent 的凭据文件提取订阅。
+`host_download:true` 明确允许主机联网下载这份订阅，仅用于订阅获取；环境不会因此获得直连回退。已有 Marchwarden 代理时，可省略它让订阅经过现有代理。不要自动从本机浏览器、代理软件或其他 Agent 的凭据文件提取订阅。
 
 从本地 YAML 文件导入时，CLI 仍接收 JSON，YAML 原文放入 `content` 字段。可用 Node.js 读取私有文件并直接通过管道传入，避免将节点内容拼到命令行参数中：
 
@@ -128,7 +128,7 @@ warden agent call proxy.status
 
 节点内容使用网络指南中的[完整 SOCKS5 YAML 示例](network.md#把原客户端的代理链迁到-warden)或用户自己的兼容配置；不要将 YAML 文件直接作为 `--input` 的 JSON 输入。两种导入方式择一使用，避免重复创建来源。
 
-`proxy.import` 必须带 `name`（1–100 字节），以及 `content`（整份配置或分享链接文本）或 `url`（HTTPS 订阅链接）之一。它不按 `id` 导入：`GET /api/proxy/local-configs` 列出的本机配置只能在这台电脑的 Warden 窗口中导入，Agent 需要自行读取用户指定的文件并放入 `content`。缺少字段、字段类型错误、未知字段或随附代理核心缺失时，请求直接返回 4xx 并说明字段或原因，不会创建作业；来源或节点 ID 是否存在、配置能否通过核心校验，仍以作业结果为准。
+`proxy.import` 必须带 `name`（1–100 字节），以及 `content`（整份配置或分享链接文本）或 `url`（HTTPS 订阅链接）之一。它不按 `id` 导入：`GET /api/proxy/local-configs` 列出的本机配置只能在这台电脑的 Marchwarden 窗口中导入，Agent 需要自行读取用户指定的文件并放入 `content`。缺少字段、字段类型错误、未知字段或随附代理核心缺失时，请求直接返回 4xx 并说明字段或原因，不会创建作业；来源或节点 ID 是否存在、配置能否通过核心校验，仍以作业结果为准。
 
 从返回的来源和节点列表选择用户要求的出口；不要把订阅中的第一个节点当成用户已经同意的出口。
 
@@ -166,7 +166,7 @@ warden agent call resources.get
 warden agent call settings.get
 ```
 
-本机环境固定为 Debian 13。`guest.options` 返回可用系统和可续装的安装状态；下载量、磁盘和主机条件见[Debian 环境](guest-systems.md)。Warden 不复制主机账户和个人文件。已有环境应继续原安装。
+本机环境固定为 Debian 13。`guest.options` 返回可用系统和可续装的安装状态；下载量、磁盘和主机条件见[Debian 环境](guest-systems.md)。Marchwarden 不复制主机账户和个人文件。已有环境应继续原安装。
 
 首次需要换存储位置时，在安装前用 `storage.set`，输入 `directory`、`previous`、`migrate`；后两项分别来自 `storage.get` 的 `directory` 和 `has_environment`。如果返回 `missing: true`，确认原目录已经删除后，选择新的本地文件夹，并在 `storage.set` 中传入 `missing: true`。已有环境的迁移会停止任务并保留备份，应先保存工作。资源配置用 `resources.set` 的 `allocation` 对象；修改保存后再以 `{}` 调用应用资源，会重启环境。容器资源由服务器部署管理。
 
@@ -183,7 +183,7 @@ warden agent call settings.patch --input /private/path/settings-apply.json --wai
 warden agent call environment.start --input /private/path/guest-choice.json --wait 30m
 ```
 
-已有环境的 `environment.start` 可以不带输入。首次创建时传入 `{"guest_system":"debian-13"}`，可用系统以 `guest.options` 为准。传入 `macos` 或 `windows-11`、或数据目录里留有它们的安装记录时，请求会被拒绝并说明原因，原有数据保持不变；`status` 的 `abandoned_guests` 列出数据目录里仍留有哪类旧系统的数据。如果桌面端窗口正处于首次引导（`initialization.status` 返回 `desktop_active: true`），通过 Agent 调用 `environment.start` 会直接返回 `state_conflict`，避免与桌面引导并发冲突。用户已同意由 Agent 继续时，调用 `initialization.set` 并传入 `{"action":"release"}` 释放桌面引导，无需退出 Warden 窗口（退出会锁定本机账户）；之后引导页面只跟随显示安装进度，用户在窗口中重新开始安装时会再次占用引导。请求中断时先核对安装状态再决定下一步。
+已有环境的 `environment.start` 可以不带输入。首次创建时传入 `{"guest_system":"debian-13"}`，可用系统以 `guest.options` 为准。传入 `macos` 或 `windows-11`、或数据目录里留有它们的安装记录时，请求会被拒绝并说明原因，原有数据保持不变；`status` 的 `abandoned_guests` 列出数据目录里仍留有哪类旧系统的数据。如果桌面端窗口正处于首次引导（`initialization.status` 返回 `desktop_active: true`），通过 Agent 调用 `environment.start` 会直接返回 `state_conflict`，避免与桌面引导并发冲突。用户已同意由 Agent 继续时，调用 `initialization.set` 并传入 `{"action":"release"}` 释放桌面引导，无需退出 Marchwarden 窗口（退出会锁定本机账户）；之后引导页面只跟随显示安装进度，用户在窗口中重新开始安装时会再次占用引导。请求中断时先核对安装状态再决定下一步。
 
 需要用户完成的步骤出现时，报告具体需要做的事和恢复查询命令。不要用无限重试掩盖等待用户操作。安装进度在作业的 `setup_progress` 中；`prepared`、安装完成、运行和联网分别检查。
 
@@ -197,7 +197,7 @@ warden agent call network.check --wait 5m
 
 换网络或睡眠唤醒后，后台会在需要时重新绑定物理网卡，并重新检查出口。恢复任务失败后保留待恢复状态，至少等待 15 秒再试；停止环境后不再排队恢复，手动暂停期间不会自动放行外网。最近一次保存的检查报告不能代替当前配置和当前运行实例的有效授权。
 
-打开项目使用 `project.open`：`{"workspace":"用户授权的绝对路径","add":true,"activate":true}`。它会让环境访问这个目录，改动会影响主机文件。Claude 的服务登录仍在 Warden 内的官方工具中完成；本接口不会导入主机 Claude 凭据。
+打开项目使用 `project.open`：`{"workspace":"用户授权的绝对路径","add":true,"activate":true}`。它会让环境访问这个目录，改动会影响主机文件。Claude 的服务登录仍在 Marchwarden 内的官方工具中完成；本接口不会导入主机 Claude 凭据。
 
 移除已添加项目使用 `project.remove`，传入 `{"workspace":"项目列表中的路径"}`。关闭该目录的终端、运行中会话和编辑器后可解除共享，原文件与会话历史保留。移除当前项目后切换到剩余项目；移除最后一个项目后没有当前项目。
 
@@ -227,7 +227,7 @@ warden agent job 012345abcdef --wait 30m
 
 `--wait` 为有限等待，范围为 0 到 24 小时；不指定时立即返回。等待或客户端断开不会自动取消作业。每个作业会通过 `initiator` 记录发起方（`agent`、`desktop` 或 `setup`）。后台只保留最近一个作业和被它替换的上一个作业，更早的记录会丢失，重启也可能失去记录。仍在运行的作业被停止或取消时，原作业返回 `job_canceled`，`canceled_by` 给出取消来源（`agent`、`desktop` 或 `setup`），`superseded_by` 给出替换它的作业 id，可据此查询停止作业的结果并决定是否重试。`job_not_found`、`outcome_unknown` 或连接中断后，先读 `status` 和相应配置，核对副作用；不要把其他任务成功当成原任务成功。`job_canceled` 单独表示取消，不能视为完成。
 
-账户锁定（例如用户退出了 Warden 窗口）不会取消已在运行的作业。锁定期间 `warden agent job ID`、`call status` 与 `call diagnostics.status` 仍可读取：作业保留 `id`、`kind`、`initiator`、`running`、`message`、`setup_progress` 与取消信息，并带 `account_locked: true`。`message` 显示进行中、已完成、已取消或操作失败；安装时的 `setup_progress` 返回阶段和可用的字节计数。失败作业提供通用 `error`，解锁后可查看具体原因、作业详情和日志。`status` 只返回 `account_locked`、`ready`、`vm_running`、`network_open`、`network_paused` 和当前 `job`。其他读取与所有修改仍返回 `account_locked`；解锁后再查询原作业获取完整结果。
+账户锁定（例如用户退出了 Marchwarden 窗口）不会取消已在运行的作业。锁定期间 `warden agent job ID`、`call status` 与 `call diagnostics.status` 仍可读取：作业保留 `id`、`kind`、`initiator`、`running`、`message`、`setup_progress` 与取消信息，并带 `account_locked: true`。`message` 显示进行中、已完成、已取消或操作失败；安装时的 `setup_progress` 返回阶段和可用的字节计数。失败作业提供通用 `error`，解锁后可查看具体原因、作业详情和日志。`status` 只返回 `account_locked`、`ready`、`vm_running`、`network_open`、`network_paused` 和当前 `job`。其他读取与所有修改仍返回 `account_locked`；解锁后再查询原作业获取完整结果。
 
 `call` 只接受能力清单 `operations` 中的名称；`capabilities`、`doctor`、`init`、`service.start`、`host.inspect`、`routes`、`diagnostics` 是顶层命令，直接以 `warden agent 命令` 运行，传给 `call` 会返回 `unknown_operation`，`next_action` 给出对应的顶层命令。命名 call 的输入必须是单个 JSON 对象，最大 12 MiB；request 支持原始二进制文件流。未知命令和字段会被拒绝。能力清单的 `input_schema` 描述允许字段；当前平台、系统状态和字段组合仍由后台验证。错误说明经过脱敏，正常业务结果保持接口原值。用户可以查看的密码、Cookie、配对码等，在同样的再次验证和权限检查通过后也可由 Agent 读取，应通过私有管道处理，避免默认记录或回显。
 
@@ -239,12 +239,12 @@ warden agent job 012345abcdef --wait 30m
 | --- | --- |
 | `config_missing` | 核对用户数据位置；真正首次使用才运行 `init`。此时后台检查也会指向 `init`，配置创建后再执行 `service.start` 和 `account.create`。 |
 | `config_invalid`、`private_file_permissions` | 保留配置与磁盘，导出诊断，检查原文件和权限；不要覆盖整个 profile。 |
-| `service_unavailable` | 核对实际 CLI 与路径，执行顶层命令 `warden agent service.start`（不是 `call service.start`）或打开 Warden 应用；失败时导出离线诊断。 |
-| `authentication_failed` | 后台拒绝了这次会话。从 Warden 应用重新打开工作台后重试；`service.start` 会复用已有后台，不能恢复会话。 |
+| `service_unavailable` | 核对实际 CLI 与路径，执行顶层命令 `warden agent service.start`（不是 `call service.start`）或打开 Marchwarden 应用；失败时导出离线诊断。 |
+| `authentication_failed` | 后台拒绝了这次会话。从 Marchwarden 应用重新打开工作台后重试；`service.start` 会复用已有后台，不能恢复会话。 |
 | `controller_mismatch` | 使用与运行后台同一应用内的 CLI；更新需要保存并停止已有任务，Agent 不会自动接管。 |
 | `config_path_mismatch` | 同一目录的后台使用了另一个配置文件名；改用原后台的绝对配置路径，保留所有现有文件。 |
-| `account_missing` | 这份配置还没有账户：由用户在 Warden 创建，或通过私有输入调用 `account.create`；不要调用 `account.unlock`。 |
-| `account_locked` | 用户在 Warden 解锁，或通过私有输入调用 `account.unlock`。在途作业继续用 `job` 和 `status` 跟踪。 |
+| `account_missing` | 这份配置还没有账户：由用户在 Marchwarden 创建，或通过私有输入调用 `account.create`；不要调用 `account.unlock`。 |
+| `account_locked` | 用户在 Marchwarden 解锁，或通过私有输入调用 `account.unlock`。在途作业继续用 `job` 和 `status` 跟踪。 |
 | `proxy_core_missing` | 随附代理核心缺失，`proxy.status` 的 `core_error` 说明期望位置；代理导入、选择和重启会直接返回 `state_conflict`。重新安装完整应用；源码构建在 macOS 和 Linux 运行 `make warden-core`，Windows 使用 `scripts/build-windows.ps1`。 |
 | `request_rejected`、`invalid_input` | 读取本构建能力与错误说明，修正字段或节点/来源 ID；不要重复原请求。 |
 | `state_conflict`、`service_busy` | 读取当前任务和系统状态；有在途任务时等待原任务完成。 |
@@ -271,7 +271,7 @@ warden agent diagnostics --output /absolute/path/new-warden-diagnostics.zip
 
 ## 用户与 Agent 的操作空间
 
-命名操作是常用配置的快捷方式。通用 `request` 访问与界面相同的 HTTP API，`socket` 连接同一 WebSocket，原生操作交给实际桌面窗口的现有桥接执行。两种入口使用同一账户权限、密码重认证、项目授权、网络门槛和平台能力。用户授权 Agent 完成配置后，Warden 不因为调用者是 Agent 增加一轮产品确认。系统自身要求的 Touch ID、管理员认证等仍然有效。
+命名操作是常用配置的快捷方式。通用 `request` 访问与界面相同的 HTTP API，`socket` 连接同一 WebSocket，原生操作交给实际桌面窗口的现有桥接执行。两种入口使用同一账户权限、密码重认证、项目授权、网络门槛和平台能力。用户授权 Agent 完成配置后，Marchwarden 不因为调用者是 Agent 增加一轮产品确认。系统自身要求的 Touch ID、管理员认证等仍然有效。
 
 ### 先选择目标
 

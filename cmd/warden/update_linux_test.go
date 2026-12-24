@@ -68,7 +68,7 @@ func TestLinuxUpdateValidatesDebianPackage(t *testing.T) {
 		if err := os.MkdirAll(control, 0755); err != nil {
 			t.Fatal(err)
 		}
-		metadata := fmt.Sprintf("Package: %s\nVersion: %s\nArchitecture: %s\nMaintainer: Warden Test <test@example.org>\nDescription: Warden test package\n", name, version, arch)
+		metadata := fmt.Sprintf("Package: %s\nVersion: %s\nArchitecture: %s\nMaintainer: Marchwarden Test <test@example.org>\nDescription: Marchwarden test package\n", name, version, arch)
 		if err := os.WriteFile(filepath.Join(control, "control"), []byte(metadata), 0644); err != nil {
 			t.Fatal(err)
 		}

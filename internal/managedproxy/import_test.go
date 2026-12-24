@@ -256,7 +256,7 @@ func TestImportNeverEchoesAnUnsupportedProtocolName(t *testing.T) {
 	if len(s.Sources[0].Skipped) != 4 {
 		t.Fatalf("skipped = %+v", s.Sources[0].Skipped)
 	}
-	// #790: the type string comes from the source. Warden names the protocols
+	// #790: the type string comes from the source. Marchwarden names the protocols
 	// it does import rather than quoting back whatever the source claimed, so
 	// neither a client-only name nor a hostile one reaches the report.
 	for _, issue := range s.Sources[0].Skipped {

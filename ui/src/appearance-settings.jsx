@@ -795,7 +795,7 @@ export function AppearanceSettings() {
                 fontSize: appearance.codeFontSize,
               }}
             >
-              const workspace = "Warden";
+              const workspace = "Marchwarden";
             </code>
           </div>
         </div>

@@ -36,16 +36,16 @@ func parseHostUpdateArgs(args []string) (hostUpdateOptions, error) {
 }
 
 func runHostUpdate(ctx context.Context, config string, opts hostUpdateOptions, stdin, stdout, stderr *os.File) error {
-	fmt.Fprintln(stderr, "正在检查 Warden 应用更新…")
+	fmt.Fprintln(stderr, "正在检查 Marchwarden 应用更新…")
 	release, err := managed.Updater().Check(ctx, config)
 	if err != nil {
 		return hostCheckError(release, err)
 	}
 	if release.Phase == "current" {
-		fmt.Fprintf(stdout, "Warden %s 已是当前更新通道的最新版本。\n", release.CurrentVersion)
+		fmt.Fprintf(stdout, "Marchwarden %s 已是当前更新通道的最新版本。\n", release.CurrentVersion)
 		return nil
 	}
-	fmt.Fprintf(stdout, "Warden %s 可升级到 %s。\n", release.CurrentVersion, release.LatestVersion)
+	fmt.Fprintf(stdout, "Marchwarden %s 可升级到 %s。\n", release.CurrentVersion, release.LatestVersion)
 	if opts.check {
 		return nil
 	}

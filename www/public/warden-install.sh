@@ -1,18 +1,18 @@
 #!/bin/sh
-# Warden download/installation plan. No application or profile is changed.
+# MarchWarden download/installation plan. No application or profile is changed.
 # sh install.sh plan [--version TAG] [--platform darwin-arm64|win32-amd64|linux-amd64]
 # sh install.sh download --destination /absolute/path [--version TAG]
 set -eu
 if ! command -v node >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
-  printf '%s\n' '{"protocol":1,"status":"error","error":{"code":"dependency_missing","message":"Warden bootstrap requires Node.js 20+ and curl. Read https://arthurpanhku.me/Warden/agent.md","next_action":"install_dependencies"}}'
+  printf '%s\n' '{"protocol":1,"status":"error","error":{"code":"dependency_missing","message":"MarchWarden bootstrap requires Node.js 20+ and curl. Read https://arthurpanhku.me/MarchWarden/agent.md","next_action":"install_dependencies"}}'
   exit 1
 fi
 warden_bootstrap_tmp=$(mktemp -d)
 trap 'rm -rf "$warden_bootstrap_tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 if ! curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL --connect-timeout 15 --max-time 120 \
-  https://arthurpanhku.me/Warden/agent-bootstrap.mjs -o "$warden_bootstrap_tmp/bootstrap.mjs"; then
-  printf '%s\n' '{"protocol":1,"status":"error","error":{"code":"download_failed","message":"Could not download the public Warden bootstrap. No application or profile was changed.","next_action":"check_connectivity"}}'
+  https://arthurpanhku.me/MarchWarden/agent-bootstrap.mjs -o "$warden_bootstrap_tmp/bootstrap.mjs"; then
+  printf '%s\n' '{"protocol":1,"status":"error","error":{"code":"download_failed","message":"Could not download the public MarchWarden bootstrap. No application or profile was changed.","next_action":"check_connectivity"}}'
   exit 1
 fi
 node "$warden_bootstrap_tmp/bootstrap.mjs" "$@"

@@ -5,10 +5,10 @@ import { backendMessageKeys } from "./backend-message.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-// Warden ships two interface languages: zh-CN, the source language the code is
+// Marchwarden ships two interface languages: zh-CN, the source language the code is
 // written in, which needs no catalog, and English, which does. The list is checked
 // against the catalogs that actually exist.
-test("Warden's desktop language list and first-run translations match the catalogs", () => {
+test("Marchwarden's desktop language list and first-run translations match the catalogs", () => {
   const languages = JSON.parse(read("../../internal/uilocale/languages.json"));
   assert.equal(languages[0].id, "zh-CN", "the source language comes first and has no catalog");
   const shipped = languages.slice(1).map(({ id }) => id).sort();
@@ -20,10 +20,10 @@ test("Warden's desktop language list and first-run translations match the catalo
   const native = JSON.parse(read("../../internal/uilocale/native.json"));
   for (const { id } of languages.slice(1)) {
     const catalog = JSON.parse(read(`./locales/${id}.json`));
-    for (const source of ["界面语言", "跟随系统", "注册 Warden 账户", "为 Warden 准备独立环境", "连接你的网络代理"]) {
+    for (const source of ["界面语言", "跟随系统", "注册 Marchwarden 账户", "为 Marchwarden 准备独立环境", "连接你的网络代理"]) {
       assert.ok(catalog[source] && catalog[source] !== source, `${id} is missing "${source}"`);
     }
-    assert.ok(native[id]?.["正在启动 Warden 工作台…"], `${id} is missing the startup message`);
+    assert.ok(native[id]?.["正在启动 Marchwarden 工作台…"], `${id} is missing the startup message`);
     for (const [source, value] of Object.entries(catalog)) {
       const placeholders = text => (text.match(/\{\d+\}/g) ?? []).sort();
       assert.deepEqual(placeholders(value), placeholders(source), `${id}: interpolation for "${source}"`);

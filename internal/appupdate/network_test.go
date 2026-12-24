@@ -21,7 +21,7 @@ func TestHostUpdateUsesProxyWithoutWardenProfile(t *testing.T) {
 	var connects atomic.Int32
 	commit := strings.Repeat("a", 40)
 	origin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.Contains(r.UserAgent(), "Warden") {
+		if strings.Contains(strings.ToLower(r.UserAgent()), "warden") {
 			t.Error("product identity in request")
 		}
 		if strings.HasSuffix(r.URL.Path, "/commits/main") {
@@ -174,7 +174,7 @@ func TestLiveAboutWithStoppedWardenProxy(t *testing.T) {
 	if got.Source.Status == "failed" || !validCommit(got.Source.Commit) || got.Release.Status == "failed" || got.Release.Version == "" {
 		t.Fatalf("host-only check: %+v", got)
 	}
-	t.Logf("Host-only update check succeeded with no Warden profile: source=%s release=%s prerelease=%t", got.Source.Status, got.Release.Version, got.Release.Prerelease)
+	t.Logf("Host-only update check succeeded with no Marchwarden profile: source=%s release=%s prerelease=%t", got.Source.Status, got.Release.Version, got.Release.Prerelease)
 }
 
 func TestMetadataWithoutLocalRuntimePreservesHostFailure(t *testing.T) {

@@ -152,7 +152,7 @@ internal static class Backend
         bool desktop = arguments is ["desktop", ..];
         try
         {
-            if (!process.Start()) throw new IOException("无法启动 Warden 后台");
+            if (!process.Start()) throw new IOException("无法启动 Marchwarden 后台");
         }
         catch (System.ComponentModel.Win32Exception error) when (desktop)
         {
@@ -176,7 +176,7 @@ internal static class Backend
             }
             catch (JsonException)
             {
-                if (!desktop) throw new IOException("Warden 后台未返回有效状态，请查看工作台日志");
+                if (!desktop) throw new IOException("Marchwarden 后台未返回有效状态，请查看工作台日志");
             }
             throw new DesktopFailure(exit != 0 ? $"exit={exit}" : text.Length == 0 ? "stdout=empty" : "stdout=invalid-json");
         }

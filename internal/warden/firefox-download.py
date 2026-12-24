@@ -18,7 +18,7 @@ except ImportError:
 SECURITY_LIST = Path("/etc/apt/mirrors/debian-security.list")
 
 
-MANAGED_HEADERS = ("# Managed Debian mirrors", "# Warden managed Debian mirrors")
+MANAGED_HEADERS = ("# Managed Debian mirrors", "# Marchwarden managed Debian mirrors")
 
 
 def stock_security_uri(uri):

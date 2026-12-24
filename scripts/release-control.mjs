@@ -16,7 +16,7 @@ const shaPattern = /^[0-9a-f]{40}$/;
 const platforms = ['macos', 'macos-intel', 'windows', 'linux'];
 
 function checkContext(context) {
-  if (context.repository !== 'arthurpanhku/Warden' || !shaPattern.test(context.sourceSha) || !/^\d+$/.test(context.runId) || context.defaultBranch !== 'main') {
+  if (context.repository !== 'arthurpanhku/MarchWarden' || !shaPattern.test(context.sourceSha) || !/^\d+$/.test(context.runId) || context.defaultBranch !== 'main') {
     throw new Error('Invalid release repository, source commit, run ID or default branch.');
   }
 }
@@ -219,7 +219,7 @@ export async function publishRelease({ api, upload, promote, root, files, ...con
     const notes = customNotes ? { body: customNotes } : await api('POST', `${base}/releases/generate-notes`, { tag_name: `v${context.version}`, target_commitish: context.commitSha });
     release = await api('POST', `${base}/releases`, {
       tag_name: `v${context.version}`, target_commitish: context.commitSha,
-      name: `Warden ${context.version}`, draft: true, prerelease: context.version.includes('-'),
+      name: `Marchwarden ${context.version}`, draft: true, prerelease: context.version.includes('-'),
       body: `${marker(context)}\n\n${notes.body || ''}${customNotes ? '' : `\n\nPlatform builds (Apple Silicon and Intel macOS, Windows, Linux), package verification and automated checks completed for ${context.commitSha}. Hardware virtualization and real Claude account acceptance are separate checks; see the platform guides.`}`,
     });
   }

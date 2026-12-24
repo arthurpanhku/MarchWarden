@@ -7,5 +7,5 @@ import (
 )
 
 func hold(ctx context.Context, ready func()) error {
-	return holdProcess(ctx, ready, host.SystemTool("/usr/bin/systemd-inhibit"), "--what=sleep", "--mode=block", "--who=Warden", "--why=Warden remote access", "--no-ask-password", host.SystemTool("/bin/sh"), "-c", waitForHost)
+	return holdProcess(ctx, ready, host.SystemTool("/usr/bin/systemd-inhibit"), "--what=sleep", "--mode=block", "--who=Marchwarden", "--why=Marchwarden remote access", "--no-ask-password", host.SystemTool("/bin/sh"), "-c", waitForHost)
 }

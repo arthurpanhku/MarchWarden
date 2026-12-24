@@ -44,9 +44,9 @@ func networkHint(status json.RawMessage) string {
 	}
 	switch {
 	case view.NetworkPaused:
-		return "external networking is paused, so guest connections are refused. Run '" + networkCheckCommand + "' or check the network again in Warden to resume it."
+		return "external networking is paused, so guest connections are refused. Run '" + networkCheckCommand + "' or check the network again in Marchwarden to resume it."
 	case view.Safety.Gate != nil && view.Safety.Gate.Mode == "checking":
 		return "the network check is still running; guest connections are refused until it passes. Run 'warden agent call status' to follow it."
 	}
-	return "external networking is closed until the network check passes, so guest connections are refused. Run '" + networkCheckCommand + "' or check the network in Warden."
+	return "external networking is closed until the network check passes, so guest connections are refused. Run '" + networkCheckCommand + "' or check the network in Marchwarden."
 }

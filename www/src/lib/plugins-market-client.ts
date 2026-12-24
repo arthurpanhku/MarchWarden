@@ -133,7 +133,7 @@ function buildCard(plugin: MarketPlugin, onOpen: (plugin: MarketPlugin) => void)
   if (plugin.source?.project) {
     parts.push(plugin.source.license ? `${plugin.source.project} · ${plugin.source.license}` : plugin.source.project);
   } else if (plugin.author?.official) {
-    parts.push('Warden 官方');
+    parts.push('MarchWarden 官方');
   } else if (plugin.author?.name) {
     parts.push(plugin.author.name);
   } else if (plugin.minBytes > 0) {
@@ -222,7 +222,7 @@ function initMarketplace() {
     idRow.append(el('code', 'pm-slug', plugin.name));
     idRow.append(el('span', 'pm-version', `v${plugin.version}`));
     if (plugin.minBytes > 0) idRow.append(el('span', 'pm-meta-chip', formatBytes(plugin.minBytes)));
-    if (plugin.wardenEngine) idRow.append(el('span', 'pm-meta-chip', `Warden ${plugin.wardenEngine}`));
+    if (plugin.wardenEngine) idRow.append(el('span', 'pm-meta-chip', `MarchWarden ${plugin.wardenEngine}`));
     if (plugin.runtime) {
       idRow.append(el('span', 'pm-meta-chip', `运行依赖：${RUNTIME_LABELS[plugin.runtime] || plugin.runtime}`));
     }
@@ -248,7 +248,7 @@ function initMarketplace() {
         el(
           'p',
           'pm-detail-author',
-          plugin.author.official ? 'Warden 官方' : plugin.author.name,
+          plugin.author.official ? 'MarchWarden 官方' : plugin.author.name,
         ),
       );
     }
@@ -266,10 +266,10 @@ function initMarketplace() {
 
     // Install guide box
     const installSection = el('section', 'pm-detail-install');
-    installSection.append(el('h3', undefined, '在 Warden 中一键安装'));
+    installSection.append(el('h3', undefined, '在 MarchWarden 中一键安装'));
     const steps = el('ol', 'pm-install-steps');
     const step1 = el('li');
-    step1.append('打开 Warden 应用，在左侧栏进入 ');
+    step1.append('打开 MarchWarden 应用，在左侧栏进入 ');
     step1.append(el('strong', undefined, '插件'));
     step1.append(' 并开启总开关。');
     const step2 = el('li');
@@ -277,7 +277,7 @@ function initMarketplace() {
     step2.append(el('strong', undefined, '插件市场'));
     step2.append('，搜索 ');
     step2.append(el('code', undefined, plugin.name));
-    step2.append(' 点击安装，Warden 会自动下载并校验 SHA-256。');
+    step2.append(' 点击安装，MarchWarden 会自动下载并校验 SHA-256。');
     const step3 = el('li');
     step3.textContent =
       plugin.kind === 'host'

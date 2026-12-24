@@ -23,7 +23,7 @@ import (
 
 func TestEntryDropsInheritedUnsafeSwitchesBeforeDispatch(t *testing.T) {
 	// A benign early-return command exercises the entry boundary without a VM,
-	// Git configuration changes, or access to the user's Warden profile.
+	// Git configuration changes, or access to the user's Marchwarden profile.
 	unsafe := []string{
 		"AGENT_VM_UNSAFE_OPEN_NETWORK",
 		"AGENT_VM_UNSAFE_DISABLE_SECURITY_PROMPTS",
@@ -40,7 +40,7 @@ func TestEntryDropsInheritedUnsafeSwitchesBeforeDispatch(t *testing.T) {
 	}
 	for _, name := range unsafe {
 		if _, exists := os.LookupEnv(name); exists {
-			t.Errorf("%s survived the Warden entry point", name)
+			t.Errorf("%s survived the Marchwarden entry point", name)
 		}
 	}
 	if got := os.Getenv("WARDEN_CONFIG"); got != "/not-accessed-by-help/config.json" {
@@ -99,7 +99,7 @@ func TestGuestServiceScriptCaptureProcess(t *testing.T) {
 
 // TestStatelessCommandsNeedNoProfile covers what an installer or a packaging
 // script runs before a profile exists: these commands must answer without
-// reading, creating or logging into the Warden profile.
+// reading, creating or logging into the Marchwarden profile.
 func TestStatelessCommandsNeedNoProfile(t *testing.T) {
 	if version.Version == "" {
 		t.Fatal("this test build has no version")
@@ -111,13 +111,13 @@ func TestStatelessCommandsNeedNoProfile(t *testing.T) {
 		wantStdout string
 		wantStderr string
 	}{
-		{name: "help", args: []string{"help"}, wantStdout: "Warden"},
+		{name: "help", args: []string{"help"}, wantStdout: "Marchwarden"},
 		{name: "bare command", wantStdout: "warden <name> [args...]"},
 		{name: "implicit print", args: []string{"-p", "hello"}, wantCode: 2, wantStderr: "warden claude"},
 		{name: "implicit multiword prompt", args: []string{"review my changes"}, wantCode: 2, wantStderr: "warden claude"},
 		{name: "empty account name", args: []string{"", "hello"}, wantCode: 2, wantStderr: "warden claude"},
 		{name: "reserved auto", args: []string{"auto", "--help"}, wantCode: 2, wantStderr: "warden <名称>"},
-		{name: "short help", args: []string{"-h"}, wantStdout: "Warden"},
+		{name: "short help", args: []string{"-h"}, wantStdout: "Marchwarden"},
 		{name: "version", args: []string{"version"}, wantStdout: version.Version},
 		{name: "long version", args: []string{"--version"}, wantStdout: version.Version},
 		{name: "short version", args: []string{"-V"}, wantStdout: version.Version},
@@ -152,7 +152,7 @@ func TestStatelessCommandsNeedNoProfile(t *testing.T) {
 			}
 			// The license texts name agent-vm as an upstream; messages must not.
 			if strings.Contains(stderr, "agent-vm") {
-				t.Errorf("a Warden message names agent-vm: %q", stderr)
+				t.Errorf("a Marchwarden message names agent-vm: %q", stderr)
 			}
 			if _, err := os.Stat(profileDir); !errors.Is(err, os.ErrNotExist) {
 				t.Errorf("profile directory was created: %v", err)

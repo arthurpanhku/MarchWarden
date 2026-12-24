@@ -20,7 +20,7 @@ test('exhausted version API falls back to anonymous public manifest and attachme
     assert.equal(options.method, 'HEAD');
     return new Response('', { headers: { 'content-length': '100' } });
   };
-  const response = await request(`https://api.github.com/repos/arthurpanhku/Warden/releases/tags/${tag}`, 1000, { fetchImpl, token: '' });
+  const response = await request(`https://api.github.com/repos/arthurpanhku/MarchWarden/releases/tags/${tag}`, 1000, { fetchImpl, token: '' });
   assert.equal(releaseAssets(await response.json()).version, '0.2.0');
   assert.equal(calls.length, 4);
 });
@@ -33,33 +33,33 @@ test('a token reaches this repository\'s release metadata and nothing else', asy
   };
   // The listing and a tag lookup are metadata for this repository.
   for (const url of [
-    'https://api.github.com/repos/arthurpanhku/Warden/releases?per_page=100',
-    'https://api.github.com/repos/arthurpanhku/Warden/releases/tags/v0.2.0',
+    'https://api.github.com/repos/arthurpanhku/MarchWarden/releases?per_page=100',
+    'https://api.github.com/repos/arthurpanhku/MarchWarden/releases/tags/v0.2.0',
   ]) await request(url, 1000, { fetchImpl, token: 'secret' });
   // An asset download, another repository and another host never carry it:
   // a token must not leave api.github.com, and the download being anonymous
   // is the evidence this script collects.
   for (const url of [
-    'https://github.com/arthurpanhku/Warden/releases/download/v0.2.0/SHA256SUMS',
+    'https://github.com/arthurpanhku/MarchWarden/releases/download/v0.2.0/SHA256SUMS',
     'https://api.github.com/repos/someone/else/releases',
-    'https://example.test/repos/arthurpanhku/Warden/releases',
+    'https://example.test/repos/arthurpanhku/MarchWarden/releases',
   ]) await request(url, 1000, { fetchImpl, token: 'secret' });
   assert.deepEqual(seen.map(([, auth]) => auth), [
     'Bearer secret', 'Bearer secret', undefined, undefined, undefined,
   ]);
   // With no token configured even the metadata stays anonymous.
   seen.length = 0;
-  await request('https://api.github.com/repos/arthurpanhku/Warden/releases', 1000, { fetchImpl, token: '' });
+  await request('https://api.github.com/repos/arthurpanhku/MarchWarden/releases', 1000, { fetchImpl, token: '' });
   assert.deepEqual(seen.map(([, auth]) => auth), [undefined]);
 });
 
 test('ordinary API errors, unversioned lists and other origins do not use a fallback', async () => {
   for (const [url, status, headers] of [
-    ['https://api.github.com/repos/arthurpanhku/Warden/releases/tags/v0.2.0', 404, {}],
-    ['https://api.github.com/repos/arthurpanhku/Warden/releases/tags/v0.2.0', 403, {}],
-    ['https://api.github.com/repos/arthurpanhku/Warden/releases', 403, { 'x-ratelimit-remaining': '0' }],
-    ['https://github.com/arthurpanhku/Warden/releases/download/v0.2.0/SHA256SUMS', 403, { 'x-ratelimit-remaining': '0' }],
-    ['https://example.test/repos/arthurpanhku/Warden/releases', 403, { 'x-ratelimit-remaining': '0' }],
+    ['https://api.github.com/repos/arthurpanhku/MarchWarden/releases/tags/v0.2.0', 404, {}],
+    ['https://api.github.com/repos/arthurpanhku/MarchWarden/releases/tags/v0.2.0', 403, {}],
+    ['https://api.github.com/repos/arthurpanhku/MarchWarden/releases', 403, { 'x-ratelimit-remaining': '0' }],
+    ['https://github.com/arthurpanhku/MarchWarden/releases/download/v0.2.0/SHA256SUMS', 403, { 'x-ratelimit-remaining': '0' }],
+    ['https://example.test/repos/arthurpanhku/MarchWarden/releases', 403, { 'x-ratelimit-remaining': '0' }],
   ]) {
     let count = 0;
     await assert.rejects(request(url, 1000, { token: '', fetchImpl: async (_url, options) => {
@@ -85,7 +85,7 @@ function fixture() {
   return { tag_name: 'v0.2.0-alpha.10', draft: false, prerelease: true, assets:
     ['Warden-0.2.0-alpha.10-macos-arm64.dmg', 'SHA256SUMS', 'mihomo-v1.19.33-source.tar.gz'].map(name => ({
       name, state: 'uploaded', size: 100, digest: `sha256:${hash}`,
-      browser_download_url: `https://github.com/arthurpanhku/Warden/releases/download/v0.2.0-alpha.10/${name}`,
+      browser_download_url: `https://github.com/arthurpanhku/MarchWarden/releases/download/v0.2.0-alpha.10/${name}`,
     })),
   };
 }
@@ -113,7 +113,7 @@ function windowsFixture() {
   const release = fixture();
   const name = 'Warden-0.2.0-alpha.10-windows-amd64-setup.exe';
   release.assets.push({ ...release.assets[0], name,
-    browser_download_url: `https://github.com/arthurpanhku/Warden/releases/download/${release.tag_name}/${name}` });
+    browser_download_url: `https://github.com/arthurpanhku/MarchWarden/releases/download/${release.tag_name}/${name}` });
   return release;
 }
 const sums = release => release.assets.filter(asset => asset.name !== 'SHA256SUMS').map(asset => `${hash}  ${asset.name}\n`).join('');
@@ -122,7 +122,7 @@ test('Windows download is optional and preserves the existing macOS metadata', (
   const mac = fixture();
   assert.deepEqual(releaseMetadata(mac, sums(mac)), {
     version: '0.2.0-alpha.10',
-    releaseURL: 'https://github.com/arthurpanhku/Warden/releases/tag/v0.2.0-alpha.10',
+    releaseURL: 'https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.2.0-alpha.10',
     downloadURL: mac.assets[0].browser_download_url,
   });
   const both = windowsFixture();
@@ -163,12 +163,12 @@ test('Linux links require a unique complete DEB and a matching checksum', () => 
   const release = fixture();
   const name = 'Warden-0.2.0-alpha.10-linux-amd64.deb';
   release.assets.push({ ...release.assets[0], name,
-    browser_download_url: `https://github.com/arthurpanhku/Warden/releases/download/${release.tag_name}/${name}` });
+    browser_download_url: `https://github.com/arthurpanhku/MarchWarden/releases/download/${release.tag_name}/${name}` });
   assert.equal(releaseMetadata(release, sums(release)).linuxDownloadURL, release.assets.at(-1).browser_download_url);
   assert.ok(!releaseMetadata(release, sums(fixture())).linuxDownloadURL);
   release.assets.at(-1).browser_download_url = release.assets[0].browser_download_url;
   assert.ok(!releaseMetadata(release, sums(release)).linuxDownloadURL);
-  release.assets.at(-1).browser_download_url = `https://github.com/arthurpanhku/Warden/releases/download/${release.tag_name}/${name}`;
+  release.assets.at(-1).browser_download_url = `https://github.com/arthurpanhku/MarchWarden/releases/download/${release.tag_name}/${name}`;
   release.assets.push({ ...release.assets.at(-1) });
   assert.ok(!releaseMetadata(release, sums(release)).linuxDownloadURL);
 });
@@ -177,7 +177,7 @@ function androidFixture() {
   const release = fixture();
   const name = `Warden-${release.tag_name.slice(1)}-android-arm64.apk`;
   release.assets.push({ ...release.assets[0], name,
-    browser_download_url: `https://github.com/arthurpanhku/Warden/releases/download/${release.tag_name}/${name}` });
+    browser_download_url: `https://github.com/arthurpanhku/MarchWarden/releases/download/${release.tag_name}/${name}` });
   return release;
 }
 
@@ -186,9 +186,9 @@ function versionedFixture(version, platforms) {
   for (const suffix of ['macos-arm64.dmg', 'windows-amd64-setup.exe', 'linux-amd64.deb', 'android-arm64.apk', 'macos-amd64.dmg'].filter((_, index) => platforms.includes(index))) {
     const name = `Warden-${version}-${suffix}`;
     release.assets.push({ name, state: 'uploaded', size: 100, digest: `sha256:${hash}`,
-      browser_download_url: `https://github.com/arthurpanhku/Warden/releases/download/${release.tag_name}/${name}` });
+      browser_download_url: `https://github.com/arthurpanhku/MarchWarden/releases/download/${release.tag_name}/${name}` });
   }
-  if (platforms.includes(0) || platforms.includes(4)) release.assets.push({ ...fixture().assets[2], browser_download_url: `https://github.com/arthurpanhku/Warden/releases/download/${release.tag_name}/mihomo-v1.19.33-source.tar.gz` });
+  if (platforms.includes(0) || platforms.includes(4)) release.assets.push({ ...fixture().assets[2], browser_download_url: `https://github.com/arthurpanhku/MarchWarden/releases/download/${release.tag_name}/mihomo-v1.19.33-source.tar.gz` });
   return release;
 }
 
@@ -199,7 +199,7 @@ test('each platform retains its latest verified version and release notes indepe
   const platforms = await resolvePlatforms([latest, windowsOnly, older], async release => sums(release));
   for (const [platform, version] of Object.entries({ macos: '0.3.0-rc', windows: '0.2.9', linux: '0.2.8', android: '0.2.8' })) {
     assert.equal(platforms[platform].version, version);
-    assert.equal(platforms[platform].releaseURL, `https://github.com/arthurpanhku/Warden/releases/tag/v${version}`);
+    assert.equal(platforms[platform].releaseURL, `https://github.com/arthurpanhku/MarchWarden/releases/tag/v${version}`);
     assert.ok(platforms[platform].downloadURL.includes(`/v${version}/Warden-${version}-`));
   }
 });
@@ -246,7 +246,7 @@ test('drafts, invalid assets, missing checksums and failed manifests preserve th
 test('unsigned Windows fallback retains its version and unsigned status', async () => {
   const unsigned = fixture();
   for (const name of [`Warden-${unsigned.tag_name.slice(1)}-windows-amd64-setup-unsigned.exe`, `qemu-${'a'.repeat(40)}-source.tar.gz`]) {
-    unsigned.assets.push({ ...unsigned.assets[0], name, browser_download_url: `https://github.com/arthurpanhku/Warden/releases/download/${unsigned.tag_name}/${name}` });
+    unsigned.assets.push({ ...unsigned.assets[0], name, browser_download_url: `https://github.com/arthurpanhku/MarchWarden/releases/download/${unsigned.tag_name}/${name}` });
   }
   const platforms = await resolvePlatforms([versionedFixture('0.3.0', [0]), unsigned], async release => sums(release));
   assert.equal(platforms.windows.version, '0.2.0-alpha.10');
@@ -285,7 +285,7 @@ test('website CLI discovers paginated releases and pins fallbacks to the request
   const older = versionedFixture('0.2.0', [0, 1, 2, 3]); older.published_at = '2026-11-13T00:00:00Z';
   for (const release of [latest, older]) {
     const text = sums(release);
-    release.assets.push({ name: 'SHA256SUMS', state: 'uploaded', size: Buffer.byteLength(text), browser_download_url: `https://github.com/arthurpanhku/Warden/releases/download/${release.tag_name}/SHA256SUMS` });
+    release.assets.push({ name: 'SHA256SUMS', state: 'uploaded', size: Buffer.byteLength(text), browser_download_url: `https://github.com/arthurpanhku/MarchWarden/releases/download/${release.tag_name}/SHA256SUMS` });
   }
   const mock = join(directory, 'fetch-fixture.mjs');
   writeFileSync(mock, `
@@ -293,7 +293,7 @@ test('website CLI discovers paginated releases and pins fallbacks to the request
     const sums = ${JSON.stringify(Object.fromEntries([latest, older].map(release => [release.tag_name, sums(release)])))};
     globalThis.fetch = async (url, options) => {
       if (options.headers.Authorization) throw new Error('Public download used authentication');
-      if (url.endsWith('releases?per_page=100')) return new Response(JSON.stringify([releases[0]]), { headers: { link: '<https://api.github.com/repos/arthurpanhku/Warden/releases?page=2>; rel="next"' } });
+      if (url.endsWith('releases?per_page=100')) return new Response(JSON.stringify([releases[0]]), { headers: { link: '<https://api.github.com/repos/arthurpanhku/MarchWarden/releases?page=2>; rel="next"' } });
       if (url.endsWith('releases?page=2')) return new Response(JSON.stringify([releases[1]]));
       for (const release of releases) {
         if (url.endsWith('/tags/' + release.tag_name)) return new Response(JSON.stringify(release));
@@ -359,7 +359,7 @@ test('archive-directory downloads the verified Android APK through the shipped C
     const payloads = ${JSON.stringify(payloads)};
     globalThis.fetch = async (url, options) => {
       if (options.headers.Authorization) throw new Error('Public download used authentication');
-      if (url === 'https://api.github.com/repos/arthurpanhku/Warden/releases/tags/' + release.tag_name) return new Response(JSON.stringify(release));
+      if (url === 'https://api.github.com/repos/arthurpanhku/MarchWarden/releases/tags/' + release.tag_name) return new Response(JSON.stringify(release));
       if (!payloads[url]) throw new Error('Unexpected download');
       return new Response(Buffer.from(payloads[url], 'base64'));
     };
@@ -377,7 +377,7 @@ test('archive-directory downloads the verified Android APK through the shipped C
 test('same-version unsigned Windows uses the version release and preserves the signed channel', () => {
   const release = fixture();
   for (const name of ['Warden-0.2.0-alpha.10-windows-amd64-setup-unsigned.exe', `qemu-${'a'.repeat(40)}-source.tar.gz`]) {
-    release.assets.push({ ...release.assets[0], name, browser_download_url: `https://github.com/arthurpanhku/Warden/releases/download/${release.tag_name}/${name}` });
+    release.assets.push({ ...release.assets[0], name, browser_download_url: `https://github.com/arthurpanhku/MarchWarden/releases/download/${release.tag_name}/${name}` });
   }
   const metadata = releaseMetadata(release, sums(release));
   assert.equal(metadata.windowsPreview.downloadURL, release.assets[3].browser_download_url);
@@ -455,7 +455,7 @@ test('explicit RC manifest exposes signed Windows and all platforms with complet
   assert.equal(metadata.linuxDownloadURL, release.assets.find(asset => asset.name === names[2]).browser_download_url);
   assert.equal(metadata.androidDownloadURL, release.assets.find(asset => asset.name === names[9]).browser_download_url);
   assert.ok(!metadata.windowsPreview);
-  assert.equal(metadata.releaseURL, `https://github.com/arthurpanhku/Warden/releases/tag/${tag}`);
+  assert.equal(metadata.releaseURL, `https://github.com/arthurpanhku/MarchWarden/releases/tag/${tag}`);
 });
 
 test('manifest source allowance keeps installer and source size bounds separate and names constrained', async () => {

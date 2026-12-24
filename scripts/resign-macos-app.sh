@@ -25,7 +25,7 @@ if [[ -e "$destination" ]]; then echo "$destination already exists. Move it away
 plist="$source_app/Contents/Info.plist"
 if [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" != io.github.arthurpanhku.warden ||
       "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" != Warden ]]; then
-  echo 'The source is not a Warden application.' >&2; exit 1
+  echo 'The source is not a Marchwarden application.' >&2; exit 1
 fi
 if [[ "$(/usr/libexec/PlistBuddy -c 'Print :WardenVersion' "$plist")" != "$version" ]]; then
   echo 'App version differs from VERSION; sign the build of this exact source.' >&2; exit 1

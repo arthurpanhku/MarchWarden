@@ -26,12 +26,12 @@ async function requestAPI(path, { body, signal, keepalive } = {}) {
   if (!response.ok) {
     let message;
     const isPlainText = (response.headers.get("Content-Type") || "").startsWith("text/plain");
-    if (response.status === 401) message = mobileText("连接授权已失效，请从 Warden 重新打开此页面。");
+    if (response.status === 401) message = mobileText("连接授权已失效，请从 Marchwarden 重新打开此页面。");
     else if (response.status === 423) {
       const detail = isPlainText ? (await response.text()).trim().slice(0, 1200) : "";
-      message = detail && detail !== "Warden 已锁定，请先登录" && detail !== "请先解锁 Warden"
+      message = detail && detail !== "Marchwarden 已锁定，请先登录" && detail !== "请先解锁 Marchwarden"
         ? detail
-        : mobileText("Warden 已锁定。请在电脑上解锁，再重新读取。");
+        : mobileText("Marchwarden 已锁定。请在电脑上解锁，再重新读取。");
     } else if (isPlainText) {
       message = (await response.text()).trim().slice(0, 1200);
       if (path.endsWith("/continue") && response.status === 409)
@@ -45,7 +45,7 @@ async function requestAPI(path, { body, signal, keepalive } = {}) {
   }
   if (response.status === 204) return null;
   try { return await response.json(); }
-  catch (error) { throw new Error(mobileText("读取会话或画面结果失败：Warden 返回的数据格式无效。请重新读取；持续出现时从电脑上的 Warden 导出诊断包。"), { cause: error }); }
+  catch (error) { throw new Error(mobileText("读取会话或画面结果失败：Marchwarden 返回的数据格式无效。请重新读取；持续出现时从电脑上的 Marchwarden 导出诊断包。"), { cause: error }); }
 }
 
 export const request = (path, options) => requestAPI("/api/mobile/cli" + path, options);

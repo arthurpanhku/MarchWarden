@@ -7,7 +7,7 @@ import test from 'node:test';
 import { findInstallation, installRelease, upgradeExisting } from './macos.mjs';
 
 test('a pre-CLI installation is protected before its executable runs', async () => {
-  await assert.rejects(upgradeExisting('/missing/old-installation/warden', '0.2.1', '0.2.2'), /About Warden/);
+  await assert.rejects(upgradeExisting('/missing/old-installation/warden', '0.2.1', '0.2.2'), /About Marchwarden/);
 });
 
 test('an unverified local app cannot trigger a parallel installation', { skip: process.platform !== 'darwin' }, async t => {
@@ -18,7 +18,7 @@ test('an unverified local app cannot trigger a parallel installation', { skip: p
     process.env.HOME = home;
     process.env.PATH = '/usr/bin:/bin';
     await mkdir(join(home, 'Applications/Warden.app'), { recursive: true });
-    await assert.rejects(findInstallation(), /existing Warden application could not be verified/);
+    await assert.rejects(findInstallation(), /existing Marchwarden application could not be verified/);
   } finally {
     process.env.HOME = before.home;
     process.env.PATH = before.path;
@@ -32,7 +32,7 @@ test('rejects altered disk image before launching a system installer', { skip: p
     const arch = process.arch === 'arm64' ? 'arm64' : 'amd64';
     const asset = `Warden-0.2.2-macos-${arch}.dmg`;
     const plan = { release: 'v0.2.2', asset, platform: 'darwin-' + arch, size: 3, path: join(dir, asset),
-      url: 'https://github.com/arthurpanhku/Warden/releases/download/v0.2.2/' + asset,
+      url: 'https://github.com/arthurpanhku/MarchWarden/releases/download/v0.2.2/' + asset,
       sha256: createHash('sha256').update('old').digest('hex') };
     await writeFile(plan.path, 'new');
     await assert.rejects(installRelease(plan, null), /SHA-256/);
