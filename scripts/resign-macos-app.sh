@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sign an already built Warden.app with the Developer ID identity, notarize it and
-# place it at _output/Warden.app for `scripts/package-macos.sh --from-notarized-app`.
+# place it at _output/Marchwarden.app for `scripts/package-macos.sh --from-notarized-app`.
 #
 # The Intel App is built natively on an Intel Mac because it carries its QEMU
 # runtime. When the release identity lives on another Mac, that build is signed
@@ -20,11 +20,11 @@ if [[ -n "${WARDEN_NOTARY_KEYCHAIN:-}" ]]; then notary_credentials+=(--keychain 
 
 source_app="$(cd "$1" && pwd -P)"
 version="$(tr -d '\n\r' < VERSION)"
-destination="$PWD/_output/Warden.app"
+destination="$PWD/_output/Marchwarden.app"
 if [[ -e "$destination" ]]; then echo "$destination already exists. Move it away before signing another build." >&2; exit 1; fi
 plist="$source_app/Contents/Info.plist"
 if [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" != io.github.arthurpanhku.warden ||
-      "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" != Marchwarden ]]; then
+      "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" != Warden ]]; then
   echo 'The source is not a Marchwarden application.' >&2; exit 1
 fi
 if [[ "$(/usr/libexec/PlistBuddy -c 'Print :WardenVersion' "$plist")" != "$version" ]]; then

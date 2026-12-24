@@ -157,8 +157,8 @@ cat > "$bundle/Contents/Info.plist" <<PLIST
 <key>CFBundleVersion</key><string>$build_version</string>
 <key>CFBundleShortVersionString</key><string>$short_version</string>
 <key>WardenVersion</key><string>$version</string>
-<key>CFBundleExecutable</key><string>Marchwarden</string>
-<key>CFBundleIconFile</key><string>Marchwarden</string>
+<key>CFBundleExecutable</key><string>Warden</string>
+<key>CFBundleIconFile</key><string>Warden</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>

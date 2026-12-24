@@ -13,7 +13,7 @@ case "${1:-}" in ''|--from-notarized-app) ;; *) echo 'Usage: scripts/package-mac
 # A notarized App may have been built on another Mac and signed here by
 # scripts/resign-macos-app.sh; the package is named after the App itself.
 if [[ "${1:-}" == --from-notarized-app ]]; then
-  case "$(lipo -archs _output/Warden.app/Contents/MacOS/Warden)" in
+  case "$(lipo -archs _output/Marchwarden.app/Contents/MacOS/Warden)" in
     arm64) arch=arm64; chip='Apple Silicon' ;;
     x86_64) arch=amd64; chip='an Intel Mac with VT-x' ;;
     *) echo 'The notarized App must be built for one supported architecture.' >&2; exit 1 ;;
@@ -28,7 +28,7 @@ fi
 if [[ "$WARDEN_SIGNING_IDENTITY" == - ]]; then echo 'Release packages require a Developer ID identity.' >&2; exit 1; fi
 version="$(tr -d '\n\r' < VERSION)"
 release="$PWD/_output/releases/$version"
-bundle="$PWD/_output/Warden.app"
+bundle="$PWD/_output/Marchwarden.app"
 mkdir -p "$release"
 if [[ "${1:-}" != --from-notarized-app ]]; then
   bash scripts/build-app.sh
