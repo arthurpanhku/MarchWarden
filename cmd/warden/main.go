@@ -632,8 +632,10 @@ func run() int {
 			if err != nil {
 				return fail(err)
 			}
+			if state, err = warden.ProfileStateDir(profile, location.Custom); err != nil {
+				return fail(err)
+			}
 			if location.Custom {
-				state = filepath.Dir(limaHome)
 				os.Setenv("WARDEN_LOGICAL_LIMA_HOME", limaHome)
 			}
 		}

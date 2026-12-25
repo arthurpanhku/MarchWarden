@@ -16,6 +16,18 @@ import (
 	"github.com/arthurpanhku/Warden/internal/workbench"
 )
 
+
+// The commands `warden <name>` passes to the inner CLI on a VM workload. A
+// command reaches the user only if three places agree: the inner CLI runs it,
+// wardencmd.IsCommand reads the word as a command at all, and this map lets
+// it through. Registering two of the three leaves the command in the binary
+// and in the help while the answer is that no such command exists — which is
+// how `warden egress` shipped unreachable twice over.
+var hostVMCommands = map[string]bool{
+	"setup": true, "run": true, "shell": true, "claude": true, "stop": true,
+	"list": true, "doctor": true, "info": true, "name": true, "egress": true,
+}
+
 func verifyDriverAssets() error {
 	return verifyVMAssets(os.MkdirTemp, func(dir string) error {
 		_, err := limaembed.WriteShare(dir)
@@ -112,8 +124,7 @@ func runVMCommand(path, state string, args, startArgs []string, cfg warden.Confi
 	if args[0] == "access" {
 		args = []string{"run", "bash", "-c", `d="$HOME/.config/workbench"; test -d "$d" || d="$HOME/.config/warden"; printf 'Editor password: '; sed -n 's/^password: //p' "$d/code-server.yaml"; printf 'Browser password: '; cat "$d/browser-password"; printf '\n'`}
 	}
-	allowed := map[string]bool{"setup": true, "run": true, "shell": true, "claude": true, "stop": true, "list": true, "doctor": true, "info": true, "name": true}
-	if !allowed[args[0]] {
+	if !hostVMCommands[args[0]] {
 		return fail(fmt.Errorf("unknown warden command %q; see warden help", args[0]))
 	}
 	if args[0] == "run" || args[0] == "shell" || args[0] == "claude" {

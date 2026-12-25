@@ -67,17 +67,17 @@ export function EgressRefusals() {
       {/* An empty list means the environment reached nothing only when the
           record is being kept. Without this note the two read alike, and
           "nobody was writing it down" would pass for "it went nowhere". */}
-      {report.recordingAllowed
-        ? table(tr("已放行"), allowed)
-        : <>
-            {/* The heading stays even when there is nothing under it. A reader
-                scanning for this section must find it and be told why it is
-                empty, not conclude that it does not exist. */}
-            <h5>{tr("已放行")}</h5>
-            <p className="egress-refusals-empty">
-              {tr("放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。")}
-            </p>
-          </>}
+      {/* What was recorded is shown whatever the switch says now. Turning
+          recording off stops new destinations being kept; it does not unmake
+          the ones already written, and hiding them would be the panel saying
+          there is no evidence while the evidence sits in the file. The switch
+          only explains what happens from here. */}
+      {allowed.length > 0 ? table(tr("已放行"), allowed) : <h5>{tr("已放行")}</h5>}
+      {!report.recordingAllowed && <p className="egress-refusals-empty">
+        {allowed.length > 0
+          ? tr("放行的去向当前未在记录，下面是开启期间留下的。在 network 策略文件中加入 record destinations 可继续记录。")
+          : tr("放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。")}
+      </p>}
     </div>}
   </section>;
 }

@@ -105,11 +105,23 @@ func (e *app) egressTable(entries []egresslog.Entry, since time.Duration) int {
 	// An empty list of destinations means nothing was reached only when the
 	// record is being kept. Saying so is the difference between "it went
 	// nowhere" and "nobody was writing it down".
-	if recording, err := netguard.Load(string(e.state)); err == nil && !recording.RecordDestinations {
-		fmt.Fprintf(w, "Allowed: not recorded. Add `record destinations` to %s to keep where the environment went.\n\n",
-			e.state.Path(netguard.FileName))
-	} else {
+	// What was recorded is printed whatever the switch says now: turning
+	// recording off stops new destinations being kept, it does not unmake the
+	// ones already written, and leaving them out would claim there is nothing
+	// on record while the file says otherwise.
+	recording, err := netguard.Load(string(e.state))
+	keeping := err == nil && recording.RecordDestinations
+	if len(allowed) > 0 {
 		e.egressSection(w, "Allowed", allowed, window)
+	}
+	if !keeping {
+		if len(allowed) > 0 {
+			fmt.Fprintf(w, "Allowed destinations are not being recorded now; those above were kept while it was on. Add `record destinations` to %s to go on recording.\n\n",
+				e.state.Path(netguard.FileName))
+		} else {
+			fmt.Fprintf(w, "Allowed: not recorded. Add `record destinations` to %s to keep where the environment went.\n\n",
+				e.state.Path(netguard.FileName))
+		}
 	}
 	fmt.Fprintln(w, "Attempts are folded: a destination reached or refused many times is counted, not repeated.")
 	return 0

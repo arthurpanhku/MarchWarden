@@ -65,24 +65,29 @@ func TestClaudeCloseOnDisconnectOption(t *testing.T) {
 	}
 }
 
-// A subcommand lives in two places: the inner CLI dispatches it, and
-// wardencmd.IsCommand decides that the word is a command at all. Registering
-// only the first leaves the command in the binary and its usage line in the
-// help, yet `warden egress` is read as an account name and answers that the
-// account cannot be found. The inner registration and its tests all passed
-// while the command was unreachable, so pin the reachable end here.
-func TestDiagnosticCommandsAreNotReadAsAccountNames(t *testing.T) {
-	for _, name := range []string{"egress"} {
-		args, named, err := wardenArgs([]string{name})
-		if err != nil {
-			t.Errorf("warden %s: %v", name, err)
-			continue
-		}
-		if named {
-			t.Errorf("warden %s was read as an account name", name)
-		}
-		if len(args) == 0 || args[0] != name {
-			t.Errorf("warden %s: got args %q", name, args)
-		}
+// A command reaches the user only if three places agree, and each of the
+// three fails quietly in its own way: the inner CLI runs it, IsCommand reads
+// the word as a command at all, and hostVMCommands passes it on. `warden
+// egress` was registered in the inner CLI alone and answered "no such
+// account"; adding IsCommand changed the answer to "unknown command". Both
+// times the package's own tests were green. So check every layer, for the
+// commands a user is told to type.
+func TestDocumentedCommandsReachTheInnerCLI(t *testing.T) {
+	for _, name := range []string{"egress", "shell", "run", "doctor"} {
+		t.Run(name, func(t *testing.T) {
+			args, named, err := wardenArgs([]string{name})
+			if err != nil {
+				t.Fatalf("wardenArgs: %v", err)
+			}
+			if named {
+				t.Errorf("read as an account name instead of a command")
+			}
+			if len(args) == 0 || args[0] != name {
+				t.Fatalf("args = %q", args)
+			}
+			if !hostVMCommands[name] {
+				t.Errorf("not passed to the inner CLI, so it answers that the command is unknown")
+			}
+		})
 	}
 }

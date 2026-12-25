@@ -185,3 +185,28 @@ func TestEgressListsDestinationsOnceRecordingIsOn(t *testing.T) {
 		t.Fatalf("the destination was not listed: %s", out)
 	}
 }
+
+
+// Turning the switch off stops new destinations being kept; it does not
+// unmake the ones already written. Leaving them out told the reader there
+// was nothing on record while the file held the opposite, which is the one
+// thing an evidence command must never do.
+func TestEgressKeepsShowingDestinationsRecordedBeforeTheSwitchWentOff(t *testing.T) {
+	se := newStartEnv(t)
+	// No `record destinations` line: recording is off now, but these were
+	// written while it was on.
+	writeRefusals(t, string(se.state),
+		`{"time":"2026-12-25T09:00:00Z","network":"tcp","destination":"10.1.2.3:22","rule":"deny 10.1.2.3/32","attempts":5}`,
+		`{"time":"2026-12-25T09:01:00Z","network":"tcp","destination":"160.79.104.10:443","rule":"public internet","attempts":7,"allowed":true}`,
+	)
+	if code := se.run("egress"); code != 0 {
+		t.Fatalf("exit %d: %s", code, se.out())
+	}
+	text := se.stdout.String()
+	if !strings.Contains(text, "160.79.104.10:443") {
+		t.Errorf("a destination recorded earlier was left out:\n%s", text)
+	}
+	if !strings.Contains(text, "not being recorded now") {
+		t.Errorf("the reader is not told that recording has since stopped:\n%s", text)
+	}
+}

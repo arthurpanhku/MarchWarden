@@ -3765,5 +3765,6 @@
   "已放行": "Allowed",
   "放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。": "Where it was allowed to go is not recorded. Add `record destinations` to the network policy file to start keeping it.",
   "门禁记录": "Gate record",
-  "打开门禁去向记录": "Open the gate's record of destinations"
+  "打开门禁去向记录": "Open the gate's record of destinations",
+  "放行的去向当前未在记录，下面是开启期间留下的。在 network 策略文件中加入 record destinations 可继续记录。": "Allowed destinations are not being recorded now; those below were kept while it was on. Add `record destinations` to the network policy file to go on recording."
 }

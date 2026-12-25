@@ -20,6 +20,25 @@ var ErrLimaSocketPathTooLong = errors.New(LimaSocketPathReason)
 
 // ProfileLimaHome is the home MarchWarden passes to its embedded Lima. A managed
 // move preserves the logical state link, anchored under the resolved profile.
+// ProfileStateDir is the folder the environment's data lives in: the record
+// the gate writes, the network policy, the VM's own disk. Commands learn it
+// from AGENT_VM_STATE_DIR, which run() sets on its way to them — but `warden
+// serve` returns before that line, so the workbench had no such variable and
+// state.Default() sent it to ~/.agent-vm, a folder that does not exist. It
+// then answered that the environment had been refused nothing, with the real
+// record unread on the same disk. Both ends ask here instead, so neither can
+// decide on its own where the folder is.
+func ProfileStateDir(profile string, custom bool) (string, error) {
+	if !custom {
+		return filepath.Join(profile, "state"), nil
+	}
+	home, err := ProfileLimaHome(profile, true)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Dir(home), nil
+}
+
 func ProfileLimaHome(profile string, custom bool) (string, error) {
 	if custom {
 		real, err := paths.Resolve(profile)
