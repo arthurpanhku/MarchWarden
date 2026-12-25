@@ -1,0 +1,118 @@
+package cli
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/arthurpanhku/Warden/internal/egresslog"
+)
+
+func writeRefusals(t *testing.T, state string, lines ...string) {
+	t.Helper()
+	dir := filepath.Join(state, "egress")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "refusals.jsonl"), []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// With nothing refused the command must say so plainly rather than printing
+// an empty table: "nothing was refused" is itself a finding.
+func TestEgressReportsAnEmptyRecord(t *testing.T) {
+	se := newStartEnv(t)
+	if code := se.run("egress"); code != 0 {
+		t.Fatalf("exit %d: %s", code, se.out())
+	}
+	if !strings.Contains(se.stdout.String(), "refused nothing") {
+		t.Fatalf("an empty record was not reported: %s", se.out())
+	}
+}
+
+// The reader wants one line per destination with the total attempts, not one
+// line per window the record happened to fold into.
+func TestEgressFoldsWindowsAndRanksByAttempts(t *testing.T) {
+	se := newStartEnv(t)
+	writeRefusals(t, string(se.state),
+		`{"time":"2026-12-25T09:00:00Z","network":"tcp","destination":"10.1.2.3:22","rule":"deny 10.1.2.3/32","attempts":1}`,
+		`{"time":"2026-12-25T09:01:00Z","network":"tcp","destination":"10.1.2.3:22","rule":"deny 10.1.2.3/32","attempts":4312}`,
+		`{"time":"2026-12-25T09:02:00Z","network":"dns","destination":"ads.example.com","rule":"deny-domain ads.example.com","attempts":7}`,
+	)
+	if code := se.run("egress"); code != 0 {
+		t.Fatalf("exit %d: %s", code, se.out())
+	}
+	out := se.stdout.String()
+	if !strings.Contains(out, "4313") {
+		t.Fatalf("the two windows for one destination were not added up: %s", out)
+	}
+	if strings.Count(out, "10.1.2.3:22") != 1 {
+		t.Fatalf("the destination was listed more than once: %s", out)
+	}
+	if !strings.Contains(out, "2 destination(s)") {
+		t.Fatalf("the destination count is wrong: %s", out)
+	}
+	// Most attempts first: the destination something keeps reaching for is
+	// the one worth looking at.
+	if strings.Index(out, "10.1.2.3:22") > strings.Index(out, "ads.example.com") {
+		t.Fatalf("the busiest destination was not listed first: %s", out)
+	}
+}
+
+// The destination and the rule are the evidence, so they must survive to the
+// report unredacted and unabbreviated.
+func TestEgressKeepsDestinationAndRule(t *testing.T) {
+	se := newStartEnv(t)
+	writeRefusals(t, string(se.state),
+		`{"time":"2026-12-25T09:00:00Z","network":"tcp","destination":"203.0.113.9:443","rule":"not resolved for an allowed domain","attempts":3}`,
+	)
+	se.run("egress")
+	out := se.stdout.String()
+	for _, want := range []string{"203.0.113.9:443", "not resolved for an allowed domain", "tcp"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("%q is missing from the report: %s", want, out)
+		}
+	}
+}
+
+// --json is what an audit consumes, so it must be the record itself rather
+// than the table reformatted.
+func TestEgressJSONIsTheRecord(t *testing.T) {
+	se := newStartEnv(t)
+	writeRefusals(t, string(se.state),
+		`{"time":"2026-12-25T09:00:00Z","network":"tcp","destination":"10.1.2.3:22","rule":"deny 10.1.2.3/32","attempts":9}`,
+	)
+	if code := se.run("egress", "--json"); code != 0 {
+		t.Fatalf("exit %d: %s", code, se.out())
+	}
+	var entries []egresslog.Entry
+	if err := json.Unmarshal([]byte(se.stdout.String()), &entries); err != nil {
+		t.Fatalf("the output is not the record: %v\n%s", err, se.out())
+	}
+	if len(entries) != 1 || entries[0].Destination != "10.1.2.3:22" || entries[0].Attempts != 9 {
+		t.Fatalf("the record did not survive: %+v", entries)
+	}
+}
+
+// An empty record must still be valid JSON, so a pipeline reading it does
+// not have to special-case "nothing happened".
+func TestEgressJSONIsAlwaysAnArray(t *testing.T) {
+	se := newStartEnv(t)
+	se.run("egress", "--json")
+	var entries []egresslog.Entry
+	if err := json.Unmarshal([]byte(se.stdout.String()), &entries); err != nil || entries == nil {
+		t.Fatalf("an empty record is not an empty array: %v\n%s", err, se.out())
+	}
+}
+
+func TestEgressRejectsABadCommandLine(t *testing.T) {
+	for _, args := range [][]string{{"--what"}, {"--since"}, {"--since", "soon"}, {"--since", "-1h"}} {
+		se := newStartEnv(t)
+		if code := se.run(append([]string{"egress"}, args...)...); code != exitUsage {
+			t.Errorf("%v: exit %d, want %d\n%s", args, code, exitUsage, se.out())
+		}
+	}
+}
