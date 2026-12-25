@@ -28,6 +28,7 @@ import {
   Power,
   RefreshCw,
   Settings,
+  ScrollText,
   Server,
   SquareTerminal,
   Trash2,
@@ -250,6 +251,8 @@ export function WorkspaceSidebar({
   onBrowser,
   onTailscale,
   tailscaleOpen,
+  onEgress,
+  egressOpen,
   plugins,
   onClaudeAccounts,
   claudeAccountsOpen,
@@ -436,11 +439,15 @@ export function WorkspaceSidebar({
           aria-current={claudeAccountsOpen ? "page" : undefined}>
           <UsersRound size={17} />{tr("Claude 账号管理")}
         </button>
-        {(plugins || onTailscale) && (
+        {(plugins || onTailscale || onEgress) && (
           <>
             <div className="sidebar-nav-divider" aria-hidden="true" />
             {plugins && <HostPluginsNav open={plugins.open} onOpen={plugins.onOpen} />}
             {onTailscale && <button className={`sidebar-link ${tailscaleOpen ? "selected" : ""}`} aria-current={tailscaleOpen ? "page" : undefined} onClick={onTailscale} aria-label={tr("打开 Tailscale")}><Network size={17} />Tailscale</button>}
+            {/* The gate's own record. It is the thing an auditor asks for, so
+                it gets a place in the menu rather than a section to scroll to
+                inside the checks popover. */}
+            {onEgress && <button className={`sidebar-link ${egressOpen ? "selected" : ""}`} aria-current={egressOpen ? "page" : undefined} onClick={onEgress} aria-label={tr("打开门禁去向记录")}><ScrollText size={17} />{tr("门禁记录")}</button>}
             {plugins?.pages?.length > 0 && (
               <PluginPagesNav
                 pages={plugins.pages}

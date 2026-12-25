@@ -14,7 +14,6 @@ import {
 import { api, writeClipboard } from "./api";
 import { Modal } from "./views";
 import { DeviceChecks } from "./device-checks";
-import { EgressRefusals } from "./egress-refusals";
 import { networkLabel, networkState, reportForSharing } from "./safety-state.mjs";
 import { activeInterfaceLanguage, useTranslation } from "./interface-language.mjs";
 import { localizeBackendMessage } from "./backend-message.mjs";
@@ -251,9 +250,6 @@ export function SafetyPanel({
           </p>
         )}
         <DeviceChecks disabled={busy || !status.vm_running} />
-        {/* The checks above say how the gate is configured; this says
-            what it actually refused. */}
-        <EgressRefusals />
         {report?.checks?.some((check) => !check.critical) && (
           <div className="safety-advisories">
             {report.checks

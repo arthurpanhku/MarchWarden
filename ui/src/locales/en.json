@@ -3763,5 +3763,7 @@
   "记录中还没有去向。": "The record is still empty.",
   "已拒绝": "Refused",
   "已放行": "Allowed",
-  "放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。": "Where it was allowed to go is not recorded. Add `record destinations` to the network policy file to start keeping it."
+  "放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。": "Where it was allowed to go is not recorded. Add `record destinations` to the network policy file to start keeping it.",
+  "门禁记录": "Gate record",
+  "打开门禁去向记录": "Open the gate's record of destinations"
 }
