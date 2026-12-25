@@ -463,6 +463,20 @@ export function WorkspaceSidebar({
           aria-current={claudeAccountsOpen ? "page" : undefined}>
           <UsersRound size={17} />{tr("Claude 账号管理")}
         </button>
+        {/* An agent's desktop app belongs with the other applications, not
+            under Plugins. Where it came from is how it was delivered, not
+            what it is: the reader is looking for the app, not its origin. */}
+        {plugins?.pages?.some(page => page.kind === "desktop-app") && (
+          <PluginPagesNav
+            pages={plugins.pages.filter(page => page.kind === "desktop-app")}
+            selected={plugins.pageOpen}
+            floatingOpen={plugins.floatingOpen}
+            desktopRunning={plugins.desktopRunning}
+            disabled={!running}
+            onOpen={plugins.onView}
+            onDesktopStop={plugins.onDesktopStop}
+          />
+        )}
         {(plugins || onTailscale || onEgress) && (
           <>
             <div className="sidebar-nav-divider" aria-hidden="true" />
@@ -472,9 +486,9 @@ export function WorkspaceSidebar({
                 it gets a place in the menu rather than a section to scroll to
                 inside the checks popover. */}
             {onEgress && <button className={`sidebar-link ${egressOpen ? "selected" : ""}`} aria-current={egressOpen ? "page" : undefined} onClick={onEgress} aria-label={tr("打开门禁去向记录")}><ScrollText size={17} />{tr("门禁记录")}</button>}
-            {plugins?.pages?.length > 0 && (
+            {plugins?.pages?.some(page => page.kind !== "desktop-app") && (
               <PluginPagesNav
-                pages={plugins.pages}
+                pages={plugins.pages.filter(page => page.kind !== "desktop-app")}
                 selected={plugins.pageOpen}
                 floatingOpen={plugins.floatingOpen}
                 desktopRunning={plugins.desktopRunning}
