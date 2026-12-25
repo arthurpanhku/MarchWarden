@@ -574,7 +574,23 @@ export function SettingsPanel({
               <>
                 <div className="section-title">
                   <h3>{tr("时区与语言")}</h3>
-                  <p>{tr("这些设置作用于 MarchWarden 内的系统、CLI 和浏览器。")}</p>
+                  <p>{tr("下面的系统时区和系统语言作用于 MarchWarden 内的系统、CLI 和浏览器。")}</p>
+                </div>
+                {/* The workbench's own language also lives under 通用, next to
+                    the keyboard. Anyone looking for a language setting opens
+                    the section named for language, finds only the guest's,
+                    and concludes the app has none. So it is offered here too,
+                    named so the two cannot be taken for each other. */}
+                <div className="settings-card">
+                  <div className="settings-row">
+                    <div className="settings-row-copy">
+                      <strong>{tr("工作台界面语言")}</strong>
+                      <p className="field-help">{tr("MarchWarden 窗口本身的语言，与客机内的系统语言分开设置。")}</p>
+                    </div>
+                    <div className="settings-row-control">
+                      <LanguageSettings compact />
+                    </div>
+                  </div>
                 </div>
                 <div className="settings-card">
                   <div className="settings-row">

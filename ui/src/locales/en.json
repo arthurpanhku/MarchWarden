@@ -3766,5 +3766,10 @@
   "放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。": "Where it was allowed to go is not recorded. Add `record destinations` to the network policy file to start keeping it.",
   "门禁记录": "Gate record",
   "打开门禁去向记录": "Open the gate's record of destinations",
-  "放行的去向当前未在记录，下面是开启期间留下的。在 network 策略文件中加入 record destinations 可继续记录。": "Allowed destinations are not being recorded now; those below were kept while it was on. Add `record destinations` to the network policy file to go on recording."
+  "放行的去向当前未在记录，下面是开启期间留下的。在 network 策略文件中加入 record destinations 可继续记录。": "Allowed destinations are not being recorded now; those below were kept while it was on. Add `record destinations` to the network policy file to go on recording.",
+  "工作台界面语言": "Workbench language",
+  "MarchWarden 窗口本身的语言，与客机内的系统语言分开设置。": "The language of the MarchWarden window itself, set separately from the system language inside the guest.",
+  "下面的系统时区和系统语言作用于 MarchWarden 内的系统、CLI 和浏览器。": "The system timezone and system language below apply to the system, CLI and browser inside MarchWarden.",
+  "画面连接校验失败": "The display connection could not be verified",
+  "画面连接失败": "The display could not be connected"
 }
