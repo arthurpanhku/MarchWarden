@@ -48,6 +48,12 @@ type Policy struct {
 	// A name they cannot resolve they cannot reach by name; reaching the
 	// same host by address is a separate question, for a Deny rule.
 	DenyDomains []string
+	// Refused, when set, is told about every destination this policy turns
+	// away, with the rule that turned it away. The gate can then be shown to
+	// have refused something rather than merely asserted to be closed. It is
+	// called from the path that decides each connection, so it must not
+	// block; the caller is expected to coalesce and bound what it keeps.
+	Refused func(network, destination, rule string)
 
 	mu       sync.Mutex
 	resolved map[netip.Addr]time.Time
@@ -193,6 +199,13 @@ func internal(a netip.Addr) bool {
 	return false
 }
 
+func (p *Policy) report(network, destination, rule string) bool {
+	if p.Refused != nil {
+		p.Refused(network, destination, rule)
+	}
+	return false
+}
+
 // Allows reports whether the guest may reach dst over network ("tcp" or
 // "udp": nothing else is allowed).
 func (p *Policy) Allows(network string, dst netip.AddrPort) bool {
@@ -209,7 +222,7 @@ func (p *Policy) allows(network string, dst netip.AddrPort, interfaceAddrs func(
 	a := dst.Addr().Unmap().WithZone("")
 	for _, r := range p.Deny {
 		if r.Net.Contains(a) && (r.Port == 0 || r.Port == dst.Port()) {
-			return false
+			return p.report(network, dst.String(), "deny "+r.Net.String())
 		}
 	}
 	// Open stays what it is otherwise: isolation off, the network kind and
@@ -218,7 +231,7 @@ func (p *Policy) allows(network string, dst netip.AddrPort, interfaceAddrs func(
 		return true
 	}
 	if !dst.IsValid() || network != "tcp" && network != "udp" {
-		return false
+		return p.report(network, dst.String(), "network kind")
 	}
 	for _, r := range p.Allow {
 		if r.Net.Contains(a) && (r.Port == 0 || r.Port == dst.Port()) {
@@ -226,15 +239,22 @@ func (p *Policy) allows(network string, dst netip.AddrPort, interfaceAddrs func(
 		}
 	}
 	if internal(a) || !offHost(a, interfaceAddrs) {
-		return false
+		// This machine, its networks and the ranges that never lead to the
+		// internet. Refused with no policy file at all, which is the default.
+		return p.report(network, dst.String(), "host or private network")
 	}
 	if len(p.Domains) == 0 {
 		return true
 	}
 	p.mu.Lock()
-	defer p.mu.Unlock()
 	until, ok := p.resolved[a]
-	return ok && time.Now().Before(until)
+	p.mu.Unlock()
+	if ok && time.Now().Before(until) {
+		return true
+	}
+	// An allowed-domain list is in force and nothing resolved this address
+	// for one of those names.
+	return p.report(network, dst.String(), "not resolved for an allowed domain")
 }
 
 // Each new flow needs a current interface list. A public address can become
@@ -265,7 +285,7 @@ func (p *Policy) Name(name string) bool {
 	// As for addresses, a refusal wins over Open and over the allowed list.
 	for _, d := range p.DenyDomains {
 		if name == d || strings.HasSuffix(name, "."+d) {
-			return false
+			return p.report("dns", name, "deny-domain "+d)
 		}
 	}
 	if p.Open || len(p.Domains) == 0 {
@@ -276,7 +296,7 @@ func (p *Policy) Name(name string) bool {
 			return true
 		}
 	}
-	return false
+	return p.report("dns", name, "not an allowed domain")
 }
 
 // DecidesNames reports whether the policy has anything to say about names,

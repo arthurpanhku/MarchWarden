@@ -28,6 +28,7 @@ import (
 	"github.com/lima-vm/sshocker/pkg/reversesshfs"
 
 	"github.com/arthurpanhku/Warden/internal/diagnostics"
+	"github.com/arthurpanhku/Warden/internal/egresslog"
 	"github.com/arthurpanhku/Warden/internal/guard"
 	"github.com/arthurpanhku/Warden/internal/netguard"
 	"github.com/arthurpanhku/Warden/internal/state"
@@ -80,6 +81,11 @@ func Run(args []string) bool {
 	if err != nil {
 		logrus.Fatal(err)
 	}
+	// What the gate turned away, kept where the operator can read it. This
+	// is not the diagnostic bundle: that one redacts addresses because it is
+	// made to be shared, and a refusal without its destination is no
+	// evidence at all.
+	policy.Refused = egresslog.New(string(st)).Observe
 	usernet.Outbound = policy.Allows
 	if policy.DecidesNames() {
 		// Both resolvers the guest can reach: the gateway's, which every
