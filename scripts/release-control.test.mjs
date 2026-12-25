@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import {
-  assembleRelease, expectedFiles, prepareRelease, publishRelease, releaseFiles,
+  assembleRelease, expectedFiles, prepareRelease, publishRelease, releaseFiles, releasePlatforms,
   verifyCandidate, versionPaths, workflowContext, releaseNotes,
 } from './release-control.mjs';
 import { readPin } from './proxy-core.mjs';
@@ -422,4 +422,38 @@ test('retrying this run after publication checks identical assets without upload
   assert.deepEqual(f.state.uploads, uploaded);
   assert.equal(f.state.promotions.length, promotions);
   assert.equal(f.state.calls.filter(call => call.method !== 'GET').length, mutations);
+});
+
+// Linux carries no code signature, so it can be released while the signed
+// platforms wait for certificates. The selection decides which installers a
+// release must contain, and it has to fail closed: an unrecognised value
+// must mean every platform, or a typo becomes a way around signing.
+test('the platform selection fails closed', () => {
+  assert.deepEqual(releasePlatforms('linux'), ['linux']);
+  assert.deepEqual(releasePlatforms(' linux '), ['linux']);
+  const all = ['macos', 'macos-intel', 'windows', 'linux'];
+  for (const selection of ['all', '', undefined, null, 'Linux', 'linux,macos', 'none', 'macos']) {
+    assert.deepEqual(releasePlatforms(selection), all, `${selection} must select every platform`);
+  }
+});
+
+test('a Linux-only release needs only the Linux installer', async t => {
+  const f = await artifactFixture(t);
+  await rm(join(f.directory, 'macos'), { recursive: true, force: true });
+  await rm(join(f.directory, 'macos-intel'), { recursive: true, force: true });
+  await rm(join(f.directory, 'windows'), { recursive: true, force: true });
+  const result = await assembleRelease({ ...f, selection: 'linux' });
+  assert.ok(result.assets.includes(`Warden-${currentVersion}-linux-amd64.deb`));
+  assert.ok(!result.assets.some(name => name.includes('macos') || name.includes('windows')));
+});
+
+test('a full release still refuses to publish without every installer', async t => {
+  const f = await artifactFixture(t);
+  await rm(join(f.directory, 'windows'), { recursive: true, force: true });
+  // The same tree that is a complete Linux-only release is an incomplete
+  // full one; only the selection tells them apart. It is refused at the first
+  // selected platform whose artifact is absent, before anything is assembled.
+  let assembled = false;
+  await assert.rejects(assembleRelease({ ...f, assemble: async () => { assembled = true; throw new Error('must not assemble'); } }));
+  assert.equal(assembled, false);
 });

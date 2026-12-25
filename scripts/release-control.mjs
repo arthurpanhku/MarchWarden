@@ -14,6 +14,21 @@ export const versionPaths = ['VERSION', 'package.json', 'ui/package.json', 'ui/p
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const shaPattern = /^[0-9a-f]{40}$/;
 const platforms = ['macos', 'macos-intel', 'windows', 'linux'];
+const installerFor = {
+  'macos': version => `Warden-${version}-macos-arm64.dmg`,
+  'macos-intel': version => `Warden-${version}-macos-amd64.dmg`,
+  'windows': version => `Warden-${version}-windows-amd64-setup.exe`,
+  'linux': version => `Warden-${version}-linux-amd64.deb`,
+};
+
+// Which platforms a release carries. Linux needs no code-signing certificate,
+// so it can be published while macOS and Windows wait for theirs; anything
+// else, including an unrecognised value, means every platform. Reading an
+// unknown selection as "fewer platforms" would turn a typo into a way around
+// the signing requirements.
+export function releasePlatforms(selection) {
+  return (selection ?? '').trim() === 'linux' ? ['linux'] : platforms;
+}
 
 function checkContext(context) {
   if (context.repository !== 'arthurpanhku/MarchWarden' || !shaPattern.test(context.sourceSha) || !/^\d+$/.test(context.runId) || context.defaultBranch !== 'main') {
@@ -145,18 +160,21 @@ export async function prepareRelease({ api, root, ...context }) {
   return result;
 }
 
-export async function assembleRelease({ directory, output, version, commitSha, assemble = prepareReleaseAssets }) {
+export async function assembleRelease({ directory, output, version, commitSha, assemble = prepareReleaseAssets, selection }) {
   parseVersion(version);
   if (!shaPattern.test(commitSha)) throw new Error('Invalid artifact commit.');
-  for (const platform of platforms) {
+  const chosen = releasePlatforms(selection);
+  for (const platform of chosen) {
     const metadata = JSON.parse(await readFile(join(directory, platform, 'build-metadata.json'), 'utf8'));
     if (metadata.schema !== 1 || metadata.platform !== platform || metadata.version !== version || metadata.commitSha !== commitSha) {
       throw new Error(`${platform} artifact was not built from the selected version and commit.`);
     }
   }
-  const result = await assemble({ inputs: platforms.map(platform => join(directory, platform)), output });
-  const required = [`Warden-${version}-macos-arm64.dmg`, `Warden-${version}-macos-amd64.dmg`, `Warden-${version}-windows-amd64-setup.exe`, `Warden-${version}-linux-amd64.deb`];
-  if (result.version !== version || required.some(name => !result.assets.includes(name))) throw new Error('All four verified platform installers are required.');
+  const result = await assemble({ inputs: chosen.map(platform => join(directory, platform)), output });
+  const required = chosen.map(platform => installerFor[platform](version));
+  if (result.version !== version || required.some(name => !result.assets.includes(name))) {
+    throw new Error(`A verified installer is required for every selected platform: ${chosen.join(', ')}.`);
+  }
   return result;
 }
 
@@ -280,7 +298,8 @@ async function main() {
   } else if (process.argv[2] === 'publish') {
     const directory = resolve('_output/release-artifacts');
     const destination = resolve('_output/publish');
-    await assembleRelease({ directory, output: destination, version: context.version, commitSha: context.commitSha });
+    await assembleRelease({ directory, output: destination, version: context.version, commitSha: context.commitSha,
+      selection: process.env.WARDEN_RELEASE_PLATFORMS });
     const files = await releaseFiles(destination);
     const release = await publishRelease({ api, root: repoRoot, files, ...context,
       promote: async candidate => {
