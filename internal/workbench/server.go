@@ -388,6 +388,7 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("POST /api/stop", s.stop)
 	mux.HandleFunc("POST /api/safety/check", s.safetyCheck)
 	mux.HandleFunc("POST /api/safety/close", s.pauseNetwork)
+	mux.HandleFunc("GET /api/egress/refusals", s.egressRefusals)
 	mux.HandleFunc("GET /api/safety/report", s.safetyExport)
 	mux.HandleFunc("GET /api/tailscale", s.tailnet)
 	mux.HandleFunc("POST /api/tailscale/{action}", s.tailnet)

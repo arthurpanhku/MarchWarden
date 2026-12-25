@@ -1,0 +1,10 @@
+.egress-refusals { margin-block: 1rem; }
+.egress-refusals-actions { margin-block: .5rem; }
+.egress-refusals-empty { color: var(--muted); }
+.egress-refusals-table { width: 100%; border-collapse: collapse; font-size: .9286rem; }
+.egress-refusals-table th { text-align: start; font-weight: 600; padding: .35rem .5rem .35rem 0; border-block-end: 1px solid var(--line); }
+.egress-refusals-table td { padding: .35rem .5rem .35rem 0; border-block-end: 1px solid var(--line); overflow-wrap: anywhere; }
+/* The count is the part a reader scans down, so keep the digits aligned. */
+.egress-refusals-table .egress-attempts { font-variant-numeric: tabular-nums; text-align: end; padding-inline-end: 1rem; }
+.egress-network { color: var(--muted); font-size: .8571rem; text-transform: uppercase; }
+.egress-rule { display: flex; align-items: center; gap: .3rem; color: var(--muted); }

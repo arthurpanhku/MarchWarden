@@ -16,6 +16,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sort"
 	"sync"
 	"time"
 
@@ -203,4 +204,61 @@ func splitLines(b []byte) [][]byte {
 		lines = append(lines, b[start:])
 	}
 	return lines
+}
+
+// Summary is one destination and rule, with every attempt the record folded
+// into separate entries added back up.
+type Summary struct {
+	Network     string    `json:"network"`
+	Destination string    `json:"destination"`
+	Rule        string    `json:"rule"`
+	Attempts    int       `json:"attempts"`
+	First       time.Time `json:"first"`
+	Last        time.Time `json:"last"`
+}
+
+// Fold turns the record into what a reader wants: one row per destination
+// and rule, busiest first. The record folds retries within a window; this
+// adds up the windows, so a destination appears once however long it was
+// refused for. Both the command line and the workbench read it through
+// here, so the two can never disagree about what the record says.
+func Fold(entries []Entry) []Summary {
+	rows := map[string]*Summary{}
+	for _, entry := range entries {
+		key := entry.Network + "\x00" + entry.Destination + "\x00" + entry.Rule
+		row, ok := rows[key]
+		if !ok {
+			row = &Summary{Network: entry.Network, Destination: entry.Destination, Rule: entry.Rule, First: entry.Time}
+			rows[key] = row
+		}
+		row.Attempts += entry.Attempts
+		if entry.Time.Before(row.First) {
+			row.First = entry.Time
+		}
+		if entry.Time.After(row.Last) {
+			row.Last = entry.Time
+		}
+	}
+	folded := make([]Summary, 0, len(rows))
+	for _, row := range rows {
+		folded = append(folded, *row)
+	}
+	// Most attempts first: a destination something keeps reaching for is the
+	// one worth looking at. Ties settle by name so the order is stable.
+	sort.Slice(folded, func(i, j int) bool {
+		if folded[i].Attempts != folded[j].Attempts {
+			return folded[i].Attempts > folded[j].Attempts
+		}
+		return folded[i].Destination < folded[j].Destination
+	})
+	return folded
+}
+
+// Attempts is how many refusals the whole record holds.
+func Attempts(folded []Summary) int {
+	total := 0
+	for _, row := range folded {
+		total += row.Attempts
+	}
+	return total
 }

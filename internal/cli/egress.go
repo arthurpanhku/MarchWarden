@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"sort"
 	"time"
 
 	"github.com/arthurpanhku/Warden/internal/egresslog"
@@ -87,50 +86,20 @@ func (e *app) egressTable(entries []egresslog.Entry, since time.Duration) int {
 		return 0
 	}
 
-	type row struct {
-		network, destination, rule string
-		attempts                   int
-		last                       time.Time
-	}
-	folded := map[string]*row{}
-	for _, entry := range entries {
-		key := entry.Network + "\x00" + entry.Destination + "\x00" + entry.Rule
-		r, ok := folded[key]
-		if !ok {
-			r = &row{network: entry.Network, destination: entry.Destination, rule: entry.Rule}
-			folded[key] = r
-		}
-		r.attempts += entry.Attempts
-		if entry.Time.After(r.last) {
-			r.last = entry.Time
-		}
-	}
-	rows := make([]*row, 0, len(folded))
-	total := 0
-	for _, r := range folded {
-		rows = append(rows, r)
-		total += r.attempts
-	}
-	// Most attempts first: the destination something keeps reaching for is
-	// the one worth looking at.
-	sort.Slice(rows, func(i, j int) bool {
-		if rows[i].attempts != rows[j].attempts {
-			return rows[i].attempts > rows[j].attempts
-		}
-		return rows[i].destination < rows[j].destination
-	})
+	folded := egresslog.Fold(entries)
+	total := egresslog.Attempts(folded)
 
-	fmt.Fprintf(w, "The gate refused %d attempt(s) to %d destination(s) %s.\n\n", total, len(rows), window)
+	fmt.Fprintf(w, "The gate refused %d attempt(s) to %d destination(s) %s.\n\n", total, len(folded), window)
 	width := len("DESTINATION")
-	for _, r := range rows {
-		if n := len(r.destination); n > width {
+	for _, row := range folded {
+		if n := len(row.Destination); n > width {
 			width = n
 		}
 	}
 	fmt.Fprintf(w, "%-8s %-*s %9s  %-19s %s\n", "NETWORK", width, "DESTINATION", "ATTEMPTS", "LAST", "RULE")
-	for _, r := range rows {
-		fmt.Fprintf(w, "%-8s %-*s %9d  %-19s %s\n", r.network, width, r.destination, r.attempts,
-			r.last.Local().Format("2006-01-02 15:04:05"), r.rule)
+	for _, row := range folded {
+		fmt.Fprintf(w, "%-8s %-*s %9d  %-19s %s\n", row.Network, width, row.Destination, row.Attempts,
+			row.Last.Local().Format("2006-01-02 15:04:05"), row.Rule)
 	}
 	fmt.Fprintln(w, "\nAttempts are folded: a program that retries a refused destination is counted, not repeated.")
 	return 0
