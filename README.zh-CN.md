@@ -78,7 +78,7 @@ Ubuntu 22.04 / 24.04 x86_64。暂不支持 Windows ARM64。
 在 macOS 上自己构建——一行命令，从零到一个能打开的应用：
 
 ```bash
-git clone https://github.com/arthurpanhku/MarchWarden.git && cd Warden && bash scripts/build-app.sh --install
+git clone https://github.com/arthurpanhku/MarchWarden.git && cd MarchWarden && bash scripts/build-app.sh --install
 ```
 
 它会把 `Warden.app` 装到 `~/Applications`。构建用的是 adhoc 签名，而本地构建的应用

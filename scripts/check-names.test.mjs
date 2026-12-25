@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { check, builtNames, teamProblems } from "./check-names.mjs";
+import { check, builtNames, teamProblems, buildCommandProblems } from "./check-names.mjs";
 
 // Each case below is a rename mistake that actually reached this repository
 // and cost a round of CI, or in one case would have shipped an App that does
@@ -141,4 +141,30 @@ test('a fixture left on the old team is caught', () => {
 test('a repeated-character stand-in is left alone', () => {
   // UpdatesTests.swift names a wrong team on purpose, to exercise refusal.
   assert.deepEqual(teamRun(teamTree('AB12CD34EF', 'AB12CD34EF', ['AB12CD34EF', 'AAAAAAAAAA'])), []);
+});
+
+// The published self-build command names the repository twice. The rename
+// updated the clone URL and left the cd, so the command failed at its second
+// step on both READMEs and the homepage.
+const commandRun = tree => buildCommandProblems(name => tree[name], () => Object.keys(tree));
+
+test('a clone command that enters the directory it created reports nothing', () => {
+  assert.deepEqual(commandRun({
+    'README.md': 'git clone https://github.com/owner/Repo.git && cd Repo && bash build.sh\n',
+  }), []);
+});
+
+test('a clone command left on the old directory name is caught', () => {
+  assert.match(commandRun({
+    'README.md': 'git clone https://github.com/owner/NewName.git && cd OldName && bash build.sh\n',
+  }).join('\n'), /clones NewName but then enters "OldName"/);
+});
+
+test('a URL without the .git suffix is read the same way', () => {
+  assert.deepEqual(commandRun({
+    'docs/x.md': 'git clone https://github.com/owner/Repo && cd Repo && make\n',
+  }), []);
+  assert.match(commandRun({
+    'docs/x.md': 'git clone https://github.com/owner/Repo && cd repo && make\n',
+  }).join('\n'), /enters "repo"/);
 });

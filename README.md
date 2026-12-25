@@ -90,7 +90,7 @@ Ubuntu 22.04 / 24.04 x86_64. Windows ARM64 is not supported.
 Build it yourself on macOS — one line, from nothing to an app you can open:
 
 ```bash
-git clone https://github.com/arthurpanhku/MarchWarden.git && cd Warden && bash scripts/build-app.sh --install
+git clone https://github.com/arthurpanhku/MarchWarden.git && cd MarchWarden && bash scripts/build-app.sh --install
 ```
 
 That installs `Warden.app` into `~/Applications`. The build signs it ad hoc, and a locally

@@ -169,6 +169,28 @@ export function staleSpellings(repository, listFiles = defaultListFiles, readFil
 const defaultListFiles = () => execFileSync("git", ["ls-files"], { cwd: new URL(".", root).pathname, encoding: "utf8" })
   .split("\n").filter(Boolean);
 
+// The self-build command is the most copied line the project publishes, and
+// it names the repository twice: once in the clone URL and once in the
+// directory the clone creates. Renaming the repository changed the URL and
+// left the cd behind, so the published command failed on the second step.
+export function buildCommandProblems(readFile = read, listFiles = defaultListFiles) {
+  const problems = [];
+  for (const file of listFiles()) {
+    // This check's own fixtures are mismatched on purpose.
+    if (file === 'scripts/check-names.test.mjs') continue;
+    let text;
+    try { text = readFile(file); } catch { continue; }
+    for (const [, url, directory] of text.matchAll(/git clone (?:[^\s]+\s+)?(https:\/\/[^\s]+?)(?:\.git)?\s*&&\s*cd\s+([^\s&]+)/g)) {
+      const repository = url.split("/").pop();
+      if (directory !== repository) {
+        problems.push(`${file} clones ${repository} but then enters "${directory}". ` +
+          `git clone creates a directory named after the repository, so this command stops at the cd.`);
+      }
+    }
+  }
+  return problems;
+}
+
 export function check({ files = { bundle: bundleFiles, repository: repositoryFiles }, origin, readFile = read, listFiles = defaultListFiles } = {}) {
   const problems = [];
   const names = builtNames(readFile("scripts/build-app.sh"));
@@ -224,6 +246,7 @@ export function check({ files = { bundle: bundleFiles, repository: repositoryFil
   }
   problems.push(...staleSpellings(repository, listFiles, readFile));
   problems.push(...teamProblems(readFile));
+  problems.push(...buildCommandProblems(readFile, listFiles));
   return problems;
 }
 
