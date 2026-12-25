@@ -129,7 +129,17 @@ test('Windows download is optional and preserves the existing macOS metadata', (
   assert.deepEqual(releaseMetadata(both, sums(both)), {
     ...releaseMetadata(mac, sums(mac)), windowsDownloadURL: both.assets.at(-1).browser_download_url,
   });
-  assert.throws(() => releaseAssets({ ...both, assets: both.assets.slice(1) }), 'Windows-only release must not replace the macOS homepage selection');
+  // A release may legitimately carry only some platforms: macOS and Windows
+  // need code-signing certificates that Linux does not. Such a release is
+  // accepted, but it must not claim a macOS download it does not have —
+  // resolvePlatforms is what keeps the macOS entry of an older release.
+  const windowsOnly = { ...both, assets: both.assets.slice(1) };
+  const partial = releaseMetadata(windowsOnly, sums(windowsOnly));
+  assert.equal(partial.downloadURL, undefined, 'a release without the DMG must not offer a macOS download');
+  assert.equal(partial.windowsDownloadURL, both.assets.at(-1).browser_download_url);
+  // A release carrying no platform package at all is still not a release.
+  assert.throws(() => releaseAssets({ ...both, assets: both.assets.filter(a => !/\.(dmg|exe|deb|apk)$/.test(a.name)) }),
+    /carries no platform package/);
 });
 
 test('unsigned, incomplete, oversized and cross-version Windows assets never produce a download URL', () => {
