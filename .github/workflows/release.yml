@@ -177,6 +177,44 @@ jobs:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
           WARDEN_RELEASE_PLATFORMS: ${{ inputs.platforms }}
         run: node scripts/release-control.mjs publish
+  # A job whose condition is false is skipped, and GitHub counts a skipped job
+  # as green. Without this, a release where the repository guard no longer
+  # matches, or where a platform quietly dropped out, finishes green having
+  # published nothing. Every job is named here: the ones this release needed
+  # must have succeeded, and the ones it did not need must have been skipped
+  # rather than failed or missing.
+  gate:
+    name: Release ran what it promised
+    needs: [readiness, prepare, macos, macos-intel, windows, linux, publish, website]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          SIGNED: ${{ inputs.platforms != 'linux' }}
+          READINESS: ${{ needs.readiness.result }}
+          PREPARE: ${{ needs.prepare.result }}
+          MACOS: ${{ needs.macos.result }}
+          MACOS_INTEL: ${{ needs['macos-intel'].result }}
+          WINDOWS: ${{ needs.windows.result }}
+          LINUX: ${{ needs.linux.result }}
+          PUBLISH: ${{ needs.publish.result }}
+          WEBSITE: ${{ needs.website.result }}
+        run: |
+          # check <needed> <result>: needed must have succeeded, and anything
+          # not needed must read as skipped.
+          check() {
+            [[ "$2:$3" == true:success || "$2:$3" == false:skipped ]] ||
+              { printf '%s: needed=%s but the job is %s\n' "$1" "$2" "$3" >&2; return 1; }
+          }
+          status=0
+          for required in READINESS:"$READINESS" PREPARE:"$PREPARE" LINUX:"$LINUX" PUBLISH:"$PUBLISH" WEBSITE:"$WEBSITE"; do
+            check "${required%%:*}" true "${required#*:}" || status=1
+          done
+          check macos "$SIGNED" "$MACOS" || status=1
+          check macos-intel "$SIGNED" "$MACOS_INTEL" || status=1
+          check windows "$SIGNED" "$WINDOWS" || status=1
+          exit "$status"
   website:
     needs: publish
     permissions:
