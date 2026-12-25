@@ -107,3 +107,25 @@ func TestGuestIsBuiltWithTheAgentsTheHostOffers(t *testing.T) {
 		}
 	}
 }
+
+// An agent command must land in the running environment, not ask the inner
+// CLI to find a VM named after the current folder: the one the app started
+// never matches that name, and the answer is to stop it as a legacy VM.
+// `warden claude` avoids this by going through the workbench; the others go
+// through `run`, which reaches the same environment.
+func TestAgentCommandsAreRunInsideTheEnvironment(t *testing.T) {
+	for agent := range guestAgentCommands {
+		if agent == "claude" {
+			t.Errorf("claude is handled before this point, in main.go")
+		}
+		if !hostVMCommands[agent] {
+			t.Errorf("%s: not passed to the inner CLI at all", agent)
+		}
+		if !slices.Contains(guestAgents, agent) {
+			t.Errorf("%s: offered as a command but not installed in the guest", agent)
+		}
+	}
+	if !guestAgentCommands["codex"] {
+		t.Error("codex is not routed into the environment, so it asks for a VM named after the folder")
+	}
+}

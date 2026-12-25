@@ -29,6 +29,11 @@ import (
 // guest, however ready the rest of the project is for it.
 var guestAgents = []string{"node", "python", "firefox", "gh", "code-server", "claude", "codex"}
 
+// The agents the host offers as commands of their own, each run inside the
+// environment. Claude is not here: main.go hands it to the workbench before
+// this point.
+var guestAgentCommands = map[string]bool{"codex": true}
+
 var hostVMCommands = map[string]bool{
 	"setup": true, "run": true, "shell": true, "claude": true, "stop": true,
 	"list": true, "doctor": true, "info": true, "name": true, "egress": true,
@@ -49,6 +54,14 @@ func runVMCommand(path, state string, args, startArgs []string, cfg warden.Confi
 	var err error
 	// Every MarchWarden operation targets this profile's one persistent environment.
 	var runVMDir string
+	// `warden claude` reaches the environment through the workbench, which
+	// knows which one is running. An agent routed straight at the inner CLI
+	// instead asks it to pick a VM by this folder's name, and the one the app
+	// started never matches: it is reported as a legacy VM to stop first.
+	// `run` does reach it, so the agents go that way.
+	if guestAgentCommands[args[0]] {
+		args = append([]string{"run", args[0]}, args[1:]...)
+	}
 	switch args[0] {
 	case "up", "login", "shell", "run", "claude", "stop", "doctor", "access", "name":
 		directory := warden.EnvironmentDir(filepath.Dir(path))
