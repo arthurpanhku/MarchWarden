@@ -73,7 +73,7 @@ func TestClaudeCloseOnDisconnectOption(t *testing.T) {
 // times the package's own tests were green. So check every layer, for the
 // commands a user is told to type.
 func TestDocumentedCommandsReachTheInnerCLI(t *testing.T) {
-	for _, name := range []string{"egress", "shell", "run", "doctor"} {
+	for _, name := range []string{"egress", "codex", "shell", "run", "doctor"} {
 		t.Run(name, func(t *testing.T) {
 			args, named, err := wardenArgs([]string{name})
 			if err != nil {
@@ -89,5 +89,21 @@ func TestDocumentedCommandsReachTheInnerCLI(t *testing.T) {
 				t.Errorf("not passed to the inner CLI, so it answers that the command is unknown")
 			}
 		})
+	}
+}
+
+// An agent the app does not install is not in the guest, however ready the
+// rest of the project is for it: the inner CLI's default set names Codex,
+// OpenCode and Vibe, yet the environment was built with a line that asked
+// only for Claude, so `warden codex` would have found nothing to run even
+// once the three registration layers agreed.
+func TestGuestIsBuiltWithTheAgentsTheHostOffers(t *testing.T) {
+	for _, agent := range []string{"claude", "codex"} {
+		if !hostVMCommands[agent] {
+			t.Errorf("%s: the host does not pass it to the inner CLI", agent)
+		}
+		if !slices.Contains(guestAgents, agent) {
+			t.Errorf("%s: the host offers the command but does not install it in the guest", agent)
+		}
 	}
 }

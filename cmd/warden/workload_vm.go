@@ -8,14 +8,14 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/cli"
 	"github.com/arthurpanhku/Warden/internal/guestprofile"
 	"github.com/arthurpanhku/Warden/internal/limaembed"
 	"github.com/arthurpanhku/Warden/internal/managedproxy"
+	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/workbench"
+	"strings"
 )
-
 
 // The commands `warden <name>` passes to the inner CLI on a VM workload. A
 // command reaches the user only if three places agree: the inner CLI runs it,
@@ -23,9 +23,16 @@ import (
 // it through. Registering two of the three leaves the command in the binary
 // and in the help while the answer is that no such command exists — which is
 // how `warden egress` shipped unreachable twice over.
+// What the environment is built with. The base image can install several
+// agents, and the inner CLI's own default set names them, but this line is
+// what the app actually asks for: a name missing here is simply not in the
+// guest, however ready the rest of the project is for it.
+var guestAgents = []string{"node", "python", "firefox", "gh", "code-server", "claude", "codex"}
+
 var hostVMCommands = map[string]bool{
 	"setup": true, "run": true, "shell": true, "claude": true, "stop": true,
 	"list": true, "doctor": true, "info": true, "name": true, "egress": true,
+	"codex": true,
 }
 
 func verifyDriverAssets() error {
@@ -96,7 +103,7 @@ func runVMCommand(path, state string, args, startArgs []string, cfg warden.Confi
 		if diskErr != nil {
 			return fail(diskErr)
 		}
-		args = append([]string{"setup", "--memory", fmt.Sprint(memory), "--cpus", fmt.Sprint(cpus), "--disk", fmt.Sprint(disk), "--preinstall=node,python,firefox,gh,claude,code-server"}, requireWorkbenchTools(args[1:])...)
+		args = append([]string{"setup", "--memory", fmt.Sprint(memory), "--cpus", fmt.Sprint(cpus), "--disk", fmt.Sprint(disk), "--preinstall=" + strings.Join(guestAgents, ",")}, requireWorkbenchTools(args[1:])...)
 	}
 	if args[0] == "up" {
 		return startEnvironment(startArgs, cli.Stdio(), cli.Main, func() error {
@@ -127,7 +134,7 @@ func runVMCommand(path, state string, args, startArgs []string, cfg warden.Confi
 	if !hostVMCommands[args[0]] {
 		return fail(fmt.Errorf("unknown warden command %q; see warden help", args[0]))
 	}
-	if args[0] == "run" || args[0] == "shell" || args[0] == "claude" {
+	if args[0] == "run" || args[0] == "shell" || args[0] == "claude" || args[0] == "codex" {
 		warnClosedNetwork(path, os.Stderr)
 	}
 	return cli.MainInVMDir(args, cli.Stdio(), runVMDir)

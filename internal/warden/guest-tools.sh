@@ -355,6 +355,14 @@ warden_install_tool_package() {
       wanted="$(npm view --registry=https://registry.npmjs.org @anthropic-ai/claude-code@latest version --json </dev/null | jq -er 'select(type == "string") | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))')"
       if command -v claude >/dev/null; then current="$(DISABLE_AUTOUPDATER=1 claude --version | warden_tool_version)" || current=''; fi
       ;;
+    codex)
+      # Codex installs straight from npm, as the base image's setup does. It
+      # needs none of Claude Code's native cache, so the version is resolved
+      # here only to skip the install when the guest already has it.
+      export npm_config_fetch_retries=3 npm_config_fetch_timeout=120000
+      wanted="$(npm view --registry=https://registry.npmjs.org @openai/codex@latest version --json </dev/null | tr -d '"')"
+      if command -v codex >/dev/null; then current="$(codex --version | warden_tool_version)" || current=''; fi
+      ;;
     *) echo 'Unknown MarchWarden tool.' >&2; exit 2 ;;
   esac
   if [ -n "$current" ] && dpkg --compare-versions "${current#v}" ge "$wanted"; then
@@ -371,6 +379,11 @@ warden_install_tool_package() {
       warden_configure_claude_npm_prefix
     fi
     printf '%s already meets required version %s.\n' "$tool" "$wanted"
+    exit 0
+  fi
+  if [ "$tool" = codex ]; then
+    if [ "${WARDEN_SETUP_PROGRESS:-}" = 1 ]; then echo 'Installing Codex CLI...'; fi
+    sudo npm i -g @openai/codex </dev/null
     exit 0
   fi
   if [ "$tool" = claude ]; then

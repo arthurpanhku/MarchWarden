@@ -424,6 +424,7 @@ warden_install_tool mise
 warden_install_tool gh
 warden_install_tool code-server
 warden_install_tool claude
+warden_install_tool codex
 printf 'MarchWarden tool packages are ready; applying browser and editor components.\n'
 `
 }
