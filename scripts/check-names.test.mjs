@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { check, builtNames } from "./check-names.mjs";
+import { check, builtNames, teamProblems } from "./check-names.mjs";
 
 // Each case below is a rename mistake that actually reached this repository
 // and cost a round of CI, or in one case would have shipped an App that does
@@ -109,4 +109,36 @@ test("build-app.sh is read for what it writes, not what it says", () => {
   assert.equal(names.display, "MarchWarden");
   assert.equal(names.executable, "Warden");
   assert.equal(names.icon, "Warden");
+});
+
+// The Apple Team ID decides who may publish a macOS update, and the npm
+// installer refuses a download signed by any other team. Changing it in one
+// place and missing another makes the project reject its own release.
+const teamTree = (updates, npm, tests) => ({
+  'desktop/Updates.swift': `let wardenOfficialAppleTeamID = "${updates}"\n`,
+  'packaging/npm/macos.mjs': `const publisher = 'leaf[subject.OU] = "${npm}"';\n`,
+  'desktop/UpdatesTests.swift': tests.map(id => `team: "${id}"`).join('\n'),
+});
+const teamRun = tree => teamProblems(name => tree[name], {
+  sources: ['desktop/Updates.swift', 'packaging/npm/macos.mjs'],
+  fixtures: ['desktop/UpdatesTests.swift'],
+});
+
+test('a team declared the same way everywhere reports nothing', () => {
+  assert.deepEqual(teamRun(teamTree('WBR2J2NFHN', 'WBR2J2NFHN', ['WBR2J2NFHN'])), []);
+});
+
+test('a team changed in one source and missed in the other is caught', () => {
+  assert.match(teamRun(teamTree('AB12CD34EF', 'WBR2J2NFHN', ['AB12CD34EF'])).join('\n'),
+    /declare more than one Apple Team ID/);
+});
+
+test('a fixture left on the old team is caught', () => {
+  assert.match(teamRun(teamTree('AB12CD34EF', 'AB12CD34EF', ['WBR2J2NFHN'])).join('\n'),
+    /neither the declared "AB12CD34EF" nor a placeholder/);
+});
+
+test('a repeated-character stand-in is left alone', () => {
+  // UpdatesTests.swift names a wrong team on purpose, to exercise refusal.
+  assert.deepEqual(teamRun(teamTree('AB12CD34EF', 'AB12CD34EF', ['AB12CD34EF', 'AAAAAAAAAA'])), []);
 });
