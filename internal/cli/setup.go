@@ -16,7 +16,6 @@ import (
 
 	agentvm "github.com/arthurpanhku/Warden"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/diagnostics"
 	"github.com/arthurpanhku/Warden/internal/env"
 	"github.com/arthurpanhku/Warden/internal/host"
@@ -26,6 +25,7 @@ import (
 	"github.com/arthurpanhku/Warden/internal/version"
 	"github.com/arthurpanhku/Warden/internal/vm"
 	"github.com/arthurpanhku/Warden/internal/vmname"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 const setupUsage = "Usage: agent-vm setup [--disk GB] [--memory GB] [--cpus N] [--preinstall=LIST]"

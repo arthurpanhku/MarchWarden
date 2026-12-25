@@ -54,6 +54,11 @@ type Policy struct {
 	// called from the path that decides each connection, so it must not
 	// block; the caller is expected to coalesce and bound what it keeps.
 	Refused func(network, destination, rule string)
+	// Allowed, when set, is told about every destination this policy lets
+	// through, with the rule that let it through. It runs on the path that
+	// decides every connection the environment makes, not only the rare
+	// refused ones, so the caller must keep its work small.
+	Allowed func(network, destination, rule string)
 
 	mu       sync.Mutex
 	resolved map[netip.Addr]time.Time
@@ -206,6 +211,13 @@ func (p *Policy) report(network, destination, rule string) bool {
 	return false
 }
 
+func (p *Policy) permit(network, destination, rule string) bool {
+	if p.Allowed != nil {
+		p.Allowed(network, destination, rule)
+	}
+	return true
+}
+
 // Allows reports whether the guest may reach dst over network ("tcp" or
 // "udp": nothing else is allowed).
 func (p *Policy) Allows(network string, dst netip.AddrPort) bool {
@@ -228,14 +240,14 @@ func (p *Policy) allows(network string, dst netip.AddrPort, interfaceAddrs func(
 	// Open stays what it is otherwise: isolation off, the network kind and
 	// the address not even examined.
 	if p.Open {
-		return true
+		return p.permit(network, dst.String(), "isolation off")
 	}
 	if !dst.IsValid() || network != "tcp" && network != "udp" {
 		return p.report(network, dst.String(), "network kind")
 	}
 	for _, r := range p.Allow {
 		if r.Net.Contains(a) && (r.Port == 0 || r.Port == dst.Port()) {
-			return true
+			return p.permit(network, dst.String(), "allow "+r.Net.String())
 		}
 	}
 	if internal(a) || !offHost(a, interfaceAddrs) {
@@ -244,13 +256,14 @@ func (p *Policy) allows(network string, dst netip.AddrPort, interfaceAddrs func(
 		return p.report(network, dst.String(), "host or private network")
 	}
 	if len(p.Domains) == 0 {
-		return true
+		// No allowed-domain list: the public internet, which is the default.
+		return p.permit(network, dst.String(), "public internet")
 	}
 	p.mu.Lock()
 	until, ok := p.resolved[a]
 	p.mu.Unlock()
 	if ok && time.Now().Before(until) {
-		return true
+		return p.permit(network, dst.String(), "resolved for an allowed domain")
 	}
 	// An allowed-domain list is in force and nothing resolved this address
 	// for one of those names.
@@ -289,11 +302,13 @@ func (p *Policy) Name(name string) bool {
 		}
 	}
 	if p.Open || len(p.Domains) == 0 {
-		return true
+		// A name the environment looked up and was allowed to resolve. These
+		// read better in evidence than the addresses they turn into.
+		return p.permit("dns", name, "no allowed-domain list")
 	}
 	for _, d := range p.Domains {
 		if name == d || strings.HasSuffix(name, "."+d) {
-			return true
+			return p.permit("dns", name, "domain "+d)
 		}
 	}
 	return p.report("dns", name, "not an allowed domain")

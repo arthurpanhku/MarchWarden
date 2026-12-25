@@ -29,7 +29,7 @@ func entries(t *testing.T, l *Log) []Entry {
 // trace, so a closed gate could only be asserted.
 func TestARefusalIsKeptWithItsDestinationAndRule(t *testing.T) {
 	l, _ := logFor(t)
-	l.Observe("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
+	l.Refused("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
 	got := entries(t, l)
 	if len(got) != 1 {
 		t.Fatalf("want one entry, got %d", len(got))
@@ -47,7 +47,7 @@ func TestARefusalIsKeptWithItsDestinationAndRule(t *testing.T) {
 // reading "refused [ip] by deny [ip]" would be worth nothing to an auditor.
 func TestTheDestinationIsKeptVerbatim(t *testing.T) {
 	l, _ := logFor(t)
-	l.Observe("tcp", "203.0.113.9:443", "not resolved for an allowed domain")
+	l.Refused("tcp", "203.0.113.9:443", "not resolved for an allowed domain")
 	raw, err := os.ReadFile(l.path)
 	if err != nil {
 		t.Fatal(err)
@@ -63,20 +63,20 @@ func TestTheDestinationIsKeptVerbatim(t *testing.T) {
 func TestRetriesAreFoldedAndCounted(t *testing.T) {
 	l, advance := logFor(t)
 	for range 5000 {
-		l.Observe("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
+		l.Refused("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
 	}
 	if got := entries(t, l); len(got) != 1 {
 		t.Fatalf("5000 attempts wrote %d entries, not 1", len(got))
 	}
 	// Another destination still gets through, which is the point of folding
 	// rather than rate-limiting the record as a whole.
-	l.Observe("tcp", "192.168.1.5:80", "host or private network")
+	l.Refused("tcp", "192.168.1.5:80", "host or private network")
 	if got := entries(t, l); len(got) != 2 {
 		t.Fatalf("a second destination was buried: %+v", got)
 	}
 
 	advance(Window + time.Second)
-	l.Observe("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
+	l.Refused("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
 	got := entries(t, l)
 	last := got[len(got)-1]
 	if last.Attempts != 5000 {
@@ -88,10 +88,10 @@ func TestRetriesAreFoldedAndCounted(t *testing.T) {
 // refused by a different rule is a different fact.
 func TestDistinctRefusalsStayDistinct(t *testing.T) {
 	l, _ := logFor(t)
-	l.Observe("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
-	l.Observe("tcp", "10.1.2.4:22", "deny 10.0.0.0/8")
-	l.Observe("udp", "10.1.2.3:22", "deny 10.1.2.3/32")
-	l.Observe("dns", "ads.example.com", "deny-domain ads.example.com")
+	l.Refused("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
+	l.Refused("tcp", "10.1.2.4:22", "deny 10.0.0.0/8")
+	l.Refused("udp", "10.1.2.3:22", "deny 10.1.2.3/32")
+	l.Refused("dns", "ads.example.com", "deny-domain ads.example.com")
 	if got := entries(t, l); len(got) != 4 {
 		t.Fatalf("distinct refusals were merged: %+v", got)
 	}
@@ -103,7 +103,7 @@ func TestTrackedDestinationsAreBounded(t *testing.T) {
 	l, _ := logFor(t)
 	l.tracked = 8
 	for i := range 200 {
-		l.Observe("tcp", "10.0.0.1:"+string(rune('a'+i%100)), "host or private network")
+		l.Refused("tcp", "10.0.0.1:"+string(rune('a'+i%100)), "host or private network")
 	}
 	l.mu.Lock()
 	tracked := len(l.seen)
@@ -120,7 +120,7 @@ func TestTheRecordRollsOverAndStaysReadable(t *testing.T) {
 	l.maxBytes = 512
 	for i := range 60 {
 		advance(Window + time.Second)
-		l.Observe("tcp", "10.0.0.1:"+string(rune('a'+i)), "deny 10.0.0.0/8")
+		l.Refused("tcp", "10.0.0.1:"+string(rune('a'+i)), "deny 10.0.0.0/8")
 	}
 	if _, err := os.Stat(l.path + ".1"); err != nil {
 		t.Fatalf("the record never rolled over: %v", err)
@@ -151,9 +151,9 @@ func TestTheRecordIsNotInTheDiagnosticLogDirectory(t *testing.T) {
 // A truncated final line must not hide everything written before it.
 func TestAPartialLastLineDoesNotHideTheRest(t *testing.T) {
 	l, advance := logFor(t)
-	l.Observe("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
+	l.Refused("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
 	advance(Window + time.Second)
-	l.Observe("tcp", "10.1.2.4:22", "deny 10.0.0.0/8")
+	l.Refused("tcp", "10.1.2.4:22", "deny 10.0.0.0/8")
 	f, err := os.OpenFile(l.path, os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {
 		t.Fatal(err)
@@ -162,5 +162,58 @@ func TestAPartialLastLineDoesNotHideTheRest(t *testing.T) {
 	f.Close()
 	if got := entries(t, l); len(got) != 2 {
 		t.Fatalf("a partial line cost %d of 2 entries", len(got))
+	}
+}
+
+// Where the environment went and where it was turned away are the same
+// record but different facts, so one must never be read as the other.
+func TestAllowedAndRefusedStayApart(t *testing.T) {
+	l, _ := logFor(t)
+	l.Refused("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
+	l.Allowed("dns", "api.anthropic.com", "no allowed-domain list")
+	l.Allowed("tcp", "10.1.2.3:22", "allow 10.0.0.0/8") // same address, other outcome
+	got := entries(t, l)
+	if len(got) != 3 {
+		t.Fatalf("want three entries, got %d: %+v", len(got), got)
+	}
+	byOutcome := map[bool]int{}
+	for _, entry := range got {
+		byOutcome[entry.Allowed]++
+	}
+	if byOutcome[true] != 2 || byOutcome[false] != 1 {
+		t.Fatalf("the outcomes were merged: %+v", got)
+	}
+}
+
+// An entry written before allowed destinations were recorded has no such
+// field. It must keep reading as a refusal rather than becoming an allow.
+func TestAnOlderEntryReadsAsARefusal(t *testing.T) {
+	l, _ := logFor(t)
+	l.Refused("tcp", "10.1.2.3:22", "deny 10.1.2.3/32")
+	raw, err := os.ReadFile(l.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "allowed") {
+		t.Fatalf("a refusal should not carry the field at all: %s", raw)
+	}
+	if got := entries(t, l); len(got) != 1 || got[0].Allowed {
+		t.Fatalf("an entry without the field did not read as a refusal: %+v", got)
+	}
+}
+
+// Folding keeps the two apart as well, so a destination both reached and
+// refused shows as two rows rather than one confused total.
+func TestFoldKeepsTheOutcomesApart(t *testing.T) {
+	folded := Fold([]Entry{
+		{Network: "tcp", Destination: "10.1.2.3:22", Rule: "deny 10.1.2.3/32", Attempts: 3},
+		{Network: "tcp", Destination: "10.1.2.3:22", Rule: "allow 10.0.0.0/8", Attempts: 9, Allowed: true},
+	})
+	if len(folded) != 2 {
+		t.Fatalf("the outcomes were folded together: %+v", folded)
+	}
+	// Busiest first, whatever the outcome.
+	if !folded[0].Allowed || folded[0].Attempts != 9 {
+		t.Fatalf("the ranking ignored the attempts: %+v", folded)
 	}
 }

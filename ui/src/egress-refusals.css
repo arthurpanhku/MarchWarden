@@ -8,3 +8,4 @@
 .egress-refusals-table .egress-attempts { font-variant-numeric: tabular-nums; text-align: end; padding-inline-end: 1rem; }
 .egress-network { color: var(--muted); font-size: .8571rem; text-transform: uppercase; }
 .egress-rule { display: flex; align-items: center; gap: .3rem; color: var(--muted); }
+.egress-refusals h5 { margin: .9rem 0 .3rem; font-size: .9286rem; }

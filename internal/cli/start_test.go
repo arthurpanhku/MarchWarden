@@ -14,12 +14,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/paths"
 	"github.com/arthurpanhku/Warden/internal/state"
 	"github.com/arthurpanhku/Warden/internal/vm"
 	"github.com/arthurpanhku/Warden/internal/vm/vmtest"
 	"github.com/arthurpanhku/Warden/internal/vmname"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 // guest answers like a VM: the probe by its shares (lost when the test says

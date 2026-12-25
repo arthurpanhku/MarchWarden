@@ -12,13 +12,13 @@ import (
 	"time"
 
 	agentvm "github.com/arthurpanhku/Warden"
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/diagnostics"
 	"github.com/arthurpanhku/Warden/internal/host"
 	"github.com/arthurpanhku/Warden/internal/state"
 	"github.com/arthurpanhku/Warden/internal/vm"
 	"github.com/arthurpanhku/Warden/internal/vm/vmtest"
 	"github.com/arthurpanhku/Warden/internal/vmname"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 // setupRun runs setup against a fake, with the host's prerequisites taken

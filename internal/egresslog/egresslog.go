@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 
@@ -31,6 +32,10 @@ type Entry struct {
 	Destination string    `json:"destination"`
 	Rule        string    `json:"rule"`
 	Attempts    int       `json:"attempts"`
+	// Allowed separates where the environment went from where it was turned
+	// away. Entries written before this existed recorded only refusals, so
+	// its absence reads as a refusal and old records stay readable.
+	Allowed bool `json:"allowed,omitempty"`
 }
 
 const (
@@ -72,14 +77,30 @@ func New(profile string) *Log {
 	}
 }
 
-// Observe is called from the gate's decision path, once per refused
-// connection or name. A program that cannot reach a destination retries, and
+// Refused is called from the gate's decision path for a connection or name
+// it turns away.
+func (l *Log) Refused(network, destination, rule string) {
+	l.observe(network, destination, rule, false)
+}
+
+// Allowed is called for a connection the gate lets through. It runs on every
+// connection the environment makes, not only the rare refused ones, so the
+// common path must stay a map lookup and a counter: a destination is written
+// when it is first reached and then at most once a window, with how many
+// times it was reached since. Writing each connection would be both ruinous
+// for the record and felt in the environment.
+func (l *Log) Allowed(network, destination, rule string) {
+	l.observe(network, destination, rule, true)
+}
+
+// observe is called from the gate's decision path, once per connection or
+// name. A program that cannot reach a destination retries, and
 // a few hundred retries a second would fill the record and bury every other
 // refusal — the evidence would be destroyed by the thing it is evidence of.
 // So the first refusal of a destination is written, and the ones after it
 // are counted and reported at the end of the window.
-func (l *Log) Observe(network, destination, rule string) {
-	key := network + "\x00" + destination + "\x00" + rule
+func (l *Log) observe(network, destination, rule string, allowed bool) {
+	key := network + "\x00" + destination + "\x00" + rule + "\x00" + strconv.FormatBool(allowed)
 	now := l.now()
 
 	l.mu.Lock()
@@ -90,7 +111,7 @@ func (l *Log) Observe(network, destination, rule string) {
 		}
 		l.seen[key] = &refusal{last: now}
 		l.mu.Unlock()
-		l.write(Entry{Time: now, Network: network, Destination: destination, Rule: rule, Attempts: 1})
+		l.write(Entry{Time: now, Network: network, Destination: destination, Rule: rule, Attempts: 1, Allowed: allowed})
 		return
 	}
 	seen.attempts++
@@ -103,7 +124,7 @@ func (l *Log) Observe(network, destination, rule string) {
 	attempts := seen.attempts
 	seen.last, seen.attempts = now, 0
 	l.mu.Unlock()
-	l.write(Entry{Time: now, Network: network, Destination: destination, Rule: rule, Attempts: attempts})
+	l.write(Entry{Time: now, Network: network, Destination: destination, Rule: rule, Attempts: attempts, Allowed: allowed})
 }
 
 func (l *Log) forgetOldestLocked() {
@@ -209,6 +230,7 @@ func splitLines(b []byte) [][]byte {
 // Summary is one destination and rule, with every attempt the record folded
 // into separate entries added back up.
 type Summary struct {
+	Allowed     bool      `json:"allowed"`
 	Network     string    `json:"network"`
 	Destination string    `json:"destination"`
 	Rule        string    `json:"rule"`
@@ -225,10 +247,10 @@ type Summary struct {
 func Fold(entries []Entry) []Summary {
 	rows := map[string]*Summary{}
 	for _, entry := range entries {
-		key := entry.Network + "\x00" + entry.Destination + "\x00" + entry.Rule
+		key := entry.Network + "\x00" + entry.Destination + "\x00" + entry.Rule + "\x00" + strconv.FormatBool(entry.Allowed)
 		row, ok := rows[key]
 		if !ok {
-			row = &Summary{Network: entry.Network, Destination: entry.Destination, Rule: entry.Rule, First: entry.Time}
+			row = &Summary{Allowed: entry.Allowed, Network: entry.Network, Destination: entry.Destination, Rule: entry.Rule, First: entry.Time}
 			rows[key] = row
 		}
 		row.Attempts += entry.Attempts

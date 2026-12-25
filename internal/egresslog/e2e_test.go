@@ -15,7 +15,7 @@ func TestAPolicyRefusalReachesTheRecord(t *testing.T) {
 	policy := &netguard.Policy{
 		Deny:        []netguard.Rule{{Net: netip.MustParsePrefix("10.1.2.3/32")}},
 		DenyDomains: []string{"ads.example.com"},
-		Refused:     log.Observe,
+		Refused:     log.Refused,
 	}
 	if policy.Allows("tcp", netip.MustParseAddrPort("10.1.2.3:22")) {
 		t.Fatal("the denied address was allowed")

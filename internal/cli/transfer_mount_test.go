@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/vm"
 	"github.com/arthurpanhku/Warden/internal/vmname"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 func TestWardenCLIRetainsRunningInstanceUntilTransferMountRestart(t *testing.T) {

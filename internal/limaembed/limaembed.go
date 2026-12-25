@@ -85,7 +85,8 @@ func Run(args []string) bool {
 	// is not the diagnostic bundle: that one redacts addresses because it is
 	// made to be shared, and a refusal without its destination is no
 	// evidence at all.
-	policy.Refused = egresslog.New(string(st)).Observe
+	record := egresslog.New(string(st))
+	policy.Refused, policy.Allowed = record.Refused, record.Allowed
 	usernet.Outbound = policy.Allows
 	if policy.DecidesNames() {
 		// Both resolvers the guest can reach: the gateway's, which every

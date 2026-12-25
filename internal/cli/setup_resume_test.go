@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/vm"
 	"github.com/arthurpanhku/Warden/internal/vm/vmtest"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 // Exercise the actual installer sent to bash, with downloads and privileged

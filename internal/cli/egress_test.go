@@ -28,7 +28,7 @@ func TestEgressReportsAnEmptyRecord(t *testing.T) {
 	if code := se.run("egress"); code != 0 {
 		t.Fatalf("exit %d: %s", code, se.out())
 	}
-	if !strings.Contains(se.stdout.String(), "refused nothing") {
+	if !strings.Contains(se.stdout.String(), "nothing on record") {
 		t.Fatalf("an empty record was not reported: %s", se.out())
 	}
 }
@@ -114,5 +114,34 @@ func TestEgressRejectsABadCommandLine(t *testing.T) {
 		if code := se.run(append([]string{"egress"}, args...)...); code != exitUsage {
 			t.Errorf("%v: exit %d, want %d\n%s", args, code, exitUsage, se.out())
 		}
+	}
+}
+
+// Where the environment went and where it was turned away are different
+// questions, and an audit reads them apart. Mixing them into one list would
+// bury a handful of refusals under everything the environment legitimately
+// reached.
+func TestEgressSeparatesAllowedFromRefused(t *testing.T) {
+	se := newStartEnv(t)
+	writeRefusals(t, string(se.state),
+		`{"time":"2026-12-25T09:00:00Z","network":"tcp","destination":"10.1.2.3:22","rule":"deny 10.1.2.3/32","attempts":5}`,
+		`{"time":"2026-12-25T09:01:00Z","network":"dns","destination":"api.anthropic.com","rule":"no allowed-domain list","attempts":42,"allowed":true}`,
+	)
+	if code := se.run("egress"); code != 0 {
+		t.Fatalf("exit %d: %s", code, se.out())
+	}
+	out := se.stdout.String()
+	refused, allowed := strings.Index(out, "Refused:"), strings.Index(out, "Allowed:")
+	if refused < 0 || allowed < 0 {
+		t.Fatalf("the two outcomes are not reported apart: %s", out)
+	}
+	if refused > allowed {
+		t.Fatalf("refusals should be reported first: %s", out)
+	}
+	if strings.Index(out, "10.1.2.3:22") > allowed {
+		t.Fatalf("a refusal was listed under the allowed destinations: %s", out)
+	}
+	if strings.Index(out, "api.anthropic.com") < allowed {
+		t.Fatalf("an allowed destination was listed under the refusals: %s", out)
 	}
 }

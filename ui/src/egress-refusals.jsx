@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ShieldX } from "lucide-react";
+import { ShieldCheck, ShieldX } from "lucide-react";
 import { api } from "./api";
 import { SafetyMessage } from "./safety-message";
 import "./egress-refusals.css";
@@ -22,37 +22,48 @@ export function EgressRefusals() {
   }
 
   const when = time => new Date(time).toLocaleString();
-  return <section className="egress-refusals" aria-label={tr("门禁拒绝记录")}>
-    <h4>{tr("门禁拒绝记录")}</h4>
-    <p>{tr("环境尝试访问但被拒绝的去向，以及拒绝它的那条规则。重试会被合并计数，不会把其他记录挤掉。")}</p>
+  const rows = report?.destinations ?? [];
+  const refused = rows.filter(row => !row.allowed);
+  const allowed = rows.filter(row => row.allowed);
+  const attempts = list => list.reduce((sum, row) => sum + row.attempts, 0);
+
+  // Where the environment went and where it was turned away are different
+  // questions. One list would bury a handful of refusals under everything it
+  // legitimately reached.
+  const table = (title, list) => list.length === 0 ? null : <>
+    <h5>{title}</h5>
+    <p>{tr("共 {0} 次，涉及 {1} 个去向。", attempts(list), list.length)}</p>
+    <table className="egress-refusals-table">
+      <thead><tr>
+        <th scope="col">{tr("去向")}</th>
+        <th scope="col">{tr("次数")}</th>
+        <th scope="col">{tr("最近一次")}</th>
+        <th scope="col">{tr("规则")}</th>
+      </tr></thead>
+      <tbody>
+        {list.map(row => <tr key={`${row.network} ${row.destination} ${row.rule}`}>
+          <td><span className="egress-network">{row.network}</span> {row.destination}</td>
+          <td className="egress-attempts">{row.attempts}</td>
+          <td>{when(row.last)}</td>
+          <td className="egress-rule">{row.allowed
+            ? <ShieldCheck size={14} aria-hidden="true" />
+            : <ShieldX size={14} aria-hidden="true" />} {row.rule}</td>
+        </tr>)}
+      </tbody>
+    </table>
+  </>;
+
+  return <section className="egress-refusals" aria-label={tr("门禁去向记录")}>
+    <h4>{tr("门禁去向记录")}</h4>
+    <p>{tr("环境去过哪里、被拦在哪里，以及放行或拒绝它的那条规则。重复的去向会被合并计数，不会把其他记录挤掉。")}</p>
     <div className="egress-refusals-actions">
-      <button disabled={busy} onClick={load}>{busy ? tr("读取中…") : tr("读取拒绝记录")}</button>
+      <button disabled={busy} onClick={load}>{busy ? tr("读取中…") : tr("读取去向记录")}</button>
     </div>
     {error && <p role="alert"><SafetyMessage message={error} /></p>}
     {report && <div aria-live="polite">
-      {report.destinations.length === 0
-        ? <p className="egress-refusals-empty">{tr("记录中没有被拒绝的去向。")}</p>
-        : <>
-          {/* One sentence, not three fragments: a translation has to be
-              free to put the numbers where its own grammar wants them. */}
-          <p>{tr("共拒绝 {0} 次，涉及 {1} 个去向。", report.attempts, report.destinations.length)}</p>
-          <table className="egress-refusals-table">
-            <thead><tr>
-              <th scope="col">{tr("去向")}</th>
-              <th scope="col">{tr("次数")}</th>
-              <th scope="col">{tr("最近一次")}</th>
-              <th scope="col">{tr("规则")}</th>
-            </tr></thead>
-            <tbody>
-              {report.destinations.map(row => <tr key={`${row.network} ${row.destination} ${row.rule}`}>
-                <td><span className="egress-network">{row.network}</span> {row.destination}</td>
-                <td className="egress-attempts">{row.attempts}</td>
-                <td>{when(row.last)}</td>
-                <td className="egress-rule"><ShieldX size={14} aria-hidden="true" /> {row.rule}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </>}
+      {rows.length === 0
+        ? <p className="egress-refusals-empty">{tr("记录中还没有去向。")}</p>
+        : <>{table(tr("已拒绝"), refused)}{table(tr("已放行"), allowed)}</>}
     </div>}
   </section>;
 }

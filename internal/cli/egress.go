@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"time"
 
 	"github.com/arthurpanhku/Warden/internal/egresslog"
@@ -81,26 +82,43 @@ func (e *app) egressTable(entries []egresslog.Entry, since time.Duration) int {
 	if since > 0 {
 		window = "in the last " + since.String()
 	}
-	if len(entries) == 0 {
-		fmt.Fprintf(w, "The gate refused nothing %s.\n", window)
+	folded := egresslog.Fold(entries)
+	var refused, allowed []egresslog.Summary
+	for _, row := range folded {
+		if row.Allowed {
+			allowed = append(allowed, row)
+		} else {
+			refused = append(refused, row)
+		}
+	}
+	if len(folded) == 0 {
+		fmt.Fprintf(w, "The gate has nothing on record %s.\n", window)
 		return 0
 	}
+	// Refusals first: what the gate stopped is what an audit opens with.
+	e.egressSection(w, "Refused", refused, window)
+	e.egressSection(w, "Allowed", allowed, window)
+	fmt.Fprintln(w, "Attempts are folded: a destination reached or refused many times is counted, not repeated.")
+	return 0
+}
 
-	folded := egresslog.Fold(entries)
-	total := egresslog.Attempts(folded)
-
-	fmt.Fprintf(w, "The gate refused %d attempt(s) to %d destination(s) %s.\n\n", total, len(folded), window)
+func (e *app) egressSection(w io.Writer, title string, rows []egresslog.Summary, window string) {
+	if len(rows) == 0 {
+		fmt.Fprintf(w, "%s: nothing %s.\n\n", title, window)
+		return
+	}
+	total := egresslog.Attempts(rows)
+	fmt.Fprintf(w, "%s: %d attempt(s) to %d destination(s) %s.\n\n", title, total, len(rows), window)
 	width := len("DESTINATION")
-	for _, row := range folded {
+	for _, row := range rows {
 		if n := len(row.Destination); n > width {
 			width = n
 		}
 	}
 	fmt.Fprintf(w, "%-8s %-*s %9s  %-19s %s\n", "NETWORK", width, "DESTINATION", "ATTEMPTS", "LAST", "RULE")
-	for _, row := range folded {
+	for _, row := range rows {
 		fmt.Fprintf(w, "%-8s %-*s %9d  %-19s %s\n", row.Network, width, row.Destination, row.Attempts,
 			row.Last.Local().Format("2006-01-02 15:04:05"), row.Rule)
 	}
-	fmt.Fprintln(w, "\nAttempts are folded: a program that retries a refused destination is counted, not repeated.")
-	return 0
+	fmt.Fprintln(w)
 }

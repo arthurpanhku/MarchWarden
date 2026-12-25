@@ -3751,14 +3751,16 @@
   "例如：美国出口节点": "For example: an exit node in the United States",
   "调试终端（root）": "Debug terminal (root)",
   "以 root 打开客机终端，用于排查环境本身": "Open a guest terminal as root, for looking at the environment itself",
-  "门禁拒绝记录": "Refusals by the gate",
-  "环境尝试访问但被拒绝的去向，以及拒绝它的那条规则。重试会被合并计数，不会把其他记录挤掉。": "Where the environment tried to go and was turned away, and the rule that turned it away. Retries are counted together, so they cannot push the other records out.",
   "读取中…": "Reading…",
-  "读取拒绝记录": "Read the refusals",
-  "记录中没有被拒绝的去向。": "The record holds no refused destination.",
-  "共拒绝 {0} 次，涉及 {1} 个去向。": "Refused {0} attempt(s) to {1} destination(s).",
   "去向": "Destination",
   "次数": "Attempts",
   "最近一次": "Last tried",
-  "规则": "Rule"
+  "规则": "Rule",
+  "共 {0} 次，涉及 {1} 个去向。": "{0} attempt(s) to {1} destination(s).",
+  "门禁去向记录": "Where the environment went",
+  "环境去过哪里、被拦在哪里，以及放行或拒绝它的那条规则。重复的去向会被合并计数，不会把其他记录挤掉。": "Where the environment reached and where it was turned away, and the rule that allowed or refused it. A destination seen again is counted rather than repeated, so it cannot push the other records out.",
+  "读取去向记录": "Read the record",
+  "记录中还没有去向。": "The record is still empty.",
+  "已拒绝": "Refused",
+  "已放行": "Allowed"
 }
