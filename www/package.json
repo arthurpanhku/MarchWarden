@@ -1,7 +1,7 @@
 {
   "name": "warden-website",
   "type": "module",
-  "version": "0.2.8",
+  "version": "0.3.0",
   "private": true,
   "description": "MarchWarden project website and macOS, Windows and Linux downloads",
   "license": "MIT",

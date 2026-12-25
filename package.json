@@ -1,6 +1,6 @@
 {
   "name": "marchwarden",
-  "version": "0.2.8",
+  "version": "0.3.0",
   "description": "Install Marchwarden and run its isolated Claude Code from your terminal",
   "license": "MIT",
   "repository": "github:arthurpanhku/MarchWarden",
