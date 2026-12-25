@@ -35,10 +35,10 @@ export function EgressRefusals() {
     <p>{tr("共 {0} 次，涉及 {1} 个去向。", attempts(list), list.length)}</p>
     <table className="egress-refusals-table">
       <thead><tr>
-        <th scope="col">{tr("去向")}</th>
-        <th scope="col">{tr("次数")}</th>
-        <th scope="col">{tr("最近一次")}</th>
-        <th scope="col">{tr("规则")}</th>
+        <th scope="col" className="egress-destination">{tr("去向")}</th>
+        <th scope="col" className="egress-attempts">{tr("次数")}</th>
+        <th scope="col" className="egress-when">{tr("最近一次")}</th>
+        <th scope="col" className="egress-rule">{tr("规则")}</th>
       </tr></thead>
       <tbody>
         {list.map(row => <tr key={`${row.network} ${row.destination} ${row.rule}`}>
@@ -53,8 +53,9 @@ export function EgressRefusals() {
     </table>
   </>;
 
+  // The page header above already names this panel; repeating the name here
+  // just pushes the content down and reads as two headings for one thing.
   return <section className="egress-refusals" aria-label={tr("门禁去向记录")}>
-    <h4>{tr("门禁去向记录")}</h4>
     <p>{tr("环境去过哪里、被拦在哪里，以及放行或拒绝它的那条规则。重复的去向会被合并计数，不会把其他记录挤掉。")}</p>
     <div className="egress-refusals-actions">
       <button disabled={busy} onClick={load}>{busy ? tr("读取中…") : tr("读取去向记录")}</button>

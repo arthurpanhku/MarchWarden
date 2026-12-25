@@ -9,8 +9,14 @@
    bound on its length. A count or a time broken across lines is worse than
    a scrollbar: 4313 wrapped after three digits reads as 431. */
 .egress-refusals-table .egress-destination { overflow-wrap: anywhere; }
+/* On the header row too: a th left to wrap broke 次数 into two lines above a
+   column of numbers that do not wrap, which is how it shipped. */
+.egress-refusals-table th.egress-attempts,
+.egress-refusals-table th.egress-when,
+.egress-refusals-table th.egress-rule { white-space: nowrap; }
 .egress-refusals-table .egress-attempts,
 .egress-refusals-table .egress-when { white-space: nowrap; width: 1%; }
+.egress-refusals-table th.egress-attempts { text-align: end; padding-inline-end: 1rem; }
 .egress-refusals-table .egress-attempts { font-variant-numeric: tabular-nums; text-align: end; padding-inline-end: 1rem; }
 .egress-refusals-table .egress-rule { white-space: nowrap; }
 .egress-network { color: var(--muted); font-size: .8571rem; text-transform: uppercase; }
