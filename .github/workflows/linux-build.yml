@@ -167,13 +167,19 @@ jobs:
       # <version>/linux/ and the publish job, which reads the files directly,
       # cannot find them. The macOS jobs already stage this way.
       - name: Collect the release files at the artifact root
-        if: ${{ inputs.release }}
         run: |
           version=$(cat VERSION)
           release="_output/releases/$version/linux"
           mkdir -p _output/ci-linux-release
           cp "$release"/Warden-"$version"-linux-amd64.deb "$release"/SHA256SUMS \
-            "$release"/mihomo-*-source.tar.gz "$release"/build-metadata.json _output/ci-linux-release/
+            "$release"/mihomo-*-source.tar.gz _output/ci-linux-release/
+          # Only a release run records the build identity. A development run
+          # uploads the same package without it, as it did before the files
+          # were staged here. SHA256SUMS covers the package and the core
+          # source, so the check below holds either way.
+          if [ -f "$release/build-metadata.json" ]; then
+            cp "$release/build-metadata.json" _output/ci-linux-release/
+          fi
           (cd _output/ci-linux-release && sha256sum --check SHA256SUMS)
       - name: Upload verified package and corresponding source
         uses: actions/upload-artifact@v4
