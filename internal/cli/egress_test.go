@@ -123,6 +123,11 @@ func TestEgressRejectsABadCommandLine(t *testing.T) {
 // reached.
 func TestEgressSeparatesAllowedFromRefused(t *testing.T) {
 	se := newStartEnv(t)
+	// The destinations are kept only when the policy asks, so this test has
+	// to ask before it can check how they are reported.
+	if err := os.WriteFile(se.state.Path("network"), []byte("record destinations\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	writeRefusals(t, string(se.state),
 		`{"time":"2026-12-25T09:00:00Z","network":"tcp","destination":"10.1.2.3:22","rule":"deny 10.1.2.3/32","attempts":5}`,
 		`{"time":"2026-12-25T09:01:00Z","network":"dns","destination":"api.anthropic.com","rule":"no allowed-domain list","attempts":42,"allowed":true}`,
@@ -143,5 +148,40 @@ func TestEgressSeparatesAllowedFromRefused(t *testing.T) {
 	}
 	if strings.Index(out, "api.anthropic.com") < allowed {
 		t.Fatalf("an allowed destination was listed under the refusals: %s", out)
+	}
+}
+
+// An empty list of allowed destinations means the environment reached
+// nothing only when the record is being kept. Reporting the two alike would
+// let "nobody was writing it down" pass for "it went nowhere".
+func TestEgressSaysWhenDestinationsAreNotRecorded(t *testing.T) {
+	se := newStartEnv(t)
+	writeRefusals(t, string(se.state),
+		`{"time":"2026-12-25T09:00:00Z","network":"tcp","destination":"10.1.2.3:22","rule":"deny 10.1.2.3/32","attempts":5}`,
+	)
+	se.run("egress")
+	out := se.stdout.String()
+	if !strings.Contains(out, "not recorded") || !strings.Contains(out, "record destinations") {
+		t.Fatalf("an unrecorded state was reported as an empty one: %s", out)
+	}
+}
+
+// With the policy asking for it, the destinations are reported as
+// themselves rather than as a note about the switch.
+func TestEgressListsDestinationsOnceRecordingIsOn(t *testing.T) {
+	se := newStartEnv(t)
+	if err := os.WriteFile(se.state.Path("network"), []byte("record destinations\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	writeRefusals(t, string(se.state),
+		`{"time":"2026-12-25T09:01:00Z","network":"dns","destination":"api.anthropic.com","rule":"no allowed-domain list","attempts":42,"allowed":true}`,
+	)
+	se.run("egress")
+	out := se.stdout.String()
+	if strings.Contains(out, "not recorded") {
+		t.Fatalf("the switch is on but the report still says otherwise: %s", out)
+	}
+	if !strings.Contains(out, "api.anthropic.com") {
+		t.Fatalf("the destination was not listed: %s", out)
 	}
 }

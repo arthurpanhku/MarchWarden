@@ -211,3 +211,34 @@ func TestAPolicyThatOnlyRefusesNamesStillDecidesNames(t *testing.T) {
 		}
 	}
 }
+
+// Where the environment went is kept only when the policy file asks. The
+// refusals are not gated: they are the gate's own evidence, they are few,
+// and they are not a list of everywhere the environment has been.
+func TestRecordingDestinationsIsOffUnlessAsked(t *testing.T) {
+	for body, want := range map[string]bool{
+		"":                      false,
+		"allow 10.0.0.0/8\n":    false,
+		"deny 10.1.2.3\n":       false,
+		"record destinations\n": true,
+		"allow 10.0.0.0/8\nrecord destinations\n": true,
+	} {
+		dir := t.TempDir()
+		write(t, dir, body)
+		if got := load(t, dir).RecordDestinations; got != want {
+			t.Errorf("%q: RecordDestinations = %v, want %v", body, got, want)
+		}
+	}
+}
+
+// An unknown value after `record` is refused rather than read as one of the
+// things it might have meant.
+func TestRecordRefusesAnUnknownValue(t *testing.T) {
+	for _, line := range []string{"record", "record everything", "record Destinations", "record destinations extra"} {
+		dir := t.TempDir()
+		write(t, dir, line+"\n")
+		if _, err := Load(dir); err == nil {
+			t.Errorf("%q was accepted", line)
+		}
+	}
+}

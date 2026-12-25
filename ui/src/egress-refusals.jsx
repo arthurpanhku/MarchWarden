@@ -63,7 +63,15 @@ export function EgressRefusals() {
     {report && <div aria-live="polite">
       {rows.length === 0
         ? <p className="egress-refusals-empty">{tr("记录中还没有去向。")}</p>
-        : <>{table(tr("已拒绝"), refused)}{table(tr("已放行"), allowed)}</>}
+        : table(tr("已拒绝"), refused)}
+      {/* An empty list means the environment reached nothing only when the
+          record is being kept. Without this note the two read alike, and
+          "nobody was writing it down" would pass for "it went nowhere". */}
+      {report.recordingAllowed
+        ? table(tr("已放行"), allowed)
+        : <p className="egress-refusals-empty">
+            {tr("放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。")}
+          </p>}
     </div>}
   </section>;
 }

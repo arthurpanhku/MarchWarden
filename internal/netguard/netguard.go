@@ -54,6 +54,12 @@ type Policy struct {
 	// called from the path that decides each connection, so it must not
 	// block; the caller is expected to coalesce and bound what it keeps.
 	Refused func(network, destination, rule string)
+	// RecordDestinations turns on the record of where the environment went,
+	// as opposed to where it was turned away. It is off unless the policy
+	// file asks for it: refusals are the gate's own evidence and are few,
+	// while the destinations reached are a list of everywhere the
+	// environment has been, which is the operator's to ask for.
+	RecordDestinations bool
 	// Allowed, when set, is told about every destination this policy lets
 	// through, with the rule that let it through. It runs on the path that
 	// decides every connection the environment makes, not only the rare
@@ -90,7 +96,7 @@ func Load(stateDir string) (*Policy, error) {
 			continue
 		}
 		if len(fields) != 2 {
-			return nil, fmt.Errorf("%s/%s, line %d: want 'allow <address>', 'deny <address>', 'domain <name>' or 'deny-domain <name>'", stateDir, FileName, n)
+			return nil, fmt.Errorf("%s/%s, line %d: want 'allow <address>', 'deny <address>', 'domain <name>', 'deny-domain <name>' or 'record destinations'", stateDir, FileName, n)
 		}
 		switch fields[0] {
 		case "allow", "deny":
@@ -103,6 +109,11 @@ func Load(stateDir string) (*Policy, error) {
 			} else {
 				p.Allow = append(p.Allow, rules...)
 			}
+		case "record":
+			if fields[1] != "destinations" {
+				return nil, fmt.Errorf("%s/%s, line %d: unknown %q (record destinations)", stateDir, FileName, n, fields[1])
+			}
+			p.RecordDestinations = true
 		case "domain", "deny-domain":
 			d := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(fields[1], "*."), "."))
 			if d == "" || strings.ContainsAny(d, "/:*") {
@@ -114,7 +125,7 @@ func Load(stateDir string) (*Policy, error) {
 				p.Domains = append(p.Domains, d)
 			}
 		default:
-			return nil, fmt.Errorf("%s/%s, line %d: unknown %q (allow, deny, domain, deny-domain)", stateDir, FileName, n, fields[0])
+			return nil, fmt.Errorf("%s/%s, line %d: unknown %q (allow, deny, domain, deny-domain, record)", stateDir, FileName, n, fields[0])
 		}
 	}
 	return p, sc.Err()

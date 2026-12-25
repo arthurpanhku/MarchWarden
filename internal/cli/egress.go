@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/arthurpanhku/Warden/internal/egresslog"
+	"github.com/arthurpanhku/Warden/internal/netguard"
 )
 
 // egressCmd shows what the network gate refused. The gate's own report says
@@ -93,11 +94,23 @@ func (e *app) egressTable(entries []egresslog.Entry, since time.Duration) int {
 	}
 	if len(folded) == 0 {
 		fmt.Fprintf(w, "The gate has nothing on record %s.\n", window)
+		if recording, err := netguard.Load(string(e.state)); err == nil && !recording.RecordDestinations {
+			fmt.Fprintf(w, "Where it went is not recorded. Add `record destinations` to %s to keep that too.\n",
+				e.state.Path(netguard.FileName))
+		}
 		return 0
 	}
 	// Refusals first: what the gate stopped is what an audit opens with.
 	e.egressSection(w, "Refused", refused, window)
-	e.egressSection(w, "Allowed", allowed, window)
+	// An empty list of destinations means nothing was reached only when the
+	// record is being kept. Saying so is the difference between "it went
+	// nowhere" and "nobody was writing it down".
+	if recording, err := netguard.Load(string(e.state)); err == nil && !recording.RecordDestinations {
+		fmt.Fprintf(w, "Allowed: not recorded. Add `record destinations` to %s to keep where the environment went.\n\n",
+			e.state.Path(netguard.FileName))
+	} else {
+		e.egressSection(w, "Allowed", allowed, window)
+	}
 	fmt.Fprintln(w, "Attempts are folded: a destination reached or refused many times is counted, not repeated.")
 	return 0
 }

@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/arthurpanhku/Warden/internal/egresslog"
+	"github.com/arthurpanhku/Warden/internal/netguard"
 )
 
 // egressRefusals serves what the network gate turned away. The safety report
@@ -24,8 +25,16 @@ func (s *Server) egressRefusals(w http.ResponseWriter, r *http.Request) {
 	if folded == nil {
 		folded = []egresslog.Summary{}
 	}
+	// Whether the destinations are being kept at all. Without it an empty
+	// list reads as "the environment reached nothing", which is a different
+	// and much stronger claim than "nobody was writing it down".
+	recording := false
+	if policy, err := netguard.Load(s.profile); err == nil {
+		recording = policy.RecordDestinations
+	}
 	jsonReply(w, map[string]any{
-		"destinations": folded,
-		"attempts":     egresslog.Attempts(folded),
+		"destinations":     folded,
+		"attempts":         egresslog.Attempts(folded),
+		"recordingAllowed": recording,
 	})
 }
