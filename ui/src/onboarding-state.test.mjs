@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { needsEnvironmentRestart, needsProxySetup } from "./onboarding-state.mjs";
+import { needsEnvironmentRestart, needsProxySetup, proxyHintApplies } from "./onboarding-state.mjs";
 
 test("only an applied MarchWarden node completes setup", () => {
   assert.equal(needsProxySetup({}, {}, {}), true);
@@ -58,5 +58,14 @@ test("running VM, old endpoint and restore file cannot bypass node setup", () =>
       needsProxySetup({ proxy_url: "socks5://127.0.0.1:17896" }, status, {}),
       true,
     );
+  }
+});
+
+test("direct egress silences the node hints rather than asking for a node", () => {
+  // The footer used to tell a reader on direct egress to import a node,
+  // two paragraphs under the page's own line saying none is needed.
+  assert.equal(proxyHintApplies({ egress_mode: "direct" }), false);
+  for (const settings of [undefined, null, {}, { egress_mode: "proxy" }]) {
+    assert.equal(proxyHintApplies(settings), true);
   }
 });

@@ -16,7 +16,7 @@ import { DiagnosticSettings } from "./diagnostics.jsx";
 import { InitializationDetails } from "./initialization-checks";
 import { Modal } from "./modal";
 import { SafetyMessage } from "./safety-message";
-import { needsEnvironmentRestart, needsProxySetup } from "./onboarding-state.mjs";
+import { needsEnvironmentRestart, needsProxySetup, proxyHintApplies } from "./onboarding-state.mjs";
 import { beginInstall, formatSpeed, mirrorNames } from "./debian-mirrors.mjs";
 import { networkState } from "./safety-state.mjs";
 import { useSSHNavigation } from "./remote-hosts";
@@ -290,6 +290,7 @@ function Initialization({ initial, onComplete }) {
   const proxyReadyToInstall = !busy && !proxyDirty && !dnsDirty && !needsProxySetup(settings, status, proxy) && !connectionError;
   const proxyFooterHint = (() => {
     if (proxyReadyToInstall) return { ready: true, text: tr("代理已就绪") };
+    if (!proxyHintApplies(settings)) return dnsDirty ? { ready: false, text: tr("有尚未保存的修改") } : null;
     if (proxySetupState?.sourceDirty) return { ready: false, text: tr("完成或取消当前来源编辑后即可安装") };
     if (proxySetupState?.blockReason === "need-more-nodes" || proxySetupState?.blockReason === "incomplete-route") {
       return { ready: false, text: proxySetupState.chainMode ? tr("请先补齐中转与出口节点，并点击「应用代理」") : tr("请选择节点并点击「应用代理」，即可开始安装") };

@@ -64,3 +64,25 @@ func TestClaudeCloseOnDisconnectOption(t *testing.T) {
 		t.Fatal("overview does not document the option")
 	}
 }
+
+// A subcommand lives in two places: the inner CLI dispatches it, and
+// wardencmd.IsCommand decides that the word is a command at all. Registering
+// only the first leaves the command in the binary and its usage line in the
+// help, yet `warden egress` is read as an account name and answers that the
+// account cannot be found. The inner registration and its tests all passed
+// while the command was unreachable, so pin the reachable end here.
+func TestDiagnosticCommandsAreNotReadAsAccountNames(t *testing.T) {
+	for _, name := range []string{"egress"} {
+		args, named, err := wardenArgs([]string{name})
+		if err != nil {
+			t.Errorf("warden %s: %v", name, err)
+			continue
+		}
+		if named {
+			t.Errorf("warden %s was read as an account name", name)
+		}
+		if len(args) == 0 || args[0] != name {
+			t.Errorf("warden %s: got args %q", name, args)
+		}
+	}
+}
