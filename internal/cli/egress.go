@@ -1,3 +1,5 @@
+//go:build !warden_cloud
+
 package cli
 
 import (
