@@ -27,7 +27,7 @@ keywords: 设置 账户 保险箱 记住登录 Touch ID 主题 外观 字体 无
 | 环境与恢复 | Mac 上的 Agent 防休眠、存储、资源、组件工具版本、只读盘点、缓存清理与恢复、配置恢复、诊断 | [Agent 防休眠](#agent-工作时保持唤醒)即时生效，其他项见[维护说明](maintenance.md) |
 | 关于 | 软件版本、构建提交、手动检测源码与发行版更新 | 点击“检测更新”后显示结果，包含预发行版 |
 
-Claude Code 的多账号登录、备注、额度查询和调度在侧栏“Claude 账号管理”中操作，详见[多账号与额度](accounts.md)。分配选项影响新建 Claude 终端。
+Claude Code 的多账号登录、备注、额度查询和调度在侧栏“账号管理”中操作，详见[多账号与额度](accounts.md)。分配选项影响新建 Claude 终端。
 
 <figure class="guide-shot">
   <a href="../../www/public/docs/screenshots/account-settings.jpg" target="_blank" rel="noopener" aria-label="查看原图：账户资料与用量统计"><img src="../../www/public/docs/screenshots/account-settings.jpg" alt="账户资料与用量统计" width="1280" height="882" loading="lazy" decoding="async" /></a>

@@ -1696,6 +1696,12 @@ svg {
   color: var(--muted);
   transition: color var(--duration-fast) var(--ease-out);
 }
+.sidebar-link > .sidebar-link-mark {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
 .sidebar-link:hover:not(:disabled) > svg {
   color: var(--strong);
 }

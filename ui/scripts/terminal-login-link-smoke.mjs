@@ -136,10 +136,10 @@ for (const kind of ["shell", "claude"]) {
     await returned();
     await open("later");
     const nav = page.getByRole("navigation", { name: "主导航" });
-    await nav.getByRole("button", { name: "Claude 账号管理", exact: true }).click();
+    await nav.getByRole("button", { name: "账号管理", exact: true }).click();
     state.terminals[0].login_return = "later";
     await page.waitForResponse(r => new URL(r.url()).pathname === "/api/terminals");
-    await page.getByRole("main", { name: "Claude 账号管理", exact: true }).waitFor();
+    await page.getByRole("main", { name: "账号管理", exact: true }).waitFor();
     assert.deepEqual(errors, []);
     console.log(kind, "returned with keyboard focus and respected navigation");
   } catch (error) {

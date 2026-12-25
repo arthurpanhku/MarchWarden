@@ -30,7 +30,7 @@ try {
   });
   const open = async () => {
     await page.reload();
-    await page.getByRole("button", { name: "Claude 账号管理", exact: true }).click();
+    await page.getByRole("button", { name: "账号管理", exact: true }).click();
   };
   const dialog = page.getByRole("dialog", { name: "更换绑定账号" });
   const card = page.getByRole("article", { name: "#02 Work" });

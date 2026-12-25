@@ -134,7 +134,7 @@ try {
   assert.equal(await flatActions.getByRole("button", { name: "重命名", exact: true }).count(), 0);
 
   // The existing account card reopens its own Desktop after removal.
-  const manage = page.getByRole("navigation", {name:"主导航"}).getByRole("button", { name: "Claude 账号管理", exact: true });
+  const manage = page.getByRole("navigation", {name:"主导航"}).getByRole("button", { name: "账号管理", exact: true });
   await manage.click();
   await page.getByRole("button", { name: "打开 Desktop", exact: true }).click();
   await page.locator(".account-desktop-list").waitFor();

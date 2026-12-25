@@ -30,10 +30,10 @@ const now = Math.floor(Date.now() / 1000);
 const usageStamp = row => row.locator(".claude-quota-age time");
 const usageStatus = (row, text) => row.getByTitle(new RegExp("^" + text));
 const openAccounts = async () => {
-  await page.getByRole("button", { name: "Claude 账号管理", exact: true }).click();
-  await page.getByRole("main", { name: "Claude 账号管理", exact: true }).waitFor();
+  await page.getByRole("button", { name: "账号管理", exact: true }).click();
+  await page.getByRole("main", { name: "账号管理", exact: true }).waitFor();
   assert.ok(await page.getByRole("navigation", { name: "主导航" }).isVisible());
-  assert.equal(await page.getByRole("dialog", { name: "Claude 账号管理", exact: true }).count(), 0);
+  assert.equal(await page.getByRole("dialog", { name: "账号管理", exact: true }).count(), 0);
 };
 
 async function checkLongAccountList() {
@@ -47,11 +47,11 @@ async function checkLongAccountList() {
     });
   }
   await openAccounts();
-  const list = page.getByRole("region", { name: "账号列表", exact: true });
+  const list = page.getByRole("region", { name: "Claude 账号列表", exact: true });
   const last = profileCard("测试账号 " + total);
   await last.waitFor({ state: "attached" });
   assert.equal(await list.getByRole("article").count(), total);
-  const header = page.getByRole("heading", { name: "Claude 账号管理", exact: true });
+  const header = page.getByRole("heading", { name: "账号管理", exact: true });
   const add = page.getByRole("button", { name: "添加账号", exact: true });
   const headerY = (await header.boundingBox()).y;
   const addY = (await add.boundingBox()).y;
@@ -206,7 +206,7 @@ async function checkUsagePanel() {
   await row.getByText("23%", { exact: true }).waitFor();
   await row.getByText("历史读数", { exact: true }).waitFor();
   await page.setViewportSize({ width: 375, height: 700 });
-  const list = page.getByRole("region", { name: "账号列表", exact: true });
+  const list = page.getByRole("region", { name: "Claude 账号列表", exact: true });
   assert.ok(await list.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), "window history fits the narrow account list");
   await page.setViewportSize({ width: 1280, height: 850 });
   assert.equal(waves(), before + 1, "polling the completed query does not start another query");
@@ -465,7 +465,7 @@ try {
   }, clawd), "the detected account renders the same Clawd artwork as managed accounts");
   await detectedA.getByRole("checkbox", {checked:false}).waitFor();
   await page.setViewportSize({ width: 375, height: 700 });
-  const panelList = page.getByRole("region", { name: "账号列表", exact: true });
+  const panelList = page.getByRole("region", { name: "Claude 账号列表", exact: true });
   assert.ok(await panelList.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), "detected identities fit on a narrow screen");
   await page.setViewportSize({ width: 1280, height: 850 });
   assert.equal(profiles.length, 2, "the verified identity is archived once");

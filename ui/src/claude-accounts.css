@@ -661,3 +661,63 @@
 .claude-rebind dd { margin: 0; font-weight: 600; }
 .claude-rebind small { display: block; font-weight: 400; }
 .claude-rebind .claude-profile-plan { margin-inline-start: 6px; }
+
+/* Sign-ins the agents make themselves, saved and swapped as whole file sets. */
+.agent-accounts {
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.agent-provider {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.agent-provider-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.agent-provider-head strong { font-size: 0.95rem; }
+.agent-provider-head .quiet-button { margin-inline-start: auto; }
+.agent-provider-state { color: var(--muted); font-size: 0.85rem; }
+.agent-account-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.agent-account-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: var(--surface-2, transparent);
+}
+.agent-account-list li.active { background: var(--selected); }
+.agent-account-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agent-account-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.agent-account-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
