@@ -3,7 +3,7 @@
   "version": "0.2.8",
   "description": "Install Marchwarden and run its isolated Claude Code from your terminal",
   "license": "MIT",
-  "repository": "github:arthurpanhku/Warden",
+  "repository": "github:arthurpanhku/MarchWarden",
   "homepage": "https://arthurpanhku.me/Warden/",
   "engines": {
     "node": ">=20"

@@ -93,9 +93,9 @@ test("PhoneHistoryStore persists public visits, searches, deletes and clears ran
   const profile = "a".repeat(64);
 
   await store.record(profile, "http://127.0.0.1:3000/private", "Private");
-  await store.record(profile, "https://github.com/arthurpanhku/Warden", "Warden");
+  await store.record(profile, "https://github.com/arthurpanhku/MarchWarden", "Warden");
   clock += 1000;
-  await store.record(profile, "https://github.com/arthurpanhku/Warden", "Marchwarden Repo");
+  await store.record(profile, "https://github.com/arthurpanhku/MarchWarden", "Marchwarden Repo");
   clock += 2 * 60 * 60 * 1000;
   await store.record(profile, "https://www.youtube.com/watch?v=abc", "Live Stream");
 
@@ -110,9 +110,9 @@ test("PhoneHistoryStore persists public visits, searches, deletes and clears ran
 
   await store.request(profile, { mode: "clear", range: "hour" });
   const afterHour = await store.request(profile, { mode: "list" });
-  assert.deepEqual(afterHour.items.map(i => i.url), ["https://github.com/arthurpanhku/Warden"]);
+  assert.deepEqual(afterHour.items.map(i => i.url), ["https://github.com/arthurpanhku/MarchWarden"]);
 
-  await store.request(profile, { mode: "delete", url: "https://github.com/arthurpanhku/Warden" });
+  await store.request(profile, { mode: "delete", url: "https://github.com/arthurpanhku/MarchWarden" });
   const afterDelete = await store.request(profile, { mode: "list" });
   assert.equal(afterDelete.items.length, 0);
 });

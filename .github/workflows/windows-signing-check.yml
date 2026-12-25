@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.repository == 'arthurpanhku/Warden' && github.ref == 'refs/heads/main'
+    if: github.repository == 'arthurpanhku/MarchWarden' && github.ref == 'refs/heads/main'
     runs-on: windows-2025
     environment: warden-release
     timeout-minutes: 20

@@ -1,6 +1,6 @@
 # Marchwarden 文档入口
 
-Marchwarden 为 Claude 及相关程序提供轻量化的本地 Debian 13 隔离环境，并通过开放插件市场（**插件 = MCP + 扩展**）让 Claude 安全、受控地调用本机能力、定制工作台页面。首次使用 Marchwarden，从安装与代理配置开始；已有环境遇到问题时，直接查故障恢复。公开安装包与版本验收范围见 [GitHub Releases](https://github.com/arthurpanhku/Warden/releases)，产品介绍见[项目主页](https://arthurpanhku.me/Warden/)。
+Marchwarden 为 Claude 及相关程序提供轻量化的本地 Debian 13 隔离环境，并通过开放插件市场（**插件 = MCP + 扩展**）让 Claude 安全、受控地调用本机能力、定制工作台页面。首次使用 Marchwarden，从安装与代理配置开始；已有环境遇到问题时，直接查故障恢复。公开安装包与版本验收范围见 [GitHub Releases](https://github.com/arthurpanhku/MarchWarden/releases)，产品介绍见[项目主页](https://arthurpanhku.me/Warden/)。
 
 ## 使用与反馈
 

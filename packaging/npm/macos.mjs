@@ -113,7 +113,7 @@ export async function installRelease(plan, currentCLI) {
   const arch = process.arch === 'arm64' ? 'arm64' : process.arch === 'x64' ? 'amd64' : '';
   const asset = `Warden-${version}-macos-${arch}.dmg`;
   if (currentCLI || !arch || plan.unsigned || plan.release !== 'v' + version || plan.platform !== 'darwin-' + arch ||
-      plan.asset !== asset || plan.url !== `https://github.com/arthurpanhku/Warden/releases/download/${plan.release}/${asset}` ||
+      plan.asset !== asset || plan.url !== `https://github.com/arthurpanhku/MarchWarden/releases/download/${plan.release}/${asset}` ||
       typeof plan.path !== 'string' || !isAbsolute(plan.path) || basename(plan.path) !== asset ||
       !/^[a-f0-9]{64}$/.test(plan.sha256)) throw new Error('Invalid official macOS release or existing installation.');
   const file = await lstat(plan.path);

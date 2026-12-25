@@ -7,7 +7,7 @@ Marchwarden 采用与开放插件市场解耦的协作方式：
 
 ## 提交方案并等待审核
 
-在[新建 Issue 页面](https://github.com/arthurpanhku/Warden/issues/new/choose)选择“方案贡献（Contribution）”。说明要解决的问题、基于的版本或提交、适用系统、解决思路、验证结果和影响范围。有代码时附上 Fork 分支、具体提交、diff 或补丁；尚未验证的部分请明确注明。
+在[新建 Issue 页面](https://github.com/arthurpanhku/MarchWarden/issues/new/choose)选择“方案贡献（Contribution）”。说明要解决的问题、基于的版本或提交、适用系统、解决思路、验证结果和影响范围。有代码时附上 Fork 分支、具体提交、diff 或补丁；尚未验证的部分请明确注明。
 
 只有问题描述时使用“问题反馈”；尚无具体方案的功能需求使用“功能建议”。提交前先搜索已有 Issue，已有相关讨论时在贡献 Issue 中关联它。
 
@@ -27,7 +27,7 @@ Issue 按涉及的主机系统带有三个标签：`macOS 主机`、`Windows 主
 
 添加 `accepted` 标签会触发 **Invite approved contributors** 工作流，向该 Issue 的作者发送协作者邀请，并在 Issue 中说明后续步骤。已有写权限的协作者可直接提交 PR；待接受的邀请会被复用。
 
-贡献者需要通过 GitHub 通知或[仓库邀请页面](https://github.com/arthurpanhku/Warden/invitations)接受邀请。邀请过期或流程失败时，请在原 Issue 中联系维护者处理。
+贡献者需要通过 GitHub 通知或[仓库邀请页面](https://github.com/arthurpanhku/MarchWarden/invitations)接受邀请。邀请过期或流程失败时，请在原 Issue 中联系维护者处理。
 
 协作者拥有整个仓库的写权限，该权限不限于这一条 Issue。`main` 受分支保护，协作者通过独立分支和 PR 交付变更，由代码所有者 `@arthurpanhku` 审核后合入；新增提交后需要重新审核。关闭 Issue 或移除 `accepted` 标签不会自动取消邀请或撤销已有权限；权限调整由仓库管理员在仓库设置中处理。
 
@@ -150,7 +150,7 @@ bash scripts/build-app.sh
 
 ## 维护者：配置自动邀请
 
-自动邀请使用 `contribution-invites` Environment 中的 Secret `CONTRIBUTION_INVITE_TOKEN`。使用只授权 `arthurpanhku/Warden` 的 fine-grained personal access token，并授予仓库权限 **Administration: Read and write**；其余权限保持最小范围。令牌应设置有效期，并在到期前更新。
+自动邀请使用 `contribution-invites` Environment 中的 Secret `CONTRIBUTION_INVITE_TOKEN`。使用只授权 `arthurpanhku/MarchWarden` 的 fine-grained personal access token，并授予仓库权限 **Administration: Read and write**；其余权限保持最小范围。令牌应设置有效期，并在到期前更新。
 
 在仓库 **Settings → Environments → contribution-invites** 中，只允许 `main` 分支部署，并将该令牌保存为 Environment Secret。邀请令牌不得放进普通仓库 Secret，否则具有写权限的协作者可以在其他分支的工作流中使用它。GitHub Actions 自带的 `GITHUB_TOKEN` 用于检查审核者权限和写入提醒，无法单独完成协作者邀请。
 

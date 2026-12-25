@@ -22,7 +22,7 @@ assert.ok(menu, 'README language navigation is missing');
 assert.ok(/(^|[\s·|>])English([\s·|<]|$)/.test(menu), 'README navigation does not name English as its own language');
 
 const site = (process.env.SITE_URL || 'https://arthurpanhku.me').replace(/\/$/, '');
-const base = process.env.SITE_BASE || '/Warden/';
+const base = process.env.SITE_BASE || '/MarchWarden/';
 const dist = path.join(root, 'www/dist');
 const measurementId = process.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
 const routeFor = code => `${base}${code === defaultCode ? '' : `${code}/`}`;

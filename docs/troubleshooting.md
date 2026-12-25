@@ -226,6 +226,6 @@ Marchwarden 不自动读取主机上的 Claude 登录。请在 Marchwarden 终�
 
 ## 提交问题时提供什么
 
-在 [GitHub Issues](https://github.com/arthurpanhku/Warden/issues) 提供 Marchwarden 版本、操作系统版本、处理器架构、操作步骤、期望结果、实际错误及发生阶段。可以附裁剪后的状态截图或经过检查的诊断包。
+在 [GitHub Issues](https://github.com/arthurpanhku/MarchWarden/issues) 提供 Marchwarden 版本、操作系统版本、处理器架构、操作步骤、期望结果、实际错误及发生阶段。可以附裁剪后的状态截图或经过检查的诊断包。
 
 不要上传整个 `~/.warden/`、完整代理配置、订阅链接、账户令牌、授权 URL、项目内容或未检查的诊断输出。网络报告可能包含出口 IP，截图也可能包含项目路径，分享前请按需要遮盖。涉及凭据泄露或隔离绕过的问题，请先使用仓库提供的私密安全报告入口。

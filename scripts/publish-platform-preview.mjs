@@ -6,7 +6,7 @@ import { appendFileSync, copyFileSync, lstatSync, mkdirSync, readFileSync, write
 import { join } from 'node:path';
 import { isMainModule } from './is-main-module.mjs';
 
-const repo = 'arthurpanhku/Warden';
+const repo = 'arthurpanhku/MarchWarden';
 const gh = args => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const api = (path, args = []) => JSON.parse(gh(['api', `repos/${repo}/${path}`, ...args]));
 

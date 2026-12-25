@@ -14,7 +14,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { parseArgs } from 'node:util';
 
-const repository = 'arthurpanhku/Warden';
+const repository = 'arthurpanhku/MarchWarden';
 const repoURL = `https://github.com/${repository}`;
 const apiURL = `https://api.github.com/repos/${repository}/releases`;
 const sourceArchive = name => /^mihomo-v[\d.]+-source\.tar\.gz$/.test(name) ||
@@ -37,7 +37,7 @@ export async function request(url, timeout = 180_000, { fetchImpl = fetch, token
   const options = { headers, signal: AbortSignal.timeout(timeout) };
   let response = await fetchImpl(url, options);
   if (metadata && response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0') {
-    const tag = target.pathname.match(/^\/repos\/arthurpanhku\/Warden\/releases\/tags\/(v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/)?.[1];
+    const tag = target.pathname.match(new RegExp(`^/repos/${repository}/releases/tags/(v\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)$`))?.[1];
     if (tag) {
       await response.body?.cancel();
       console.warn('The GitHub release API is rate limited; reading the requested version from its public checksum manifest.');
