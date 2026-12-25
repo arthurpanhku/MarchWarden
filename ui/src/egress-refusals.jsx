@@ -42,9 +42,9 @@ export function EgressRefusals() {
       </tr></thead>
       <tbody>
         {list.map(row => <tr key={`${row.network} ${row.destination} ${row.rule}`}>
-          <td><span className="egress-network">{row.network}</span> {row.destination}</td>
+          <td className="egress-destination"><span className="egress-network">{row.network}</span> {row.destination}</td>
           <td className="egress-attempts">{row.attempts}</td>
-          <td>{when(row.last)}</td>
+          <td className="egress-when">{when(row.last)}</td>
           <td className="egress-rule">{row.allowed
             ? <ShieldCheck size={14} aria-hidden="true" />
             : <ShieldX size={14} aria-hidden="true" />} {row.rule}</td>
@@ -69,9 +69,15 @@ export function EgressRefusals() {
           "nobody was writing it down" would pass for "it went nowhere". */}
       {report.recordingAllowed
         ? table(tr("已放行"), allowed)
-        : <p className="egress-refusals-empty">
-            {tr("放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。")}
-          </p>}
+        : <>
+            {/* The heading stays even when there is nothing under it. A reader
+                scanning for this section must find it and be told why it is
+                empty, not conclude that it does not exist. */}
+            <h5>{tr("已放行")}</h5>
+            <p className="egress-refusals-empty">
+              {tr("放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。")}
+            </p>
+          </>}
     </div>}
   </section>;
 }
