@@ -142,7 +142,7 @@ func Run(args []string) bool {
 		}
 		reversesshfs.Guard = g.Allow
 	} else {
-		// Marchwarden grants normal file access inside explicitly shared directories.
+		// MarchWarden grants normal file access inside explicitly shared directories.
 		reversesshfs.Guard = nil
 	}
 	root := &cobra.Command{

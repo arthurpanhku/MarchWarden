@@ -150,7 +150,7 @@ func (r *Runtime) Start(ctx context.Context, configPath string, log io.Writer) e
 		return err
 	}
 	if !inspection.State.Exists {
-		return errors.New("容器尚未准备，请先运行 Marchwarden 容器安装")
+		return errors.New("容器尚未准备，请先运行 MarchWarden 容器安装")
 	}
 	if inspection.State.Running {
 		if !inspection.State.MountsReady {
@@ -243,7 +243,7 @@ func (r *Runtime) Start(ctx context.Context, configPath string, log io.Writer) e
 			cancel()
 			if err == nil && record.PID == command.Process.Pid {
 				if log != nil {
-					fmt.Fprintln(log, "Marchwarden container network and protected project share are ready.")
+					fmt.Fprintln(log, "MarchWarden container network and protected project share are ready.")
 				}
 				return nil
 			}

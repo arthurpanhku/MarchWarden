@@ -30,7 +30,7 @@ func TestRedactBacktickQuotedLimaSocketPaths(t *testing.T) {
 		`\\example\share\Test User\Warden\state\lima\base-building\ssh.sock.1234`,
 		"/Users/alice/Warden Data/state/lima/base-building/ssh.sock.1234",
 		"/home/alice/Warden Data/state/lima/base-building/ssh.sock.1234",
-		"/data/alice's Marchwarden:work/state/lima/base-building/ssh.sock.1234",
+		"/data/alice's MarchWarden:work/state/lima/base-building/ssh.sock.1234",
 	} {
 		got := Redact(prefix + path + suffix)
 		if want := prefix + "[home path]" + suffix; got != want || Redact(got) != want {

@@ -33,24 +33,24 @@ func AgentResponseError(code int, recovery string) *AgentError {
 	e := AgentHTTPError(code)
 	if code == http.StatusLocked && recovery == AccountMissingRecovery {
 		e.Code = "account_missing"
-		e.Message = "Create the Marchwarden account before configuring the environment."
+		e.Message = "Create the MarchWarden account before configuring the environment."
 		e.NextAction = "account.create"
 	}
 	return e
 }
 
 func AgentHTTPError(code int) *AgentError {
-	e := &AgentError{Code: "request_rejected", Message: "Marchwarden rejected the operation. Check the input and run doctor.", NextAction: "doctor", HTTPStatus: code}
+	e := &AgentError{Code: "request_rejected", Message: "MarchWarden rejected the operation. Check the input and run doctor.", NextAction: "doctor", HTTPStatus: code}
 	switch code {
 	case 401:
 		// service.start reuses a running controller, so it cannot renew a
 		// rejected session.
 		e.Code = "authentication_failed"
-		e.Message = "The controller rejected this session. Reopen the workbench from the Marchwarden app, then retry."
+		e.Message = "The controller rejected this session. Reopen the workbench from the MarchWarden app, then retry."
 		e.NextAction = "open_desktop"
 	case 423:
 		e.Code = "account_locked"
-		e.Message = "Unlock Marchwarden before configuring the environment."
+		e.Message = "Unlock MarchWarden before configuring the environment."
 		e.NextAction = "account.unlock"
 	case 403:
 		e.Code = "user_action_required"
@@ -111,7 +111,7 @@ func AgentCheckController(c *Controller, configPath string) error {
 func AgentConnect(ctx context.Context, configPath string) (*Controller, error) {
 	c, err := ConnectController(filepath.Dir(configPath))
 	if err != nil {
-		return nil, &AgentError{Code: "service_unavailable", Message: "The local Marchwarden controller is unavailable. Run the top-level command warden agent service.start (not call), open the Marchwarden app, or run doctor.", NextAction: "service.start"}
+		return nil, &AgentError{Code: "service_unavailable", Message: "The local MarchWarden controller is unavailable. Run the top-level command warden agent service.start (not call), open the MarchWarden app, or run doctor.", NextAction: "service.start"}
 	}
 	fail := func(err error) (*Controller, error) { c.Close(); return nil, err }
 	if err := AgentCheckController(c, configPath); err != nil {

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="t d">
-  <title id="t">Marchwarden</title>
-  <desc id="d">The Marchwarden mark on the brand surface: a closed boundary with one opening, so what runs inside has exactly one way out and it passes through a checked gate. This is the source for the macOS, Windows, Linux and mobile application icons; regenerate them with scripts/render-icons.sh.</desc>
+  <title id="t">MarchWarden</title>
+  <desc id="d">The MarchWarden mark on the brand surface: a closed boundary with one opening, so what runs inside has exactly one way out and it passes through a checked gate. This is the source for the macOS, Windows, Linux and mobile application icons; regenerate them with scripts/render-icons.sh.</desc>
   <rect width="1024" height="1024" fill="#faf8f4"/>
   <!-- assets/warden-logo.svg, placed on the canvas: the mark's inked bounds
        (7.5 7.5 56 49, stroke included) are centred and drawn 600px wide. -->

@@ -312,7 +312,7 @@ func TestLocalBrowserSessionAndHostHeaders(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = client.Close() })
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "mobile.html"), []byte("Marchwarden mobile test"), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "mobile.html"), []byte("MarchWarden mobile test"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	web := httptest.NewUnstartedServer(nil)

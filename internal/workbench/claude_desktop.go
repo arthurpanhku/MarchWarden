@@ -65,7 +65,7 @@ WARDEN_DESKTOP_STATE`
 
 func (s *Server) claudeDesktopStatus(w http.ResponseWriter, r *http.Request) {
 	if !s.vmRunning() {
-		http.Error(w, "请先启动 Marchwarden 环境", 409)
+		http.Error(w, "请先启动 MarchWarden 环境", 409)
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
@@ -99,7 +99,7 @@ func (s *Server) claudeDesktopAction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.vmRunning() {
-		http.Error(w, "请先启动 Marchwarden 环境", 409)
+		http.Error(w, "请先启动 MarchWarden 环境", 409)
 		return
 	}
 	s.launchRequest(w, r, "claude-desktop-"+action, func() error {

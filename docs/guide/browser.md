@@ -1,15 +1,15 @@
 ---
 title: 浏览器与网站数据
-description: 管理网页、收藏、独立账号、Cookie 和扩展，在 Marchwarden 内完成网站登录与开发预览。
+description: 管理网页、收藏、独立账号、Cookie 和扩展，在 MarchWarden 内完成网站登录与开发预览。
 group: 日常工作
 order: 5
 keywords: Firefox ESR Chrome 浏览器 账号 设置 Cookie 扩展 附加组件 收藏 新标签 隐私
 ---
 ## 打开网页与浏览器设置
 
-点击侧栏「浏览器」打开原生 Firefox。多个账号可以分别开着各自的浏览器，切换方法见[打开和切换浏览器](accounts.md#打开和切换浏览器)。Marchwarden 内置 Firefox ESR 153，同一主版本内可更新安全补丁。
+点击侧栏「浏览器」打开原生 Firefox。多个账号可以分别开着各自的浏览器，切换方法见[打开和切换浏览器](accounts.md#打开和切换浏览器)。MarchWarden 内置 Firefox ESR 153，同一主版本内可更新安全补丁。
 
-在「设置 → 通用 → 启动主页」填写网址并保存。下次启动账号浏览器时会打开该主页。窗口里的加号、地址栏、标签页和历史记录由浏览器管理。要预览本地项目，请从 Marchwarden 终端启动服务，浏览器中的 `localhost` 指向当前 Marchwarden 环境。
+在「设置 → 通用 → 启动主页」填写网址并保存。下次启动账号浏览器时会打开该主页。窗口里的加号、地址栏、标签页和历史记录由浏览器管理。要预览本地项目，请从 MarchWarden 终端启动服务，浏览器中的 `localhost` 指向当前 MarchWarden 环境。
 
 在本机环境启用 Google Chrome 插件并安装应用后，可以到「设置 → 通用 → 账号浏览器」选择 Chrome。这个选择适用于所有账号，已打开的窗口会继续运行。保存工作后关闭对应账号的浏览器实例，如果它与 Claude Desktop 共用窗口，请一并退出该账号的 Desktop。再次打开时会使用所选浏览器。Chrome 首次启动时可能会显示 Google 条款。
 
@@ -25,9 +25,9 @@ Firefox 和 Chrome 分别保存登录状态、网站数据、扩展和书签。�
 
 ## 收藏与标签管理
 
-右键点击侧栏的「浏览器」或展开后的账号行，选择「收藏夹」，即可搜索、打开和整理原有的 Marchwarden 收藏。也可以选中该行后按 Shift+F10。点一条收藏会在该账号的浏览器里打开网址。
+右键点击侧栏的「浏览器」或展开后的账号行，选择「收藏夹」，即可搜索、打开和整理原有的 MarchWarden 收藏。也可以选中该行后按 Shift+F10。点一条收藏会在该账号的浏览器里打开网址。
 
-Marchwarden 收藏由同一配置下的项目和账号共用，也能在手机的收藏夹里查看。删除收藏夹会将其中的网页移至「未分类」。点击浏览器地址栏的星标会保存为当前账号的原生书签，不会同步到 Marchwarden 收藏夹。
+MarchWarden 收藏由同一配置下的项目和账号共用，也能在手机的收藏夹里查看。删除收藏夹会将其中的网页移至「未分类」。点击浏览器地址栏的星标会保存为当前账号的原生书签，不会同步到 MarchWarden 收藏夹。
 
 ## 查看账号的浏览历史
 
@@ -43,7 +43,7 @@ Firefox 用户可在「设置 → 隐私与安全 → Cookie 和网站数据」�
 
 ## 保存网站密码
 
-使用浏览器自带的密码管理器时，密码随当前账号的浏览器配置保存。Marchwarden 密码保险箱中的已有条目仍可在「设置 → 密码保险箱」查看和复制，需要再次输入 Marchwarden 密码。支持范围与备份要求见[设置参考](settings.md#密码保险箱)。
+使用浏览器自带的密码管理器时，密码随当前账号的浏览器配置保存。MarchWarden 密码保险箱中的已有条目仍可在「设置 → 密码保险箱」查看和复制，需要再次输入 MarchWarden 密码。支持范围与备份要求见[设置参考](settings.md#密码保险箱)。
 
 <figure class="guide-shot">
   <a href="../../www/public/docs/screenshots/password-vault.jpg" target="_blank" rel="noopener" aria-label="查看原图：密码保险箱的管理入口"><img src="../../www/public/docs/screenshots/password-vault.jpg" alt="密码保险箱的管理入口" width="1280" height="882" loading="lazy" decoding="async" /></a>

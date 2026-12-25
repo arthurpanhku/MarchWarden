@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { chooseInline, createWorkbench } from "./workbench-fixture.mjs";
 
 // The environment's time zone and language are the operator's configuration.
-// Marchwarden does not derive them from wherever the exit happens to be, so this
+// MarchWarden does not derive them from wherever the exit happens to be, so this
 // checks that hand-set values are editable, saved, reloaded, and that saving
 // them leaves the exit rule alone.
 const output = new URL("../../docs/test-reports/2026-11-01-manual-region/", import.meta.url);

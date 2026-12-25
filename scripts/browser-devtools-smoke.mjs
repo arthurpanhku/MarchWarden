@@ -80,12 +80,12 @@ try {
     return result.result.value;
   }, "DevTools UI loaded");
   const state = await api("/tabs");
-  assert.equal(state.tabs.length, 1, "DevTools must not appear as a Marchwarden tab");
+  assert.equal(state.tabs.length, 1, "DevTools must not appear as a MarchWarden tab");
   assert.equal(state.tabs[0].url, "about:blank");
-  assert.equal(state.active, state.tabs[0].id, "DevTools must not become the active Marchwarden tab");
+  assert.equal(state.active, state.tabs[0].id, "DevTools must not become the active MarchWarden tab");
   await cdp("Target.closeTarget", { targetId: devtools.targetId });
   assert.equal((await api("/tabs")).active, state.active);
-  console.log("PASS: production fullscreen controller opens real DevTools, keeps its page out of Marchwarden tabs, and preserves the active website when DevTools closes");
+  console.log("PASS: production fullscreen controller opens real DevTools, keeps its page out of MarchWarden tabs, and preserves the active website when DevTools closes");
 } finally {
   if (agent?.exitCode === null) {
     const exited = once(agent, "exit");

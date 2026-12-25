@@ -32,7 +32,7 @@ install -m 755 packaging/linux/preinst "$stage/DEBIAN/prerm"
 # dpkg-shlibdeps derives glibc/GTK dependencies from the build distribution.
 # Use Ubuntu 22.04 for releases; a newer build must not claim an older ABI.
 mkdir -p "$stage/debian"
-printf 'Source: warden\nSection: devel\nPriority: optional\nMaintainer: Marchwarden contributors <noreply@github.com>\n\nPackage: warden\nArchitecture: %s\nDescription: Marchwarden desktop\n' "$arch" > "$stage/debian/control"
+printf 'Source: warden\nSection: devel\nPriority: optional\nMaintainer: MarchWarden contributors <noreply@github.com>\n\nPackage: warden\nArchitecture: %s\nDescription: MarchWarden desktop\n' "$arch" > "$stage/debian/control"
 dependencies=$(cd "$stage" && dpkg-shlibdeps -O usr/lib/warden/warden-desktop | sed -n 's/^shlibs:Depends=//p')
 [[ -n "$dependencies" ]] || { echo 'Cannot determine native dependencies.' >&2; exit 1; }
 rm -rf "$stage/debian"
@@ -56,14 +56,14 @@ Installed-Size: $installed_size
 Section: devel
 Priority: optional
 Architecture: $arch
-Maintainer: Marchwarden contributors <noreply@github.com>
+Maintainer: MarchWarden contributors <noreply@github.com>
 Depends: $dependencies, libwebkit2gtk-4.1-0 (>= 2.40), libglib2.0-bin, ca-certificates, systemd
 Suggests: $vm_packages, openssh-client, iproute2, git
 Recommends: dbus-user-session, fonts-noto-core, fonts-noto-cjk, libnotify-bin, zenity | kdialog
 Homepage: https://github.com/arthurpanhku/MarchWarden
 Description: Isolated coding workspace with a persistent Linux VM
- Marchwarden combines projects, terminals, a browser and an editor in a native
- desktop window. Select a local virtual machine or connect to a Marchwarden server over SSH.
+ MarchWarden combines projects, terminals, a browser and an editor in a native
+ desktop window. Select a local virtual machine or connect to a MarchWarden server over SSH.
 EOF
 # Files copied from the Go module cache can be read-only or owner-only.
 chmod -R u+rwX,go+rX,go-w "$stage"

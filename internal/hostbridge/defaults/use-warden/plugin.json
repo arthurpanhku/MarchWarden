@@ -1,6 +1,6 @@
 {
   "name": "use-warden",
-  "displayName": "Use Marchwarden",
+  "displayName": "Use MarchWarden",
   "version": "0.1.0",
   "description": "Reads workspace status and adjusts appearance, display preferences, and plugins within safe boundaries.",
   "icon": "icon.svg",

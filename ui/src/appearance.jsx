@@ -120,7 +120,7 @@ export function AppearanceProvider({ children }) {
         danger: variables["--danger"],
         translucent: surface.translucent,
       }).catch(() =>
-        setError("外观已应用到工作台，原生窗口未能同步，请重新打开 Marchwarden。"),
+        setError("外观已应用到工作台，原生窗口未能同步，请重新打开 MarchWarden。"),
       );
   }, [appearance, variant, systemReduced]);
   useEffect(() => {

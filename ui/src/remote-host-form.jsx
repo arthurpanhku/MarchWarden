@@ -189,7 +189,7 @@ export function HostForm({ initial, platform, onSaved, onClose }) {
             <summary>{tr("云端安装路径")}</summary>
             <div className="remote-advanced">
               <label>
-                {tr("Marchwarden 程序路径")}
+                {tr("MarchWarden 程序路径")}
                 <input
                   value={form.executable || ""}
                   onChange={(event) => update("executable", event.target.value)}
@@ -199,7 +199,7 @@ export function HostForm({ initial, platform, onSaved, onClose }) {
                 <small>{tr("默认使用 warden，也可填写云端程序的绝对路径。")}</small>
               </label>
               <label>
-                {tr("Marchwarden 配置文件")}
+                {tr("MarchWarden 配置文件")}
                 <input
                   value={form.config_path || ""}
                   onChange={(event) =>

@@ -128,7 +128,7 @@ export const backendMessageKeys = [
   "本次登录未完成。",
   "未能确认 Claude 登录状态，请重新检查账号",
   // Manual update notices returned by the desktop launcher.
-  "Linux 版本使用系统安装包更新。请保存工作、停止环境并退出 Marchwarden，再安装新版 .deb；用户数据会保留。",
+  "Linux 版本使用系统安装包更新。请保存工作、停止环境并退出 MarchWarden，再安装新版 .deb；用户数据会保留。",
   "轻量客户端使用独立安装包更新。退出客户端后更换程序；连接配置会保留，云端任务继续运行。",
   // Windows app update stopped by a PowerShell language-mode policy.
   "系统的 WDAC 或 AppLocker 策略把 Windows PowerShell 限制为受限语言模式（ConstrainedLanguage），无法安装更新，原应用已保留。请联系设备管理员调整策略后重试。",
@@ -169,7 +169,7 @@ export const backendMessageKeys = [
   "Claude Desktop 应用",
   "Claude Desktop 内部渲染器",
   // Issue #749: local proxy node validation & migration
-  "本机代理端口不能用作节点。请导入原客户端的具体节点，在 Marchwarden 中按中转到最终出口的顺序重新配置并应用",
+  "本机代理端口不能用作节点。请导入原客户端的具体节点，在 MarchWarden 中按中转到最终出口的顺序重新配置并应用",
   "原代理链包含本机代理端口。请导入各跳的具体节点后重建代理链",
   "节点 {0} 需要迁移：{1}",
   "节点 {0}：{1}",
@@ -190,9 +190,9 @@ export const backendMessageKeys = [
   "节点名称为空或过长",
   "节点名称重复，无法确定代理链引用",
   "节点协议暂不支持",
-  "MASQUE 节点暂不支持：Marchwarden 目前不能导入 masque 协议节点，请向服务商获取同一出口的其他协议节点后重新导入",
-  "Clash Verge Ninja 专用的 ninja 协议，Marchwarden 随附的标准 Mihomo 核心无法解析，请向服务商获取同一出口的标准 Mihomo 节点后重新导入",
-  "Clash Neo 专用的 nexo 协议，Marchwarden 随附的标准 Mihomo 核心无法解析，请向服务商获取同一出口的标准 Mihomo 节点后重新导入",
+  "MASQUE 节点暂不支持：MarchWarden 目前不能导入 masque 协议节点，请向服务商获取同一出口的其他协议节点后重新导入",
+  "Clash Verge Ninja 专用的 ninja 协议，MarchWarden 随附的标准 Mihomo 核心无法解析，请向服务商获取同一出口的标准 Mihomo 节点后重新导入",
+  "Clash Neo 专用的 nexo 协议，MarchWarden 随附的标准 Mihomo 核心无法解析，请向服务商获取同一出口的标准 Mihomo 节点后重新导入",
   "节点服务器缺失或过长",
   "SSH 节点的 private-key 必须直接填写私钥内容，不能引用本机文件",
   "节点不能引用本机文件、网络接口或额外路由",
@@ -220,7 +220,7 @@ export const backendMessageKeys = [
   "WebSocket 请求头存在大小写不同的冲突写法",
   // Share-link errors
   "分享链接的协议暂不支持；请改用 Clash/Mihomo YAML",
-  "MASQUE 分享链接暂不支持：随附 Mihomo 核心的 masque 节点需要 ECDSA 客户端私钥和服务器公钥，这类链接只提供用户认证和 HTTP/3 传输参数，无法转换。Marchwarden 目前也不能导入 MASQUE 节点，请向服务商获取其他协议的节点",
+  "MASQUE 分享链接暂不支持：随附 Mihomo 核心的 masque 节点需要 ECDSA 客户端私钥和服务器公钥，这类链接只提供用户认证和 HTTP/3 传输参数，无法转换。MarchWarden 目前也不能导入 MASQUE 节点，请向服务商获取其他协议的节点",
   "分享链接格式无效，缺少服务器、端口或凭据",
   "分享链接的伪装头类型暂不支持；请改用 Clash/Mihomo YAML",
   "分享链接的传输方式暂不支持；请改用 Clash/Mihomo YAML",
@@ -245,7 +245,7 @@ export const backendMessageKeys = [
   "使用订阅节点 DNS 时，节点服务器必须是具体域名或 IP，不能包含通配符或匹配规则",
   // Proxy fetch, store, core, delay & workbench errors
   "尚未选择代理节点，请在网络与代理中添加来源并选择节点",
-  "还没有已应用的 Marchwarden 代理，无法经代理下载订阅；首次导入请勾选“通过主机网络下载这份订阅”（Agent 接口传 host_download: true），或粘贴订阅内容导入",
+  "还没有已应用的 MarchWarden 代理，无法经代理下载订阅；首次导入请勾选“通过主机网络下载这份订阅”（Agent 接口传 host_download: true），或粘贴订阅内容导入",
   "代理节点尚未应用或配置不一致，请重新应用节点；外网保持关闭",
   "订阅重定向被拒绝",
   "订阅服务器必须使用公网地址",
@@ -259,7 +259,7 @@ export const backendMessageKeys = [
   "订阅下载失败，请检查下载路径和服务地址",
   "订阅服务器返回 HTTP {0}",
   "订阅下载中断或超过 8 MiB",
-  "Marchwarden 代理配置无效，请恢复私有配置备份",
+  "MarchWarden 代理配置无效，请恢复私有配置备份",
   "代理来源配置总大小超过 32 MiB，请减少来源或节点；原配置已保留",
   "请填写 1–100 字节的来源名称",
   "更新间隔应为 0–168 小时，0 表示手动更新",
@@ -308,12 +308,12 @@ export const backendMessageKeys = [
   "正在验证节点配置…",
   "正在应用内置代理节点…",
   "节点已应用，正在重新检查环境出口…",
-  "节点已应用；启动 Marchwarden 环境后完成联网检查",
+  "节点已应用；启动 MarchWarden 环境后完成联网检查",
   "代理节点已保存，外网尚未恢复；请重新检查联网条件：{0}",
   "随附的 Mihomo 核心未通过配置校验，请核对节点协议和参数；可在设置的“日志与诊断”中导出诊断包查看校验记录；原配置已保留",
   "代理核心未能完成配置校验，请重试或查看“日志与诊断”。",
-  "Marchwarden 代理端口已被占用，请更换独立端口",
-  "无法启动 Marchwarden 自带代理核心",
+  "MarchWarden 代理端口已被占用，请更换独立端口",
+  "无法启动 MarchWarden 自带代理核心",
   "代理核心启动失败，请查看私有代理日志",
   "代理核心启动超时，请查看私有代理日志",
   "节点未载入核心；请先应用节点以载入当前列表",
@@ -325,14 +325,14 @@ export const backendMessageKeys = [
   "一次最多测速 {0} 个节点",
   "测速列表包含重复节点",
   "测速已取消",
-  "Marchwarden 代理核心操作失败（{0}）",
-  "未找到可用的物理 IPv4 网卡；Marchwarden 外网保持关闭，请连接网络后重试",
-  "未找到带 IPv4 默认路由的物理或云主机网卡；Marchwarden 外网保持关闭，请连接网络后重试",
-  "未找到可用的物理 IPv4 网卡。请连接以太网或 Wi-Fi；仅有虚拟网卡的 Windows 虚拟机和云主机暂不可用。Marchwarden 外网保持关闭",
-  "所选出口网卡（{0}）不存在，外网保持关闭。请在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡",
-  "所选出口网卡（{0}）未启用，外网保持关闭。请启用该网卡，或在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡",
-  "所选出口网卡（{0}）没有可用的 IPv4 地址，外网保持关闭。请为该网卡配置 IPv4，或在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡",
-  "所选出口网卡（{0}）不能作为出口，外网保持关闭。请在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡",
+  "MarchWarden 代理核心操作失败（{0}）",
+  "未找到可用的物理 IPv4 网卡；MarchWarden 外网保持关闭，请连接网络后重试",
+  "未找到带 IPv4 默认路由的物理或云主机网卡；MarchWarden 外网保持关闭，请连接网络后重试",
+  "未找到可用的物理 IPv4 网卡。请连接以太网或 Wi-Fi；仅有虚拟网卡的 Windows 虚拟机和云主机暂不可用。MarchWarden 外网保持关闭",
+  "所选出口网卡（{0}）不存在，外网保持关闭。请在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡",
+  "所选出口网卡（{0}）未启用，外网保持关闭。请启用该网卡，或在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡",
+  "所选出口网卡（{0}）没有可用的 IPv4 地址，外网保持关闭。请为该网卡配置 IPv4，或在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡",
+  "所选出口网卡（{0}）不能作为出口，外网保持关闭。请在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡",
   "出口网卡名称无效。请从列表中选择，或改回自动",
   "无法读取出口网卡设置，外网保持关闭",
   "出口网卡设置无效，外网保持关闭",
@@ -352,7 +352,7 @@ export const backendMessageKeys = [
   "SSH 主机选择无效，请重新打开导入预览",
   "SSH 配置参数数量无效",
   "依赖代理、跳板机或主机名规范化，请手动配置",
-  "Marchwarden 无法保留此连接设置：{0}",
+  "MarchWarden 无法保留此连接设置：{0}",
   "PreferredAuthentications 未包含 publickey，请手动选择认证方式",
   "包含暂不支持的连接选项：{0}",
   "IdentitiesOnly 无法通过导入保留，请手动选择认证方式",
@@ -362,11 +362,11 @@ export const backendMessageKeys = [
   "IdentityAgent 不支持变量展开，请填写完整的本机路径",
   "IdentityAgent 需要使用本机 Windows 命名管道",
   "IdentityAgent 需要使用符合系统长度限制的 Unix 套接字绝对路径",
-  "主机名、用户名或端口不符合 Marchwarden 连接要求",
+  "主机名、用户名或端口不符合 MarchWarden 连接要求",
   "最多保存 100 台远程主机，现有配置未修改",
   // Jobs & usererror
   "另一个操作仍在进行，请稍候",
-  "后台正在更新，请重新打开 Marchwarden。",
+  "后台正在更新，请重新打开 MarchWarden。",
   "另一个操作仍在进行，请稍候：当前正在{0}。请等待完成，或先停止当前操作。",
   "正在准备…",
   "已取消",
@@ -417,8 +417,8 @@ export const backendMessageKeys = [
   "自动重试已停止，请手动重新检测或切换节点。",
   // Common workbench HTTP & native errors
   "本地账户尚未初始化",
-  "请先解锁 Marchwarden",
-  "请先启动 Marchwarden 环境",
+  "请先解锁 MarchWarden",
+  "请先启动 MarchWarden 环境",
   "请先启动环境",
   "环境尚未就绪",
   "环境正在执行其他操作，请稍后重试",
@@ -473,17 +473,17 @@ export function localizeBackendMessage(message, localize = translate) {
   }
 
   let egress;
-  if ((egress = trimmed.match(/^所选出口网卡（(.+)）不存在，外网保持关闭。请在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡$/))) {
-    return translateTemplate(localize, "所选出口网卡（{0}）不存在，外网保持关闭。请在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡", egress[1]) ?? trimmed;
+  if ((egress = trimmed.match(/^所选出口网卡（(.+)）不存在，外网保持关闭。请在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡$/))) {
+    return translateTemplate(localize, "所选出口网卡（{0}）不存在，外网保持关闭。请在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡", egress[1]) ?? trimmed;
   }
-  if ((egress = trimmed.match(/^所选出口网卡（(.+)）未启用，外网保持关闭。请启用该网卡，或在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡$/))) {
-    return translateTemplate(localize, "所选出口网卡（{0}）未启用，外网保持关闭。请启用该网卡，或在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡", egress[1]) ?? trimmed;
+  if ((egress = trimmed.match(/^所选出口网卡（(.+)）未启用，外网保持关闭。请启用该网卡，或在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡$/))) {
+    return translateTemplate(localize, "所选出口网卡（{0}）未启用，外网保持关闭。请启用该网卡，或在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡", egress[1]) ?? trimmed;
   }
-  if ((egress = trimmed.match(/^所选出口网卡（(.+)）没有可用的 IPv4 地址，外网保持关闭。请为该网卡配置 IPv4，或在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡$/))) {
-    return translateTemplate(localize, "所选出口网卡（{0}）没有可用的 IPv4 地址，外网保持关闭。请为该网卡配置 IPv4，或在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡", egress[1]) ?? trimmed;
+  if ((egress = trimmed.match(/^所选出口网卡（(.+)）没有可用的 IPv4 地址，外网保持关闭。请为该网卡配置 IPv4，或在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡$/))) {
+    return translateTemplate(localize, "所选出口网卡（{0}）没有可用的 IPv4 地址，外网保持关闭。请为该网卡配置 IPv4，或在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡", egress[1]) ?? trimmed;
   }
-  if ((egress = trimmed.match(/^所选出口网卡（(.+)）不能作为出口，外网保持关闭。请在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡$/))) {
-    return translateTemplate(localize, "所选出口网卡（{0}）不能作为出口，外网保持关闭。请在设置中重新选择或改回自动；Marchwarden 不会改用其他网卡", egress[1]) ?? trimmed;
+  if ((egress = trimmed.match(/^所选出口网卡（(.+)）不能作为出口，外网保持关闭。请在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡$/))) {
+    return translateTemplate(localize, "所选出口网卡（{0}）不能作为出口，外网保持关闭。请在设置中重新选择或改回自动；MarchWarden 不会改用其他网卡", egress[1]) ?? trimmed;
   }
   if ((egress = trimmed.match(/^设置已保存，但代理核心未能按所选出口网卡重新绑定，外网保持关闭：([\s\S]+)$/))) {
     return translateTemplate(localize, "设置已保存，但代理核心未能按所选出口网卡重新绑定，外网保持关闭：{0}", localizeBackendMessage(egress[1], localize)) ?? trimmed;
@@ -562,8 +562,8 @@ export function localizeBackendMessage(message, localize = translate) {
   if ((m = trimmed.match(/^已更新订阅，并从中转组自动移除 (\d+) 个已下线候选节点$/))) {
     return translateTemplate(localize, "已更新订阅，并从中转组自动移除 {0} 个已下线候选节点", m[1]) ?? trimmed;
   }
-  if ((m = trimmed.match(/^Marchwarden 代理核心操作失败（([^）]+)）$/))) {
-    return translateTemplate(localize, "Marchwarden 代理核心操作失败（{0}）", m[1]) ?? trimmed;
+  if ((m = trimmed.match(/^MarchWarden 代理核心操作失败（([^）]+)）$/))) {
+    return translateTemplate(localize, "MarchWarden 代理核心操作失败（{0}）", m[1]) ?? trimmed;
   }
   if ((m = trimmed.match(/^节点字段 ([^\s]+) 存在重复写法，请仅保留一种$/))) {
     return translateTemplate(localize, "节点字段 {0} 存在重复写法，请仅保留一种", m[1]) ?? trimmed;
@@ -580,10 +580,10 @@ export function localizeBackendMessage(message, localize = translate) {
   if ((m = trimmed.match(/^订阅的第 (\d+) 个节点 DNS 端口无效$/))) {
     return translateTemplate(localize, "订阅的第 {0} 个节点 DNS 端口无效", m[1]) ?? trimmed;
   }
-  if ((m = trimmed.match(/^([\s\S]+)。请在原软件中把节点 DNS（dns\.proxy-server-nameserver）改为远程 HTTPS DoH 地址后重新导出，或在 Marchwarden 中手动添加节点$/))) {
+  if ((m = trimmed.match(/^([\s\S]+)。请在原软件中把节点 DNS（dns\.proxy-server-nameserver）改为远程 HTTPS DoH 地址后重新导出，或在 MarchWarden 中手动添加节点$/))) {
     return translateTemplate(
       localize,
-      "{0}。请在原软件中把节点 DNS（dns.proxy-server-nameserver）改为远程 HTTPS DoH 地址后重新导出，或在 Marchwarden 中手动添加节点",
+      "{0}。请在原软件中把节点 DNS（dns.proxy-server-nameserver）改为远程 HTTPS DoH 地址后重新导出，或在 MarchWarden 中手动添加节点",
       localizeBackendMessage(m[1], localize),
     ) ?? trimmed;
   }
@@ -610,8 +610,8 @@ export function localizeBackendMessage(message, localize = translate) {
     }).join("; ");
     return translateTemplate(localize, "以下节点未导入：{0}", items) ?? trimmed;
   }
-  if ((m = trimmed.match(/^Marchwarden 无法保留此连接设置：([a-z0-9]+)$/))) {
-    return translateTemplate(localize, "Marchwarden 无法保留此连接设置：{0}", m[1]) ?? trimmed;
+  if ((m = trimmed.match(/^MarchWarden 无法保留此连接设置：([a-z0-9]+)$/))) {
+    return translateTemplate(localize, "MarchWarden 无法保留此连接设置：{0}", m[1]) ?? trimmed;
   }
   if ((m = trimmed.match(/^包含暂不支持的连接选项：([a-z0-9]+)$/))) {
     return translateTemplate(localize, "包含暂不支持的连接选项：{0}", m[1]) ?? trimmed;

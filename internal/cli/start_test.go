@@ -139,17 +139,17 @@ func TestWardenProjectGitWritesAndStoppedMountMigration(t *testing.T) {
 	}
 	t.Setenv("WARDEN_CONFIG", configPath)
 	if code := se.run("run", "true"); code != 0 {
-		t.Fatalf("Marchwarden migration: %d %s", code, se.out())
+		t.Fatalf("MarchWarden migration: %d %s", code, se.out())
 	}
 	inst = se.fake.VMs[name]
 	if len(inst.Mounts) != 1 || !inst.Mounts[0].Writable || vm.Confined(inst) != nil {
-		t.Fatal("Marchwarden lost the writable, confined project mount")
+		t.Fatal("MarchWarden lost the writable, confined project mount")
 	}
 	if len(inst.Mounts[0].SSHFS.ReadonlyNames) != 0 {
-		t.Fatalf("Marchwarden retained legacy readonly names: %v", inst.Mounts[0].SSHFS.ReadonlyNames)
+		t.Fatalf("MarchWarden retained legacy readonly names: %v", inst.Mounts[0].SSHFS.ReadonlyNames)
 	}
 	if code := se.run("run", "true"); code != 0 {
-		t.Fatalf("Marchwarden reuse required confirmation: %d %s", code, se.out())
+		t.Fatalf("MarchWarden reuse required confirmation: %d %s", code, se.out())
 	}
 }
 

@@ -7,7 +7,7 @@ import test from 'node:test';
 import { findInstallation, installRelease, upgradeExisting } from './macos.mjs';
 
 test('a pre-CLI installation is protected before its executable runs', async () => {
-  await assert.rejects(upgradeExisting('/missing/old-installation/warden', '0.2.1', '0.2.2'), /About Marchwarden/);
+  await assert.rejects(upgradeExisting('/missing/old-installation/warden', '0.2.1', '0.2.2'), /About MarchWarden/);
 });
 
 test('an unverified local app cannot trigger a parallel installation', { skip: process.platform !== 'darwin' }, async t => {
@@ -18,7 +18,7 @@ test('an unverified local app cannot trigger a parallel installation', { skip: p
     process.env.HOME = home;
     process.env.PATH = '/usr/bin:/bin';
     await mkdir(join(home, 'Applications/Warden.app'), { recursive: true });
-    await assert.rejects(findInstallation(), /existing Marchwarden application could not be verified/);
+    await assert.rejects(findInstallation(), /existing MarchWarden application could not be verified/);
   } finally {
     process.env.HOME = before.home;
     process.env.PATH = before.path;

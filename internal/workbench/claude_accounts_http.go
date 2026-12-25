@@ -27,7 +27,7 @@ func (e *accountProbeError) Error() string {
 }
 func (e *accountProbeError) Unwrap() error { return e.cause }
 
-var errClaudeAccessLost = errors.New("Marchwarden 已锁定，请先解锁")
+var errClaudeAccessLost = errors.New("MarchWarden 已锁定，请先解锁")
 
 
 type claudeAccountInput = controlapi.ClaudeAccountInput
@@ -274,7 +274,7 @@ func (s *Server) lockAccountRoute(ctx context.Context, id string, try bool) (cla
 	return list, err
 }
 
-// Removes a Claude account from Marchwarden's registry and scheduling while preserving
+// Removes a Claude account from MarchWarden's registry and scheduling while preserving
 // guest CLI history and files. Refuses while terminals, mobile CLI turns,
 // Desktop services, or network namespace processes are still using it.
 func (s *Server) deleteClaudeAccount(ctx context.Context, id string) (claudeAccountList, error) {

@@ -1,12 +1,12 @@
-# Marchwarden 技术中性化 / 企业出口管控 改造计划
+# MarchWarden 技术中性化 / 企业出口管控 改造计划
 
-> 2026-12-22：项目已从 Cage 全量改名为 **Marchwarden**（约 22,000 处，已定稿）。
+> 2026-12-22：项目已从 Cage 全量改名为 **MarchWarden**（约 22,000 处，已定稿）。
 > 本文档中早期阶段描述里的 `internal/cage`、`cmd/cage`、`CLAUDE_CAGE_CONFIG`
 > 等路径与标识，现分别对应 `internal/warden`、`cmd/warden`、`WARDEN_CONFIG`。
 
 ## 命名
 
-**Marchwarden** —— 看守，管进出。隐喻对应产品实质（受控出口而非囚禁），
+**MarchWarden** —— 看守，管进出。隐喻对应产品实质（受控出口而非囚禁），
 企业语境下与 conditional access / egress control 同一语族，CISO 可直接理解。
 
 已落地：Go module `github.com/arthurpanhku/Warden` · 二进制 `warden` ·
@@ -148,7 +148,7 @@ CLI 冒烟（version / help / init / agent capabilities，102 个 operations）�
 | 10 | fail-closed | 未选节点 `network_open: False`；选中后 `warden check` 失败（假域名），`network_open` 仍 **False** |
 
 **第 10 项的错误分类**：`node.resolve.unavailable`，消息明确写"外网保持关闭"、
-"Marchwarden 不会改用系统 DNS"，**不含任何已删协议的字样** —— 说明
+"MarchWarden 不会改用系统 DNS"，**不含任何已删协议的字样** —— 说明
 `dial_failure.go` 保留的分类逻辑没被改坏。
 
 ### 阶段五的端到端验证（2026-12-23）
@@ -346,7 +346,7 @@ eslint 干净 · 前端 522 个单测全过。
 公网 IPv4、国家信息是否属于同一地址、代码是否可解析。
 
 它**永不返回 `Failed`**。证据缺失或不可用一律是 `Unknown`，门禁保持关闭 ——
-Marchwarden 无法确认网络环境就不放行。只有已配置的策略才产生 `Failed`。
+MarchWarden 无法确认网络环境就不放行。只有已配置的策略才产生 `Failed`。
 这正是"侦测到网络环境不符合定义范围就不允许访问"的实现形态。
 
 `internal/exitpolicy` 的其余部分**本就中性可配置**（`Mode` static/dynamic ×
@@ -388,7 +388,7 @@ Marchwarden 无法确认网络环境就不放行。只有已配置的策略才�
   （"旧观测不能撤销新授权"）。所以策略违规的集成覆盖放在
   `network_recovery_test.go`，它能在配置落盘前设好策略。
 - **修掉一处改名遗留**：`scripts/licenses` 里"agent-vm is MIT licensed"描述的是
-  本项目，应作 Marchwarden。`agent-vm` 同时是上游项目名（`sylvinus/agent-vm`），
+  本项目，应作 MarchWarden。`agent-vm` 同时是上游项目名（`sylvinus/agent-vm`），
   README 中的署名是正当的必须保留 —— `AGENT_VM_*` 改名待办要区分二者。
 
 ### 验证

@@ -49,13 +49,13 @@ func validateHostProjectData(root, profile string) error {
 		}
 		for _, dir := range private {
 			if storagepath.Overlap(root, dir) {
-				return errors.New("Marchwarden 配置、环境存储及备份不能共享")
+				return errors.New("MarchWarden 配置、环境存储及备份不能共享")
 			}
 		}
 	}
 	refs := mounts.Refs(paths.Host(home), "", paths.Host(defaultProfile))
 	if _, unsafe := mounts.UnsafeLocation(paths.Host(root), refs); unsafe {
-		return errors.New("请选择具体项目，不要共享主目录、Marchwarden 配置或包含配置的上级目录")
+		return errors.New("请选择具体项目，不要共享主目录、MarchWarden 配置或包含配置的上级目录")
 	}
 	if _, unsafe := mounts.GitDirShare(paths.Host(root)); unsafe {
 		return errors.New("请选择项目根目录，不要共享 Git 等版本控制元数据目录")

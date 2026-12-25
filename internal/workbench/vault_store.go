@@ -20,7 +20,7 @@ import (
 	"github.com/arthurpanhku/Warden/internal/host"
 )
 
-const vaultDomain = "Marchwarden password vault v1"
+const vaultDomain = "MarchWarden password vault v1"
 const vaultLimit = 4 << 20
 
 type vaultEntry = controlapi.VaultEntry
@@ -53,7 +53,7 @@ func (a *localAccount) withVault(ctx context.Context, mutate bool, fn func(*vaul
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if len(a.key) != 32 || ctx.Err() != nil {
-		return errors.New("请先解锁 Marchwarden")
+		return errors.New("请先解锁 MarchWarden")
 	}
 	mac := hmac.New(sha256.New, a.key)
 	mac.Write([]byte(vaultDomain))
@@ -163,7 +163,7 @@ func (a *localAccount) verifyVaultPassword(password string) error {
 		return errors.New("查看或复制密码前，请在本机的「设置 → 账户」设置密码")
 	}
 	if len(a.key) != 32 {
-		return errors.New("请先解锁 Marchwarden")
+		return errors.New("请先解锁 MarchWarden")
 	}
 	if time.Now().Before(a.nextAttempt) {
 		return errors.New("请稍后再试")

@@ -275,7 +275,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
           preferredMode === "chain" ||
           (routeDraft ?? savedHopsFromProxy(updated)).length > 1;
         if (input.confirm_refresh && !updated.selected && !updated.network_open) {
-          setNotice(tr("节点列表已更新，Marchwarden 网络已断开。请选择并应用新节点以恢复联网。"));
+          setNotice(tr("节点列表已更新，MarchWarden 网络已断开。请选择并应用新节点以恢复联网。"));
         } else if (action === "import" && initializing && importedSource) {
           setTab("nodes");
           if (importedSource.skipped?.length) {
@@ -327,7 +327,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
     if (
       !(await onConfirm({
         title: tr("断开网络并更新？"),
-        body: tr("当前出口或中转节点不在更新后的节点列表中。继续更新会断开 Marchwarden 网络；更新完成后，请选择并应用新节点以恢复联网。取消则保留当前连接和配置。"),
+        body: tr("当前出口或中转节点不在更新后的节点列表中。继续更新会断开 MarchWarden 网络；更新完成后，请选择并应用新节点以恢复联网。取消则保留当前连接和配置。"),
         confirm: tr("断开网络并更新"),
         danger: true,
       }))
@@ -908,7 +908,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
     >
       <h4 id="proxy-help-title">{tr("代理使用说明")}</h4>
       <p className="proxy-help-intro">
-        {tr("Marchwarden 自带代理核心，无需另外安装 Clash。请先准备你已有的代理订阅或节点信息，Marchwarden 不提供代理节点。")}
+        {tr("MarchWarden 自带代理核心，无需另外安装 Clash。请先准备你已有的代理订阅或节点信息，MarchWarden 不提供代理节点。")}
       </p>
       <div className="proxy-help-callout">
         <strong>{tr("如何区分单节点与链式代理？")}</strong>
@@ -943,14 +943,14 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
         <li>
           <strong>{tr("确认可以联网")}</strong>
           <p>
-            {initializing ? tr("点击“开始安装”，等待客机安装和网络检查完成。以初始化界面的检查结果为准；") : tr("回到工作台启动环境，等待网络检查通过。以工作台的联网状态为准；")}{tr("「测速」只检测节点延迟。Marchwarden 内的浏览器、终端和开发工具会共用所选节点，无需分别配置代理。")}
+            {initializing ? tr("点击“开始安装”，等待客机安装和网络检查完成。以初始化界面的检查结果为准；") : tr("回到工作台启动环境，等待网络检查通过。以工作台的联网状态为准；")}{tr("「测速」只检测节点延迟。MarchWarden 内的浏览器、终端和开发工具会共用所选节点，无需分别配置代理。")}
           </p>
         </li>
       </ol>
       <div className="proxy-help-notes">
         <strong>{tr("为什么不能填写 127.0.0.1:7890 等本机端口？")}</strong>
         <p>
-          {tr("Marchwarden 使用随附代理核心独立联网，不借用也不改动主机 Clash 或系统代理；请直接导入节点订阅、配置文件或远端节点地址。")}
+          {tr("MarchWarden 使用随附代理核心独立联网，不借用也不改动主机 Clash 或系统代理；请直接导入节点订阅、配置文件或远端节点地址。")}
         </p>
         <strong>{tr("导入失败或无法联网？")}</strong>
         <p>
@@ -1067,7 +1067,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
             </span>
           </div>
           <div className="proxy-mini-flow" aria-hidden="true">
-            <span>Marchwarden</span>
+            <span>MarchWarden</span>
             <ArrowRight size={12} />
             <mark className="is-exit">{tr("出口节点")}</mark>
             <ArrowRight size={12} />
@@ -1091,7 +1091,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
             </span>
           </div>
           <div className="proxy-mini-flow" aria-hidden="true">
-            <span>Marchwarden</span>
+            <span>MarchWarden</span>
             <ArrowRight size={12} />
             <mark className="is-relay">{tr("中转代理")}</mark>
             <ArrowRight size={12} />
@@ -1107,7 +1107,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
   const diagnosticsContent = (
     <>
       <p className="field-help">
-        {tr("随附核心 {0}。以下为 Marchwarden 状态摘要；含凭据风险的核心原始日志不向页面公开。", proxy.version || tr("未运行"))}
+        {tr("随附核心 {0}。以下为 MarchWarden 状态摘要；含凭据风险的核心原始日志不向页面公开。", proxy.version || tr("未运行"))}
       </p>
       <div className="proxy-diagnostics" role="log">
         {logs.map((line, i) => (
@@ -1158,7 +1158,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
         </button>
       </div>
       <p className="field-help">
-        {tr("Marchwarden 不设置系统代理或主机 TUN。本机其他代理的 TUN 仍可能影响核心出站，需要结合实际路由验证。")}
+        {tr("MarchWarden 不设置系统代理或主机 TUN。本机其他代理的 TUN 仍可能影响核心出站，需要结合实际路由验证。")}
       </p>
       <p className="field-help">
         {tr("仅允许经节点转发的 IPv4 TCP 和 DNS；公网 UDP、IPv6、ICMP 持续阻断。切换会关闭旧网络连接并重新检查出口。")}
@@ -1183,7 +1183,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
               <CircleHelp size={17} aria-hidden="true" />
             </button>
           </div>
-          <p>{tr("导入具体节点。使用代理链时，在 Marchwarden 中依次选择中转和最终出口。")}</p>
+          <p>{tr("导入具体节点。使用代理链时，在 MarchWarden 中依次选择中转和最终出口。")}</p>
         </div>
       )}
       {setupStepsStrip}
@@ -1209,7 +1209,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                 ? tr("旧配置使用本机代理端口。请导入原代理链中的节点，再按原顺序应用。")
                 : active
                 ? proxy.running
-                  ? tr("Marchwarden 自带核心运行中")
+                  ? tr("MarchWarden 自带核心运行中")
                   : tr("核心未就绪")
                 : tr("请选择节点后应用，未配置时无法联网")}{" "}
               {needsMigration ? <ProxyMigrationGuide onError={setError} /> : "· " + tr("独立端口 {0}", proxy.port)}
@@ -1229,7 +1229,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
       )}
       {!proxy.core_available && (
         <div role="alert" className="error-message">
-          {tr("安装包缺少随附代理核心，请重新构建或安装完整 Marchwarden 应用。")}
+          {tr("安装包缺少随附代理核心，请重新构建或安装完整 MarchWarden 应用。")}
         </div>
       )}
       {!initializing && !importing && (
@@ -1545,7 +1545,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
               )}
               <div className={`proxy-route-preview${routeValid ? " is-complete" : " is-incomplete"}`} aria-label={tr("待应用链路")}>
                 <Route size={15} aria-hidden="true" />
-                <span className="proxy-flow-endpoint">Marchwarden</span>
+                <span className="proxy-flow-endpoint">MarchWarden</span>
                 {route.map((hop, index) => {
                   const final = index === route.length - 1;
                   const hopOK = !routeValidation.issuesByHop[index];
@@ -2047,7 +2047,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                       await onConfirm({
                         title: tr("删除来源“{0}”？", s.name),
                         body: s.nodes.some((n) => n.id === proxy.selected)
-                          ? tr("当前节点来自此来源。删除后 Marchwarden 会保持离线，直到你选择其他节点。")
+                          ? tr("当前节点来自此来源。删除后 MarchWarden 会保持离线，直到你选择其他节点。")
                           : tr("将移除此来源及其节点，本地项目文件不受影响。"),
                         confirm: "删除来源",
                       })
@@ -2163,7 +2163,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
                       {!active && !form.host_download && (
                         <p className="proxy-host-download-tip">
                           <Info size={14} aria-hidden="true" />
-                          <span>{tr("首次配置还没有已应用的 Marchwarden 代理，建议勾选上方选项通过主机网络获取订阅。")}</span>
+                          <span>{tr("首次配置还没有已应用的 MarchWarden 代理，建议勾选上方选项通过主机网络获取订阅。")}</span>
                         </p>
                       )}
                     </div>
@@ -2426,7 +2426,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
             </span>
           </div>
           <p className="field-help">
-            {tr("显示当前核心的连接与流量，包含 Marchwarden 自身检测请求；重启核心后累计值重置。")}
+            {tr("显示当前核心的连接与流量，包含 MarchWarden 自身检测请求；重启核心后累计值重置。")}
           </p>
           <div className="proxy-node-list">
             {connections.connections.map((c) => (

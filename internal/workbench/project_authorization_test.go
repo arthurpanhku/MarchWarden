@@ -34,7 +34,7 @@ func TestProjectAuthorizationProtectsWardenStateAndAllowsCredentialDirectories(t
 	s := testServer(t)
 	s.ready = true
 
-	// Marchwarden's own configuration/state directory remains protected.
+	// MarchWarden's own configuration/state directory remains protected.
 	body, _ := json.Marshal(map[string]any{"workspace": siblingState, "add": true})
 	response := desktopRequestForTest(s, http.MethodPost, "/api/projects/open", body)
 	if response.Code != http.StatusBadRequest || !strings.Contains(response.Body.String(), "共享") {
@@ -48,7 +48,7 @@ func TestProjectAuthorizationProtectsWardenStateAndAllowsCredentialDirectories(t
 	if response.Code == http.StatusOK {
 		var listing struct{ Selectable bool }
 		if json.Unmarshal(response.Body.Bytes(), &listing) != nil || listing.Selectable {
-			t.Fatal("directory browser offered a protected Marchwarden state directory")
+			t.Fatal("directory browser offered a protected MarchWarden state directory")
 		}
 	}
 

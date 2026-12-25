@@ -12,7 +12,7 @@ const run = promisify(execFile);
 const cliFloor = '0.2.2-0';
 const updateUsage = 'Usage: warden update [--check] [--yes]';
 const installationGuide = 'https://marchwarden.arthurpanhku.me/docs/installation/';
-// These commands were already handled by Marchwarden in the first 0.2.2 previews.
+// These commands were already handled by MarchWarden in the first 0.2.2 previews.
 // Other first words may be account names and must never reach their Claude fallback.
 const legacyManagement = new Set([
   'version', '--version', '-V', 'licenses', 'agent', 'start', 'status', 'up', 'login', 'stop', 'restart',
@@ -25,14 +25,14 @@ const legacyManagement = new Set([
 ]);
 
 function showLauncherHelp() {
-  console.log(`Marchwarden npm launcher
+  console.log(`MarchWarden npm launcher
   warden claude [args...]  Run Claude Code with the default CLI account.
   warden <name> [args...]  Use a named Claude account for this invocation.
   warden account list      List account numbers, IDs, names and Claude email addresses.
   warden account rename 03 sarah   Name account 03 so you can run warden sarah.
-  warden login             Sign in to Claude in the Marchwarden browser.
+  warden login             Sign in to Claude in the MarchWarden browser.
   warden start | up | stop | restart | status   Manage the local environment.
-  warden version           Install or use the native Marchwarden application and print its version.
+  warden version           Install or use the native MarchWarden application and print its version.
   warden update --check    Check for a release without installing.
   Installation guide: ${installationGuide}`);
 }
@@ -47,7 +47,7 @@ function fetchOfficial(url, options) {
 }
 
 async function installedVersion(executable) {
-  if (!isAbsolute(executable)) throw new Error('Marchwarden returned an invalid installation path.');
+  if (!isAbsolute(executable)) throw new Error('MarchWarden returned an invalid installation path.');
   const { stdout } = await run(executable, ['version'], { timeout: 12000, maxBuffer: 4096, windowsHide: true });
   const version = stdout.trim();
   parseVersion(version);
@@ -77,20 +77,20 @@ async function nativeHelp(adapter) {
 }
 
 function workbenchUpdateRequired(installed) {
-  return new Error(`Marchwarden ${installed} 尚未提供终端更新命令。请通过现有工作台的更新入口升级，再重试。`);
+  return new Error(`MarchWarden ${installed} 尚未提供终端更新命令。请通过现有工作台的更新入口升级，再重试。`);
 }
 
 function accountRoutingRequired(installed) {
-  return new Error(`Marchwarden ${installed} 尚未支持按名称选择 Claude 账号。请在 Marchwarden 工作台更新应用，再重试。`);
+  return new Error(`MarchWarden ${installed} 尚未支持按名称选择 Claude 账号。请在 MarchWarden 工作台更新应用，再重试。`);
 }
 
 async function verifyInstallation(executable, version, existing, update, accounts) {
   const installed = await installedVersion(executable);
   if (existing && compareVersions(installed, version) < 0) {
-    throw new Error(`Marchwarden ${version} or later is required. Complete the native update, then retry.`);
+    throw new Error(`MarchWarden ${version} or later is required. Complete the native update, then retry.`);
   }
   if (!existing && installed !== version) {
-    throw new Error(`The installed Marchwarden reports ${installed}; the npm package requested ${version}.`);
+    throw new Error(`The installed MarchWarden reports ${installed}; the npm package requested ${version}.`);
   }
   if (update || accounts) {
     const capabilities = await nativeCapabilities(executable, installed);
@@ -154,20 +154,20 @@ export async function nativeCommand(version, adapter, args = [], planFor = makeP
     }
   }
   if (checkOnly) {
-    console.log(installed ? `本机 Marchwarden ${installed} 尚未提供终端更新检查。` : '本机尚未安装原生 Marchwarden。');
-    console.log(`此 npm 包对应 Marchwarden ${version}。安装说明见 ${installationGuide}`);
+    console.log(installed ? `本机 MarchWarden ${installed} 尚未提供终端更新检查。` : '本机尚未安装原生 MarchWarden。');
+    console.log(`此 npm 包对应 MarchWarden ${version}。安装说明见 ${installationGuide}`);
     const plan = await pinnedRelease(options, planFor);
     console.log(`已确认当前平台的官方发行包 ${plan.asset} 可用。`);
     return null;
   }
   if (compareVersions(version, cliFloor) < 0) {
-    throw new Error('The terminal launcher requires Marchwarden 0.2.2 or later. Install the warden npm package for that release once it is published.');
+    throw new Error('The terminal launcher requires MarchWarden 0.2.2 or later. Install the warden npm package for that release once it is published.');
   }
   if (existing && adapter.upgradeExisting) {
     const executable = await adapter.upgradeExisting(existing, installed, version);
     return verifyInstallation(executable, version, existing, update, accounts);
   }
-  console.error(`Preparing the official Marchwarden ${version} application for ${options.platform}…`);
+  console.error(`Preparing the official MarchWarden ${version} application for ${options.platform}…`);
   const plan = await pinnedRelease(options, planFor);
   let directory;
   try {

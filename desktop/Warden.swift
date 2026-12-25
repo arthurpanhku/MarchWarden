@@ -118,7 +118,7 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             }
         } catch {
             let alert = NSAlert()
-            alert.messageText = error is WardenUpdateBusy ? "Marchwarden 更新进行中" : "无法打开 Marchwarden 工作台"
+            alert.messageText = error is WardenUpdateBusy ? "MarchWarden 更新进行中" : "无法打开 MarchWarden 工作台"
             alert.informativeText = error.localizedDescription
             alert.runModal()
             return
@@ -142,7 +142,7 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         NSApp.appearance = mode == "system" ? nil : NSAppearance(named: mode == "dark" ? .darkAqua : .aqua)
         makeMenus()
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 850), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "Marchwarden"
+        window.title = "MarchWarden"
         window.titlebarAppearsTransparent = false
         window.backgroundColor = .windowBackgroundColor
         window.minSize = NSSize(width: 820, height: 580)
@@ -164,7 +164,7 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         nativeInput = WardenNativeInput(frame: .zero)
         nativeInput.configure(web: webView)
         content.addSubview(nativeInput)
-        loading = NSTextField(labelWithString: WardenLanguage.text("正在启动 Marchwarden 工作台…"))
+        loading = NSTextField(labelWithString: WardenLanguage.text("正在启动 MarchWarden 工作台…"))
         loading.font = NSFont.systemFont(ofSize: 16, weight: .medium)
         loading.textColor = .labelColor
         loading.alignment = .center
@@ -205,9 +205,9 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         let main = NSMenu()
         let appItem = NSMenuItem()
         main.addItem(appItem)
-        let appMenu = NSMenu(title: "Marchwarden")
+        let appMenu = NSMenu(title: "MarchWarden")
         appItem.submenu = appMenu
-        appMenu.addItem(withTitle: WardenLanguage.text("关于 Marchwarden"), action: #selector(about), keyEquivalent: "")
+        appMenu.addItem(withTitle: WardenLanguage.text("关于 MarchWarden"), action: #selector(about), keyEquivalent: "")
         appMenu.addItem(withTitle: WardenLanguage.text("检查应用更新…"), action: #selector(checkApplicationUpdate), keyEquivalent: "")
         completeUpdateMenu = appMenu.addItem(withTitle: WardenLanguage.text("完成待安装更新…"), action: #selector(completePendingUpdate), keyEquivalent: "")
         completeUpdateMenu.isHidden = !controllerNeedsUpdate
@@ -217,10 +217,10 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             appMenu.addItem(withTitle: WardenLanguage.text("安装终端命令…"), action: #selector(installTerminalCommand), keyEquivalent: "")
         }
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: WardenLanguage.text("隐藏 Marchwarden"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: WardenLanguage.text("隐藏 MarchWarden"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(withTitle: WardenLanguage.text("显示全部"), action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: WardenLanguage.text("退出 Marchwarden…"), action: #selector(requestQuit), keyEquivalent: "q")
+        appMenu.addItem(withTitle: WardenLanguage.text("退出 MarchWarden…"), action: #selector(requestQuit), keyEquivalent: "q")
         let file = NSMenu(title: WardenLanguage.text("文件"))
         file.addItem(withTitle: WardenLanguage.text("打开项目…"), action: #selector(openProject), keyEquivalent: "o")
         file.addItem(.separator())
@@ -268,7 +268,7 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     @objc private func about() {
         let version = Bundle.main.object(forInfoDictionaryKey: "WardenVersion") as? String ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? WardenLanguage.text("开发版本")
         let status = controllerNeedsUpdate ? "\n" + WardenLanguage.text("当前连接旧后台；更新尚未完成。") : ""
-        NSApp.orderFrontStandardAboutPanel(options: [.applicationName:"Marchwarden", .applicationVersion:version, .credits:NSAttributedString(string:WardenLanguage.text("本机隔离编码工作区") + "\n" + WardenLanguage.text("基于 agent-vm、Lima、Firefox ESR、noVNC 与 xterm.js") + status)])
+        NSApp.orderFrontStandardAboutPanel(options: [.applicationName:"MarchWarden", .applicationVersion:version, .credits:NSAttributedString(string:WardenLanguage.text("本机隔离编码工作区") + "\n" + WardenLanguage.text("基于 agent-vm、Lima、Firefox ESR、noVNC 与 xterm.js") + status)])
     }
     @objc private func settings() { action("settings") }
     @objc private func installTerminalCommand() {
@@ -400,7 +400,7 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     private func bootstrap(options: [String] = []) {
         bootstrapGeneration += 1
         let generation = bootstrapGeneration
-        loading.stringValue = options.contains("--complete-update") ? WardenLanguage.text("正在停止环境并切换到新版后台…") : WardenLanguage.text("正在启动 Marchwarden 工作台…")
+        loading.stringValue = options.contains("--complete-update") ? WardenLanguage.text("正在停止环境并切换到新版后台…") : WardenLanguage.text("正在启动 MarchWarden 工作台…")
         loading.isHidden = false; retry.isHidden = true; webView.isHidden = true
         completeUpdateButton.isHidden = true; existingEnvironmentButton.isHidden = true
         requestEntry(options: options) { result in
@@ -409,8 +409,8 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             case .success(let entry):
                 self.controllerNeedsUpdate = entry.status != "ready"
                 self.completeUpdateMenu.isHidden = !self.controllerNeedsUpdate
-                let appTitle = "Marchwarden"
-                self.window.title = self.controllerNeedsUpdate ? WardenLanguage.text("Marchwarden（更新待完成）") : appTitle
+                let appTitle = "MarchWarden"
+                self.window.title = self.controllerNeedsUpdate ? WardenLanguage.text("MarchWarden（更新待完成）") : appTitle
                 if let url = entry.url { self.expectedPort = url.port!; self.webView.load(URLRequest(url: url)) }
                 else { self.displayError(entry.message); self.completeUpdateButton.isHidden = false; self.existingEnvironmentButton.isHidden = false }
             case .failure(.reported(let message)):
@@ -593,7 +593,7 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             let connection = body["connection_id"] as? String ?? "local"
             requestEntry { result in
                 guard case .success(let entry) = result, let url = entry.url else {
-                    self.accountDeviceBusy = false; replyHandler(nil,"无法连接本地账户，请重新打开 Marchwarden"); return
+                    self.accountDeviceBusy = false; replyHandler(nil,"无法连接本地账户，请重新打开 MarchWarden"); return
                 }
                 Task.detached {
                     do {
@@ -637,7 +637,7 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             retry.title = WardenLanguage.text("重试连接")
             existingEnvironmentButton.title = WardenLanguage.text("打开现有环境保存文件")
             completeUpdateButton.title = WardenLanguage.text("保存后停止环境并完成更新")
-            window.title = controllerNeedsUpdate ? WardenLanguage.text("Marchwarden（更新待完成）") : "Marchwarden"
+            window.title = controllerNeedsUpdate ? WardenLanguage.text("MarchWarden（更新待完成）") : "MarchWarden"
             replyHandler(true, nil)
         case "appearance":
             guard let mode = body["mode"] as? String, ["system", "light", "dark"].contains(mode), let background = body["background"] as? String, background.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil else { replyHandler(nil,"外观参数无效"); return }
@@ -829,7 +829,7 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             panel.canChooseDirectories = true; panel.canChooseFiles = false
             panel.canCreateDirectories = false; panel.allowsMultipleSelection = false
             panel.prompt = WardenLanguage.text(mode == "write" ? "允许云端读写" : "允许云端读取")
-            panel.message = WardenLanguage.text(mode == "write" ? "云端 Marchwarden 可以读取、修改和删除所选项目中的文件。" : "云端 Marchwarden 可以读取所选项目中的文件。")
+            panel.message = WardenLanguage.text(mode == "write" ? "云端 MarchWarden 可以读取、修改和删除所选项目中的文件。" : "云端 MarchWarden 可以读取所选项目中的文件。")
             nativeFilePanelOpen = true
             panel.beginSheetModal(for: window) { response in
                 self.nativeFilePanelOpen = false
@@ -841,7 +841,7 @@ final class WardenApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.canCreateDirectories = true; panel.allowsMultipleSelection = false
             let storage = (body["purpose"] as? String) == "environmentStorage"
             panel.prompt = WardenLanguage.text(storage ? "选择文件夹" : "共享此项目")
-            panel.message = WardenLanguage.text(storage ? "请选择用于保存镜像和虚拟磁盘的空文件夹。" : "仅此文件夹会与 Marchwarden 共享。请选择具体项目。")
+            panel.message = WardenLanguage.text(storage ? "请选择用于保存镜像和虚拟磁盘的空文件夹。" : "仅此文件夹会与 MarchWarden 共享。请选择具体项目。")
             nativeFilePanelOpen = true
             panel.beginSheetModal(for:window) { response in self.nativeFilePanelOpen = false; replyHandler(response == .OK ? panel.url?.path : "",nil) }
         case "notificationStatus":

@@ -1,4 +1,4 @@
-// Package diagnostics owns Marchwarden's local, bounded diagnostic record. Never pass
+// Package diagnostics owns MarchWarden's local, bounded diagnostic record. Never pass
 // terminal traffic, user files, request bodies or credential objects to it.
 package diagnostics
 

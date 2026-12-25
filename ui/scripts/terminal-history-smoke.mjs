@@ -57,8 +57,8 @@ try {
     state.terminals = [tab];
     return route.fulfill({ json: tab });
   });
-  await page.getByRole("button", { name: "启动 Marchwarden 环境", exact: true }).waitFor();
-  await page.getByRole("button", { name: "启动 Marchwarden 环境", exact: true }).click();
+  await page.getByRole("button", { name: "启动 MarchWarden 环境", exact: true }).waitFor();
+  await page.getByRole("button", { name: "启动 MarchWarden 环境", exact: true }).click();
   await page.getByRole("button", { name: "新建终端", exact: true }).first().waitFor();
   await page.getByRole("button", { name: "新建终端", exact: true }).first().click();
   await page.getByRole("menuitem", { name: /Claude/ }).first().waitFor();

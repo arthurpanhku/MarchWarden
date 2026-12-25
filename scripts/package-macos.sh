@@ -51,17 +51,17 @@ ditto "$bundle" "$stage/Warden.app"
 ln -s /Applications "$stage/Applications"
 if [[ $arch == amd64 ]]; then chip_zh='Intel 处理器的 Mac（需支持 VT-x 硬件虚拟化）'; else chip_zh='Apple Silicon Mac'; fi
 cat > "$stage/安装说明 - Read Me.txt" <<EOF
-Marchwarden — 本机隔离编码工作区
+MarchWarden — 本机隔离编码工作区
 
 1. 将 Warden.app 拖入 Applications（应用程序）。
-2. 从应用程序打开 Marchwarden，设置本地账户，并按首次引导选择客机系统、存储位置和代理。
+2. 从应用程序打开 MarchWarden，设置本地账户，并按首次引导选择客机系统、存储位置和代理。
 3. 添加自己的 Clash/Mihomo YAML 订阅或配置并选择节点，创建和启动环境。首次需下载系统镜像和工具，请保持网络连接。
-4. 打开项目或新建终端，输入 claude，并在 Marchwarden 浏览器内登录自己的 Claude 账户。
+4. 打开项目或新建终端，输入 claude，并在 MarchWarden 浏览器内登录自己的 Claude 账户。
 
 需要 ${chip_zh}、macOS 14 或更新版本。无需安装 Go、Node.js 或 Clash。
 代理服务与 Claude 账户需自行准备。具体版本与发布状态以发行说明为准。
 共享项目中的文件修改会直接写回 Mac；请备份重要项目。
-升级前请退出 Marchwarden 并停止环境，再替换应用程序；配置与项目文件会保留。
+升级前请退出 MarchWarden 并停止环境，再替换应用程序；配置与项目文件会保留。
 
 Drag Warden.app into Applications, then open it from Applications.
 Complete the local account and environment setup, add your own Clash/Mihomo
@@ -75,7 +75,7 @@ https://github.com/arthurpanhku/MarchWarden/blob/main/docs/getting-started.md
 https://github.com/arthurpanhku/MarchWarden/issues
 EOF
 artifact="Warden-$version-macos-$arch.dmg"
-bash scripts/create-macos-dmg.sh "$stage" -volname Marchwarden -ov "$release/$artifact"
+bash scripts/create-macos-dmg.sh "$stage" -volname MarchWarden -ov "$release/$artifact"
 codesign --force --sign "$WARDEN_SIGNING_IDENTITY" --timestamp "$release/$artifact"
 xcrun notarytool submit "$release/$artifact" "${notary_credentials[@]}" \
   --wait --timeout 20m --output-format json > "$release/dmg-notarization.json"

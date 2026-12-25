@@ -28,7 +28,7 @@ func (s *Server) linuxPathHasPrefix(path, prefix string) bool {
 
 func (s *Server) guestProfileOptions(w http.ResponseWriter, r *http.Request) {
 	if !s.hasTrustedView(r) {
-		http.Error(w, "请在已信任的 Marchwarden 窗口配置客机", http.StatusForbidden)
+		http.Error(w, "请在已信任的 MarchWarden 窗口配置客机", http.StatusForbidden)
 		return
 	}
 	if r.Method == http.MethodPost {

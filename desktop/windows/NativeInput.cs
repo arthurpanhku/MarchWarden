@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Warden.Windows;
 
-// A real Win32 edit control supplies TSF/IMM the caret while Marchwarden owns no
+// A real Win32 edit control supplies TSF/IMM the caret while MarchWarden owns no
 // remote document text. Only this control's transient composition is read.
 internal sealed class NativeInput : TextBox
 {
@@ -258,7 +258,7 @@ internal sealed class NativeInput : TextBox
             }
             if (message.Msg == End && composing) { composing = false; Emit("compositionend", ""); }
         }
-        // Marchwarden already delivered RESULTSTR. DefWindowProc would turn it into
+        // MarchWarden already delivered RESULTSTR. DefWindowProc would turn it into
         // WM_IME_CHAR/WM_CHAR and send a second copy through OnKeyPress.
         if (committed) { message.Result = IntPtr.Zero; return; }
         // The control participates in native text services but paints no text.

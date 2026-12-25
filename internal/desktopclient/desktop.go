@@ -299,7 +299,7 @@ func (l Launcher) launch(profile string, gateway bool, options DesktopOptions, s
 	if err == nil {
 		defer current.Close()
 		if !l.accepts(current, gateway) {
-			return DesktopResult{}, errors.New("此目录已被另一种 Marchwarden 服务使用，请核对配置路径")
+			return DesktopResult{}, errors.New("此目录已被另一种 MarchWarden 服务使用，请核对配置路径")
 		}
 		if options.CompleteUpdate {
 			err = l.stop(current)
@@ -393,7 +393,7 @@ func (l Launcher) prepareUpdate(configPath string, stop, gateway bool) (DesktopR
 	}
 	defer c.Close()
 	if !l.accepts(c, gateway) {
-		return DesktopResult{}, errors.New("此目录已被另一种 Marchwarden 服务使用，请核对配置路径")
+		return DesktopResult{}, errors.New("此目录已被另一种 MarchWarden 服务使用，请核对配置路径")
 	}
 	if stop {
 		if err = l.stop(c); err != nil {
@@ -462,7 +462,7 @@ func (c *Controller) exitTimeout() error {
 	}
 	if next, err := OpenController(c.Profile); err == nil && next.Record.PID != c.Record.PID {
 		next.Close()
-		return fmt.Errorf("%s退出期间又启动了新的%s（进程 %d，原进程 %d），通常是 Marchwarden 窗口正在重新连接。未强制结束进程，请关闭 Marchwarden 窗口后重试更新。", service, service, next.Record.PID, c.Record.PID)
+		return fmt.Errorf("%s退出期间又启动了新的%s（进程 %d，原进程 %d），通常是 MarchWarden 窗口正在重新连接。未强制结束进程，请关闭 MarchWarden 窗口后重试更新。", service, service, next.Record.PID, c.Record.PID)
 	}
 	return fmt.Errorf("%s（进程 %d）尚未退出，未强制结束进程。请稍后重试更新。", service, c.Record.PID)
 }

@@ -95,10 +95,10 @@ func (b *Browser) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		case "/link-bootstrap":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			if strings.HasSuffix(r.UserAgent(), " WardenMobile/1 WardenLocale/en") {
-				_, _ = w.Write([]byte(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Marchwarden</title><body>Connecting to Marchwarden…<script src="/link-bootstrap.js"></script></body></html>`))
+				_, _ = w.Write([]byte(`<!doctype html><html lang="en"><meta charset="utf-8"><title>MarchWarden</title><body>Connecting to MarchWarden…<script src="/link-bootstrap.js"></script></body></html>`))
 				return
 			}
-			_, _ = w.Write([]byte(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Marchwarden</title><body>正在连接 Marchwarden…<script src="/link-bootstrap.js"></script></body></html>`))
+			_, _ = w.Write([]byte(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>MarchWarden</title><body>正在连接 MarchWarden…<script src="/link-bootstrap.js"></script></body></html>`))
 			return
 		case "/link-bootstrap.js":
 			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")

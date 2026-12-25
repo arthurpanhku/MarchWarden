@@ -8,7 +8,7 @@ import (
 
 // accountServer builds a server whose registry holds n ready managed accounts,
 // each signed in under its own identity. It is plain multi-account setup: the
-// accounts carry no quota and Marchwarden never picks between them.
+// accounts carry no quota and MarchWarden never picks between them.
 func accountServer(t *testing.T, n int) (*Server, claudeAccountList) {
 	t.Helper()
 	s := testServer(t)

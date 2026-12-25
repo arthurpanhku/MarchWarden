@@ -358,7 +358,7 @@ public final class MainActivity extends Activity {
         mark.setBackground(surface(palette.panel, 18, false));
         mark.setClipToOutline(true);
         form.addView(mark, dp(120), dp(120));
-        TextView title = text("Marchwarden", 38, palette.ink);
+        TextView title = text("MarchWarden", 38, palette.ink);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, dp(8), 0, dp(52));

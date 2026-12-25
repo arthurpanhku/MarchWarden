@@ -174,7 +174,7 @@ func TestLiveAboutWithStoppedWardenProxy(t *testing.T) {
 	if got.Source.Status == "failed" || !validCommit(got.Source.Commit) || got.Release.Status == "failed" || got.Release.Version == "" {
 		t.Fatalf("host-only check: %+v", got)
 	}
-	t.Logf("Host-only update check succeeded with no Marchwarden profile: source=%s release=%s prerelease=%t", got.Source.Status, got.Release.Version, got.Release.Prerelease)
+	t.Logf("Host-only update check succeeded with no MarchWarden profile: source=%s release=%s prerelease=%t", got.Source.Status, got.Release.Version, got.Release.Prerelease)
 }
 
 func TestMetadataWithoutLocalRuntimePreservesHostFailure(t *testing.T) {

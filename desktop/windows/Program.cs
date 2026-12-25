@@ -55,7 +55,7 @@ internal static class Program
         if (RuntimeInformation.ProcessArchitecture != architecture || Environment.OSVersion.Version.Build < minimumBuild)
         {
             if (SmokeOutput == null)
-                MessageBox.Show(InterfaceLanguage.Text("Marchwarden 需要匹配的原生 Windows 架构。x64 需要 Windows 10 22H2 或更高版本，ARM64 需要 Windows 11 24H2 或更高版本。"), "Marchwarden");
+                MessageBox.Show(InterfaceLanguage.Text("MarchWarden 需要匹配的原生 Windows 架构。x64 需要 Windows 10 22H2 或更高版本，ARM64 需要 Windows 11 24H2 或更高版本。"), "MarchWarden");
             return 1;
         }
         var key = InstanceKey();
@@ -75,16 +75,16 @@ internal static class Program
                     // mutex then passes to this launch, which opens here.
                     try { owner = mutex.WaitOne(TimeSpan.FromSeconds(15)); }
                     catch (AbandonedMutexException) { owner = true; }
-                    if (!owner) MessageBox.Show(InterfaceLanguage.Text("Marchwarden 已在运行，但窗口暂时无法唤起。请从任务栏打开 Marchwarden。"), "Marchwarden");
+                    if (!owner) MessageBox.Show(InterfaceLanguage.Text("MarchWarden 已在运行，但窗口暂时无法唤起。请从任务栏打开 MarchWarden。"), "MarchWarden");
                 }
             }
             // CurrentUserOnly rejects a pipe whose owner is the other elevation's
             // default owner (the user or Administrators) with UnauthorizedAccessException.
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                MessageBox.Show(InterfaceLanguage.Text("Marchwarden 已在运行，但窗口暂时无法唤起。请从任务栏打开 Marchwarden。"), "Marchwarden");
+                MessageBox.Show(InterfaceLanguage.Text("MarchWarden 已在运行，但窗口暂时无法唤起。请从任务栏打开 MarchWarden。"), "MarchWarden");
             }
-            catch (TimeoutException) { MessageBox.Show(InterfaceLanguage.Text("Marchwarden 正在启动，请稍候。"), "Marchwarden"); }
+            catch (TimeoutException) { MessageBox.Show(InterfaceLanguage.Text("MarchWarden 正在启动，请稍候。"), "MarchWarden"); }
             if (!owner) return 0;
         }
         // Held, never locked: its existence tells a later launch that this

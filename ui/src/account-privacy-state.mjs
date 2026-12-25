@@ -32,7 +32,7 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Messages from the controller, the guest and the network are not guaranteed
 // to leave out names. While names are hidden, each known name, email, command
-// name, organization, Marchwarden ID and Desktop name is replaced with the masked
+// name, organization, MarchWarden ID and Desktop name is replaced with the masked
 // caption, and any other email address with a generic name. The rest of the
 // message, including that an operation failed, stays as it is.
 export function accountRedactor({ accounts, detected, desktops, values } = {}, tr) {

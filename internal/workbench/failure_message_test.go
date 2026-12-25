@@ -146,7 +146,7 @@ func TestLinuxPrerequisitesExplainMissingQEMUAndKVM(t *testing.T) {
 				t.Errorf("missing %q from %q", value, message)
 			}
 		}
-		for _, value := range []string{"PATHEXT", ".EXE", "重新运行 Marchwarden 安装程序", "private-value"} {
+		for _, value := range []string{"PATHEXT", ".EXE", "重新运行 MarchWarden 安装程序", "private-value"} {
 			if strings.Contains(message, value) {
 				t.Errorf("unexpected %q in %q", value, message)
 			}

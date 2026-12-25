@@ -574,7 +574,7 @@ export function SettingsPanel({
               <>
                 <div className="section-title">
                   <h3>{tr("时区与语言")}</h3>
-                  <p>{tr("这些设置作用于 Marchwarden 内的系统、CLI 和浏览器。")}</p>
+                  <p>{tr("这些设置作用于 MarchWarden 内的系统、CLI 和浏览器。")}</p>
                 </div>
                 <div className="settings-card">
                   <div className="settings-row">
@@ -860,7 +860,7 @@ export function SettingsPanel({
               <>
                 <div className="section-title">
                   <h3>{tr("环境与恢复")}</h3>
-                  <p>{isRemoteClient() ? tr("项目位于云端，Marchwarden 中的改动会直接保存到云端文件。") : tr("所有项目共用一个 Marchwarden 环境")}</p>
+                  <p>{isRemoteClient() ? tr("项目位于云端，MarchWarden 中的改动会直接保存到云端文件。") : tr("所有项目共用一个 MarchWarden 环境")}</p>
                 </div>
                 <div className="settings-card">
                   <div className="settings-row">

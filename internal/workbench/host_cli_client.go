@@ -43,7 +43,7 @@ func cliTerminalLine(c *terminalCounts) string {
 	return fmt.Sprintf("终端：运行中 %d 个（Claude %d 个，本机终端控制 %d 个），已结束 %d 个。", c.Running, c.Claude, c.HostControlled, c.Ended)
 }
 
-const cliServiceRunning = "Marchwarden 后台服务正在运行。"
+const cliServiceRunning = "MarchWarden 后台服务正在运行。"
 const cliStatusPath = "/api/status?view=runtime"
 
 func cliCall(ctx context.Context, c *desktopclient.Controller, method, path string, in, out any) error {
@@ -147,7 +147,7 @@ func launchHostCLIDesktop(config string, windowOnly bool) error {
 		}
 	}
 	if _, err = os.Stat(command); err != nil {
-		return errors.New("无法找到随 Marchwarden 安装的桌面窗口")
+		return errors.New("无法找到随 MarchWarden 安装的桌面窗口")
 	}
 	return desktopclient.StartDetached(desktopclient.WindowVisible, func() *exec.Cmd {
 		cmd := exec.Command(command, args...)
@@ -182,7 +182,7 @@ func showHostCLIDesktop(ctx context.Context, config string, workload *desktopcli
 				return err
 			}
 			if view.Mode == "remote" || view.Candidate != nil && view.Candidate.Mode != "local" {
-				return errors.New("Marchwarden 窗口正在使用远程环境。请切换到本机环境后重试此命令。")
+				return errors.New("MarchWarden 窗口正在使用远程环境。请切换到本机环境后重试此命令。")
 			}
 			if view.Mode == "local" && view.State.State == "connected" {
 				// A hidden window may still point at the controller replaced by
@@ -203,7 +203,7 @@ func showHostCLIDesktop(ctx context.Context, config string, workload *desktopcli
 					return nil
 				}
 				if code != http.StatusConflict && code != http.StatusBadGateway && code != http.StatusServiceUnavailable {
-					return fmt.Errorf("无法确认 Marchwarden 窗口的本机连接（HTTP %d）", code)
+					return fmt.Errorf("无法确认 MarchWarden 窗口的本机连接（HTTP %d）", code)
 				}
 			}
 			input := desktopclient.SwitchRequest{Mode: "local", ConnectionID: view.ConnectionID}
@@ -217,7 +217,7 @@ func showHostCLIDesktop(ctx context.Context, config string, workload *desktopcli
 					input.LocalAction = "auto"
 					path = "commit"
 				case "failed":
-					return fmt.Errorf("无法连接 Marchwarden 本机窗口：%s", view.Candidate.Connection.Message)
+					return fmt.Errorf("无法连接 MarchWarden 本机窗口：%s", view.Candidate.Connection.Message)
 				}
 			}
 			if path != "" {
@@ -227,14 +227,14 @@ func showHostCLIDesktop(ctx context.Context, config string, workload *desktopcli
 				}
 				// A concurrent window may have advanced the same generation.
 				if code != http.StatusOK && code != http.StatusAccepted && code != http.StatusConflict {
-					return fmt.Errorf("无法打开 Marchwarden 本机环境（HTTP %d）：%s", code, reason)
+					return fmt.Errorf("无法打开 MarchWarden 本机环境（HTTP %d）：%s", code, reason)
 				}
 			}
 		}
 		select {
 		case <-ctx.Done():
 			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-				return errors.New("Marchwarden 本机窗口未就绪。请在 Marchwarden 中打开本机环境后重试。")
+				return errors.New("MarchWarden 本机窗口未就绪。请在 MarchWarden 中打开本机环境后重试。")
 			}
 			return ctx.Err()
 		case <-tick.C:
@@ -248,9 +248,9 @@ func cliWorkbenchAccessHint(ctx context.Context, c *desktopclient.Controller) (s
 		return "", err
 	}
 	if account.Exists {
-		return "Marchwarden 本机工作台已锁定，请在 Marchwarden 窗口解锁。", nil
+		return "MarchWarden 本机工作台已锁定，请在 MarchWarden 窗口解锁。", nil
 	}
-	return "请在 Marchwarden 窗口完成本机工作台的首次设置。", nil
+	return "请在 MarchWarden 窗口完成本机工作台的首次设置。", nil
 }
 
 // Resume only a trust grant the user already enabled. The same service that
@@ -301,7 +301,7 @@ func cliWaitAccess(ctx context.Context, c *desktopclient.Controller, config stri
 			if !init.Required {
 				return status, nil
 			}
-			hint = "请在 Marchwarden 窗口完成本机环境的首次配置。"
+			hint = "请在 MarchWarden 窗口完成本机环境的首次配置。"
 		}
 		if !interactive {
 			return status, errors.New(hint)
@@ -365,7 +365,7 @@ func stopHostWarden(ctx context.Context, config string, interactive bool, stderr
 		return err
 	}
 	if !view.Known {
-		return errors.New("无法确认本机环境的状态，请在 Marchwarden 工作台检查后重试")
+		return errors.New("无法确认本机环境的状态，请在 MarchWarden 工作台检查后重试")
 	}
 	if view.Busy || view.Running || view.LiveTerminals > 0 {
 		if _, err = cliWaitAccess(ctx, c, config, interactive, false, stderr); err != nil {
@@ -385,7 +385,7 @@ func stopHostWarden(ctx context.Context, config string, interactive bool, stderr
 	return releaseLocal(c, ctx, view.DesktopLocalStatus, false)
 }
 
-// HostCLIOptions are Marchwarden's own settings for a host CLI invocation. They are
+// HostCLIOptions are MarchWarden's own settings for a host CLI invocation. They are
 // never forwarded to the guest program.
 type HostCLIOptions struct {
 	// CloseOnDisconnect ends an interactive `warden claude` session started by
@@ -444,7 +444,7 @@ func HostCLIWithOptions(ctx context.Context, config, action string, args []strin
 			return 1, err
 		}
 		if action == "stop" {
-			fmt.Fprintln(out, "Marchwarden 环境和后台服务已停止。")
+			fmt.Fprintln(out, "MarchWarden 环境和后台服务已停止。")
 			return 0, nil
 		}
 		action = "start"
@@ -462,11 +462,11 @@ func HostCLIWithOptions(ctx context.Context, config, action string, args []strin
 		if err != nil {
 			return 1, err
 		}
-		fmt.Fprintln(out, "Marchwarden 后台服务未运行。")
+		fmt.Fprintln(out, "MarchWarden 后台服务未运行。")
 		if running {
-			fmt.Fprintln(out, "Marchwarden 环境正在运行。")
+			fmt.Fprintln(out, "MarchWarden 环境正在运行。")
 		} else {
-			fmt.Fprintln(out, "Marchwarden 环境已停止。")
+			fmt.Fprintln(out, "MarchWarden 环境已停止。")
 		}
 		return 0, nil
 	}
@@ -495,9 +495,9 @@ func HostCLIWithOptions(ctx context.Context, config, action string, args []strin
 					return 1, err
 				}
 				if local.Known && local.Running {
-					fmt.Fprintln(out, "Marchwarden 环境正在运行。")
+					fmt.Fprintln(out, "MarchWarden 环境正在运行。")
 				} else if local.Known {
-					fmt.Fprintln(out, "Marchwarden 环境已停止。")
+					fmt.Fprintln(out, "MarchWarden 环境已停止。")
 				}
 				fmt.Fprintln(out, hint)
 				return 0, nil
@@ -506,15 +506,15 @@ func HostCLIWithOptions(ctx context.Context, config, action string, args []strin
 		}
 		terminals := cliTerminalLine(status.Terminals)
 		if status.Ready && status.Running {
-			fmt.Fprintln(out, "Marchwarden 环境已就绪。")
+			fmt.Fprintln(out, "MarchWarden 环境已就绪。")
 			if terminals != "" {
 				fmt.Fprintln(out, terminals)
 			}
 			return cliExchange(ctx, c, hostCLIRequest{Action: "account-status"}, in, out, errOut, out)
 		} else if status.Running {
-			fmt.Fprintln(out, "Marchwarden 环境正在准备。")
+			fmt.Fprintln(out, "MarchWarden 环境正在准备。")
 		} else {
-			fmt.Fprintln(out, "Marchwarden 环境已停止。")
+			fmt.Fprintln(out, "MarchWarden 环境已停止。")
 		}
 		if terminals != "" {
 			fmt.Fprintln(out, terminals)
@@ -569,7 +569,7 @@ func HostCLIWithOptions(ctx context.Context, config, action string, args []strin
 		}
 	}
 	if !status.Ready || action == "start" && !status.Running || rebuild {
-		fmt.Fprintln(errOut, "正在启动 Marchwarden 环境…")
+		fmt.Fprintln(errOut, "正在启动 MarchWarden 环境…")
 		operation := "start"
 		if rebuild {
 			operation = "rebuild"
@@ -581,11 +581,11 @@ func HostCLIWithOptions(ctx context.Context, config, action string, args []strin
 			return 1, err
 		}
 		if !status.Ready || action == "start" && !status.Running {
-			return 1, errors.New("环境尚未就绪，请在 Marchwarden 工作台查看启动详情")
+			return 1, errors.New("环境尚未就绪，请在 MarchWarden 工作台查看启动详情")
 		}
 	}
 	if action == "start" {
-		fmt.Fprintln(out, "Marchwarden 后台服务和本机环境已就绪。")
+		fmt.Fprintln(out, "MarchWarden 后台服务和本机环境已就绪。")
 		if status.NetworkOpen != nil && !*status.NetworkOpen {
 			fmt.Fprintln(errOut, "本机环境可用，外网尚未放行。请在工作台查看联网检查。")
 		}
@@ -593,9 +593,9 @@ func HostCLIWithOptions(ctx context.Context, config, action string, args []strin
 	}
 	if status.Running && status.NetworkOpen != nil && !*status.NetworkOpen && (action == "login" || !cliGlobal(args) && !cliSubcommand(args)) {
 		if status.NetworkPaused {
-			fmt.Fprintln(errOut, "Marchwarden 已暂停联网，可在工作台恢复。")
+			fmt.Fprintln(errOut, "MarchWarden 已暂停联网，可在工作台恢复。")
 		} else {
-			fmt.Fprintln(errOut, "Marchwarden 外网尚未放行，请在工作台查看联网检查。")
+			fmt.Fprintln(errOut, "MarchWarden 外网尚未放行，请在工作台查看联网检查。")
 		}
 	}
 	var dir string
@@ -642,7 +642,7 @@ func cliExchange(ctx context.Context, controller *desktopclient.Controller, in h
 	if err != nil {
 		if resp != nil {
 			defer resp.Body.Close()
-			return 1, fmt.Errorf("Marchwarden 终端连接失败（HTTP %d）", resp.StatusCode)
+			return 1, fmt.Errorf("MarchWarden 终端连接失败（HTTP %d）", resp.StatusCode)
 		}
 		return 1, err
 	}
@@ -691,11 +691,11 @@ func cliExchange(ctx context.Context, controller *desktopclient.Controller, in h
 			if ctx.Err() != nil {
 				return 1, ctx.Err()
 			}
-			return 1, errors.New("Marchwarden 终端连接已断开，或工作台已锁定")
+			return 1, errors.New("MarchWarden 终端连接已断开，或工作台已锁定")
 		}
 		if kind == websocket.BinaryMessage {
 			if len(data) == 0 {
-				return 1, errors.New("无效的 Marchwarden 终端数据")
+				return 1, errors.New("无效的 MarchWarden 终端数据")
 			}
 			dst := stdout
 			chunk := data[1:]
@@ -710,7 +710,7 @@ func cliExchange(ctx context.Context, controller *desktopclient.Controller, in h
 					chunk = display.filter(chunk, data[0] == 'h')
 				}
 			default:
-				return 1, errors.New("未知的 Marchwarden 输出通道")
+				return 1, errors.New("未知的 MarchWarden 输出通道")
 			}
 			if _, err = dst.Write(chunk); err != nil {
 				return 1, err

@@ -36,11 +36,11 @@ func TestAgentDoctorReportsHostVirtualizationBeforeInstall(t *testing.T) {
 	}{
 		{"windows hypervisor off", guestos.Inspection{Guest: guestos.Debian13, WorkbenchSupport: "supported", Detail: whpxOff},
 			"host_virtualization_unavailable", "blocked", "fix_host_virtualization",
-			[]string{host.HypervisorLaunchOff, "bcdedit /enum", "Marchwarden 不会修改", "warden agent doctor"}, nil},
+			[]string{host.HypervisorLaunchOff, "bcdedit /enum", "MarchWarden 不会修改", "warden agent doctor"}, nil},
 		{"ready", guestos.Inspection{Guest: guestos.Debian13, WorkbenchSupport: "supported", HostCheckPassed: true, Detail: "已检测到 Debian 工作台所需的 Windows Hypervisor Platform 与随附 QEMU。"},
-			"host_virtualization_ready", "ok", "", []string{"Windows Hypervisor Platform"}, []string{"Marchwarden 不会修改"}},
+			"host_virtualization_ready", "ok", "", []string{"Windows Hypervisor Platform"}, []string{"MarchWarden 不会修改"}},
 		{"probe denied", guestos.Inspection{Guest: guestos.Debian13, WorkbenchSupport: "supported", Undetermined: true, Detail: "当前上下文无权检测 macOS 系统虚拟化能力"},
-			"host_virtualization_unknown", "unknown", "host.inspect", []string{"无权检测", "不是主机不支持的结论", "warden agent host.inspect"}, []string{"Marchwarden 不会修改"}},
+			"host_virtualization_unknown", "unknown", "host.inspect", []string{"无权检测", "不是主机不支持的结论", "warden agent host.inspect"}, []string{"MarchWarden 不会修改"}},
 		{"unsupported host", guestos.Inspection{WorkbenchSupport: "unsupported-host", Detail: "Debian 工作台需要 64 位 Windows 10 22H2（19045）或 Windows 11。"},
 			"host_virtualization_unsupported", "blocked", "use_remote_host", []string{"19045", "远程主机"}, nil},
 	} {

@@ -52,7 +52,7 @@ final class HostCredentials {
         return generator.generateKey();
     }
     private static byte[] context(String relay, String pin) {
-        return ("Marchwarden saved host v1\n" + relay + "\n" + pin).getBytes(StandardCharsets.UTF_8);
+        return ("MarchWarden saved host v1\n" + relay + "\n" + pin).getBytes(StandardCharsets.UTF_8);
     }
     synchronized void save(String relay, String pin, String lookup) throws Exception {
         SharedPreferences.Editor change = prefs.edit().putString("relay", relay).putString("pin", pin);

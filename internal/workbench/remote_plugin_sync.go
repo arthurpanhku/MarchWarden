@@ -31,7 +31,7 @@ func (s *Server) hostIsHeadless() bool {
 // capabilities so a connected desktop client can compute an incremental sync.
 func (s *Server) getHostPluginSync(w http.ResponseWriter, r *http.Request) {
 	if !s.hasPluginControlView(r) {
-		http.Error(w, "请通过受信任的 Marchwarden 桌面窗口同步插件", http.StatusForbidden)
+		http.Error(w, "请通过受信任的 MarchWarden 桌面窗口同步插件", http.StatusForbidden)
 		return
 	}
 	s.mu.Lock()
@@ -72,7 +72,7 @@ func (s *Server) getHostPluginSync(w http.ResponseWriter, r *http.Request) {
 // modifying grants, settings or secrets.
 func (s *Server) syncHostPlugin(w http.ResponseWriter, r *http.Request) {
 	if !s.hasPluginControlView(r) {
-		http.Error(w, "请通过受信任的 Marchwarden 桌面窗口同步插件", http.StatusForbidden)
+		http.Error(w, "请通过受信任的 MarchWarden 桌面窗口同步插件", http.StatusForbidden)
 		return
 	}
 	name := strings.TrimSpace(r.URL.Query().Get("name"))

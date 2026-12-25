@@ -36,7 +36,7 @@ enum WardenProfile {
 }
 
 struct WardenUpdateBusy: LocalizedError {
-    var errorDescription: String? { "此安装或配置正由其他 Marchwarden 工作台或更新器使用。请在已打开的工作台更新，或退出后重试 warden update。" }
+    var errorDescription: String? { "此安装或配置正由其他 MarchWarden 工作台或更新器使用。请在已打开的工作台更新，或退出后重试 warden update。" }
 }
 
 /// All profiles using an installed bundle coordinate on the same kernel locks.
@@ -44,12 +44,12 @@ struct WardenUpdateBusy: LocalizedError {
 final class WardenUpdateLock {
     private let descriptor: Int32
     private init(fd: Int32, shared: Bool = false) throws {
-        guard fd >= 0 else { throw WardenUpdateError("无法访问当前 Marchwarden 安装目录") }
+        guard fd >= 0 else { throw WardenUpdateError("无法访问当前 MarchWarden 安装目录") }
         if flock(fd, (shared ? LOCK_SH : LOCK_EX) | LOCK_NB) != 0 {
             let busy = errno == EWOULDBLOCK
             close(fd)
             if busy { throw WardenUpdateBusy() }
-            throw WardenUpdateError("无法锁定 Marchwarden 更新任务，请检查安装位置后重试。")
+            throw WardenUpdateError("无法锁定 MarchWarden 更新任务，请检查安装位置后重试。")
         }
         descriptor = fd
     }
@@ -467,7 +467,7 @@ final class WardenCLIUpdate {
         do {
             windowLock = try WardenUpdateLock(directory: bundle)
             if WardenUpdateProcess.hasOtherWindow(bundle) {
-                receive(["phase": "waiting", "message": "此安装的 Marchwarden 工作台已打开。请在工作台更新，或退出后重试 warden update。"])
+                receive(["phase": "waiting", "message": "此安装的 MarchWarden 工作台已打开。请在工作台更新，或退出后重试 warden update。"])
                 return
             }
         } catch {
@@ -511,7 +511,7 @@ final class WardenCLIUpdate {
                 DispatchQueue.main.async {
                     guard !self.finishing else { return }
                     if authorized && !WardenUpdateProcess.hasOtherWindow(self.bundle) { _ = self.updater.handle("complete") }
-                    else { self.receive(["phase": "waiting", "message": authorized ? "Marchwarden 工作台已打开，请在工作台更新或退出后重试。" : "尚未确认安装，原应用已保留。"]) }
+                    else { self.receive(["phase": "waiting", "message": authorized ? "MarchWarden 工作台已打开，请在工作台更新或退出后重试。" : "尚未确认安装，原应用已保留。"]) }
                 }
             }
         case "current", "manual", "waiting", "handed_off": finish(code: 0)
@@ -608,7 +608,7 @@ final class WardenUpdateProcessMonitor {
 
 /// All transitions for a desktop or terminal update run on the main queue.
 final class WardenAppUpdater {
-    private static let unsignedManualMessage = "当前 macOS 应用未签名或签名无法验证，请从官方发布页下载安装包，退出 Marchwarden 后替换原应用；配置、凭据、项目和虚拟机磁盘会保留。"
+    private static let unsignedManualMessage = "当前 macOS 应用未签名或签名无法验证，请从官方发布页下载安装包，退出 MarchWarden 后替换原应用；配置、凭据、项目和虚拟机磁盘会保留。"
     private let bundleURL: URL
     private let root: URL
     private let onChange: ([String: Any]) -> Void
@@ -727,7 +727,7 @@ final class WardenAppUpdater {
             try WardenUpdateFiles.privateDirectory(root)
             try WardenUpdateFiles.write(data, to: root.appendingPathComponent("launch-\(token).json"))
             launchAcknowledged = true
-            change(["phase": "current", "message": "Marchwarden 已更新至 \(state["currentVersion"] as? String ?? "")"])
+            change(["phase": "current", "message": "MarchWarden 已更新至 \(state["currentVersion"] as? String ?? "")"])
         } catch { failure("更新已安装，但启动确认未能保存") }
     }
     private func change(_ values: [String: Any]) {
@@ -885,7 +885,7 @@ final class WardenAppUpdater {
     private func beginInstallation() {
         guard let prepared, installer == nil else { return }
         if WardenUpdateProcess.hasOtherWindow(bundleURL) {
-            change(["phase": "waiting", "message": "此安装还有其他 Marchwarden 工作台。请保存工作并退出其他窗口后重试更新。", "retryable": true])
+            change(["phase": "waiting", "message": "此安装还有其他 MarchWarden 工作台。请保存工作并退出其他窗口后重试更新。", "retryable": true])
             return
         }
         change(["phase": "installing", "message": "正在准备安装更新", "retryable": false, "officialUpgrade": prepared.unsignedSource])
@@ -901,12 +901,12 @@ final class WardenAppUpdater {
                 if prepared.unsignedSource {
                     guard prepared.team == wardenOfficialAppleTeamID,
                           WardenUpdateFiles.isInstalledApplicationsPath(self.bundleURL) else {
-                        throw WardenUpdateError("请先将 Marchwarden 安装到应用程序目录，再自动切换为官方签名版本")
+                        throw WardenUpdateError("请先将 MarchWarden 安装到应用程序目录，再自动切换为官方签名版本")
                     }
                     try WardenUpdateFiles.verifyUnsignedAppIdentity(self.bundleURL)
                 } else {
                     guard !self.bundleURL.path.hasPrefix("/Volumes/"), self.bundleURL.pathExtension == "app" else {
-                        throw WardenUpdateError("请先将 Marchwarden 安装到应用程序目录，再自动更新")
+                        throw WardenUpdateError("请先将 MarchWarden 安装到应用程序目录，再自动更新")
                     }
                 }
                 do { try WardenUpdateFiles.verifyApp(prepared.app, version: prepared.version, team: prepared.team, validation: task) }
@@ -951,7 +951,7 @@ final class WardenAppUpdater {
             let reply = output.flatMap { WardenUpdateFiles.installerReply(from: $0, within: 15) }
             DispatchQueue.main.async {
                 if reply?["status"] as? String == "committed" {
-                    self.change(["phase": "handed_off", "message": "安全安装程序已接手，将启动新版 Marchwarden 核验后完成安装"])
+                    self.change(["phase": "handed_off", "message": "安全安装程序已接手，将启动新版 MarchWarden 核验后完成安装"])
                     self.quit()
                 } else {
                     self.failure("安装请求已发送，但未收到安全安装程序接手的确认。请核对安装状态和当前版本。")
@@ -993,7 +993,7 @@ final class WardenAppUpdater {
                             self.installationCommitted = true
                             if self.headless { self.awaitCommitReceipt(from: installer) }
                             else {
-                                self.change(["phase": "installing", "message": "正在安装并重启 Marchwarden"])
+                                self.change(["phase": "installing", "message": "正在安装并重启 MarchWarden"])
                                 self.quit()
                             }
                         } catch { self.abortInstaller(); self.failure("无法开始安装，原应用已保留"); self.reconnect() }

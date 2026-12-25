@@ -441,7 +441,7 @@ func (e *app) buildBase(ctx context.Context, in install, disk, memory, cpus int)
 	}
 
 	if os.Getenv(warden.ConfigEnv) != "" {
-		// Marchwarden passes its configured allocation to setup. Applying the
+		// MarchWarden passes its configured allocation to setup. Applying the
 		// automatic share again would shrink a valid manual selection.
 		maxMemory, maxCPUs := warden.ManualResourceLimits()
 		memory, cpus = min(memory, maxMemory), min(cpus, maxCPUs)
@@ -556,7 +556,7 @@ func (e *app) buildBase(ctx context.Context, in install, disk, memory, cpus int)
 		fmt.Fprintf(e.io.Stdout, "Running custom setup from %s...\n", e.state.Path("setup.sh"))
 		shell := "zsh"
 		if os.Getenv(warden.ConfigEnv) != "" {
-			// Marchwarden owns this script and its Bash functions. A guest's default
+			// MarchWarden owns this script and its Bash functions. A guest's default
 			// login shell must not change their syntax or reserved variables.
 			shell = "bash"
 			// Preserve progress through a failed desktop install, then remove

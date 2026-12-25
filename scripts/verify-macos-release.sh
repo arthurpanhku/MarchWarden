@@ -19,7 +19,7 @@ shopt -s nullglob
 arm=("$directory"/Warden-*-macos-arm64.dmg)
 intel=("$directory"/Warden-*-macos-amd64.dmg)
 if [[ ${#arm[@]} -gt 1 || ${#intel[@]} -gt 1 || $(( ${#arm[@]} + ${#intel[@]} )) == 0 ]]; then
-  echo 'Expected one Marchwarden DMG per macOS architecture.' >&2; exit 1
+  echo 'Expected one MarchWarden DMG per macOS architecture.' >&2; exit 1
 fi
 archives=(${arm[@]+"${arm[@]}"} ${intel[@]+"${intel[@]}"})
 sources=("$directory"/mihomo-v*-source.tar.gz)
@@ -74,6 +74,6 @@ verify_archive() {
     [[ "$(lipo -archs "$bundle/Contents/Resources/intel-macos/runtime/bin/qemu-system-x86_64")" == x86_64 ]]
   fi
   detach
-  echo "Verified Developer ID, notarization, Gatekeeper, version and corresponding source: Marchwarden $version ($arch)"
+  echo "Verified Developer ID, notarization, Gatekeeper, version and corresponding source: MarchWarden $version ($arch)"
 }
 for archive in "${archives[@]}"; do verify_archive "$archive"; done

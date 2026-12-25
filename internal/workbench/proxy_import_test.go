@@ -292,7 +292,7 @@ proxy-groups:
 }
 
 // #1656: before any node is selected, a subscription url cannot be downloaded
-// through the Marchwarden proxy. The error names the host download instead of asking
+// through the MarchWarden proxy. The error names the host download instead of asking
 // for a source, and a YAML subscription from the url then imports the same way
 // as pasted content.
 func TestProxyImportURLWithoutAppliedProxyAndSubscription(t *testing.T) {

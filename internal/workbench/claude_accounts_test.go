@@ -52,7 +52,7 @@ func TestClaudeAccountPanelConcurrentWindowsAndLock(t *testing.T) {
 	}
 	s.account.lock()
 	if w = request(s, "GET", "/api/claude-accounts", "", "", true); w.Code != http.StatusLocked {
-		t.Fatal("locked Marchwarden exposed account data", w.Code)
+		t.Fatal("locked MarchWarden exposed account data", w.Code)
 	}
 }
 

@@ -1,12 +1,12 @@
-Marchwarden
-Copyright (c) 2026 Marchwarden contributors (MIT, see LICENSE)
+MarchWarden
+Copyright (c) 2026 MarchWarden contributors (MIT, see LICENSE)
 Based on Claude Cage (https://github.com/Lee-xeo/Claude-Cage), which is
 based on agent-vm.
 
 Claude Cage
 Copyright (c) 2026 Claude Cage contributors (MIT, see LICENSE)
 
-The Marchwarden desktop bundle additionally includes React, xterm.js, Lucide,
+The MarchWarden desktop bundle additionally includes React, xterm.js, Lucide,
 noVNC (MPL-2.0, including the modifications in internal/warden/novnc-patch.py),
 and the separately executed Mihomo core (GPL-3.0).
 Their license texts and source notices are distributed in Contents/Resources/licenses.
@@ -35,9 +35,9 @@ projects. Their licenses and notices are in THIRD_PARTY_LICENSES, and
   gvisor-tap-vsock  https://github.com/containers/gvisor-tap-vsock    Apache-2.0
   pkg/sftp          https://github.com/pkg/sftp                       BSD-2-Clause
 
-The third_party/ folder contains the dependency source compiled into Marchwarden.
+The third_party/ folder contains the dependency source compiled into MarchWarden.
 Files in the bundled Lima, sshocker, gvisor-tap-vsock and pkg/sftp components
-include modifications by agent-vm, Claude Cage and Marchwarden contributors. Their original
+include modifications by agent-vm, Claude Cage and MarchWarden contributors. Their original
 license headers and notices are retained. The patch files carry the code
 changes used for the bundled components.
 

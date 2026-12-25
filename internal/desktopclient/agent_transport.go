@@ -52,7 +52,7 @@ func AgentConnectTarget(ctx context.Context, configPath string, target AgentTarg
 	}
 	c, err := ConnectController(filepath.Dir(path))
 	if err != nil {
-		return nil, &AgentError{Code: "service_unavailable", Message: "Open the Marchwarden desktop before managing client configuration.", NextAction: "open_desktop"}
+		return nil, &AgentError{Code: "service_unavailable", Message: "Open the MarchWarden desktop before managing client configuration.", NextAction: "open_desktop"}
 	}
 	want, err := CurrentController()
 	if err != nil || !want.Matches(c.Launch.Controller) || (target.Scope != "client" && !c.Launch.DesktopGateway) || (target.Scope == "client" && !c.Launch.ClientOnly) || !SameControllerConfig(c.Launch.ConfigPath, path) {

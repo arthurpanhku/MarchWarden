@@ -38,7 +38,7 @@ exec /usr/local/libexec/audio-input null_input
 --device=null.monitor
 const flags = ["--no-first-run", "--window-size=1440,900"];
 const directory = "/usr/local/lib/warden-split";
-{"name": "Marchwarden browser panes"}
+{"name": "MarchWarden browser panes"}
 `)
 	for _, want := range []string{"sink_name=speakers", "device.description='My Audio'", "source_name=speakers_input", `source_properties="device.description='My Audio'"`, "set-default-source speakers_input", "audio-input speakers_input", "--device=speakers.monitor", "--disable-webgl", "--disable-reading-from-canvas", "browser-panes-" + p.ExtensionSuffix, `"name": "My Tabs"`} {
 		if !strings.Contains(s, want) {

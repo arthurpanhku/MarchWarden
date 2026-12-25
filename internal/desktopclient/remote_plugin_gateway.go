@@ -154,7 +154,7 @@ func (s *Endpoint) clientPluginsRequest(w http.ResponseWriter, r *http.Request, 
 		JSONReply(w, svc.syncer.Snapshot())
 	case path == "plugins/sync" && r.Method == http.MethodPost:
 		if !s.HasTrustedView(r) {
-			http.Error(w, "请在本机 Marchwarden 窗口同步插件", http.StatusForbidden)
+			http.Error(w, "请在本机 MarchWarden 窗口同步插件", http.StatusForbidden)
 			return
 		}
 		svc.syncer.requestSync()
@@ -163,7 +163,7 @@ func (s *Endpoint) clientPluginsRequest(w http.ResponseWriter, r *http.Request, 
 		JSONReply(w, svc.bridge.snapshot())
 	case path == "plugins/bridge" && r.Method == http.MethodPost:
 		if !s.HasTrustedView(r) {
-			http.Error(w, "请在本机 Marchwarden 窗口共享本机插件", http.StatusForbidden)
+			http.Error(w, "请在本机 MarchWarden 窗口共享本机插件", http.StatusForbidden)
 			return
 		}
 		var in struct {

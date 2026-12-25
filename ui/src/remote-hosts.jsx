@@ -75,7 +75,7 @@ export function ClientRoot({ children }) {
     const value = await api("/client/context");
     if (!mounted.current || query !== serial.current) return value;
     if (!["none", "local", "remote"].includes(value.mode))
-      throw new Error("客户端未返回有效的工作环境，请更新 Marchwarden。");
+      throw new Error("客户端未返回有效的工作环境，请更新 MarchWarden。");
     const next = identity(value);
     if (currentIdentity.current && currentIdentity.current !== next) {
       // Destroy callbacks, local files in flight and input handlers from the previous generation.
@@ -174,7 +174,7 @@ export function ClientRoot({ children }) {
         !error && (
           <div className="client-loading">
             <LoaderCircle className="spin" size={18} />
-            {tr("正在连接 Marchwarden…")}
+            {tr("正在连接 MarchWarden…")}
           </div>
         )
       )}
@@ -581,7 +581,7 @@ function Environment({ context, refresh, children }) {
         ) : (
           <img className="brand-logo" src={logo} alt="" />
         )}
-        <strong>{ready ? hostName : "Marchwarden"}</strong>
+        <strong>{ready ? hostName : "MarchWarden"}</strong>
         {ready && (
           <span className="client-toolbar-hint">
             {remote ? tr("SSH · 云端运行") : tr("当前工作环境")}
@@ -852,7 +852,7 @@ function Environment({ context, refresh, children }) {
         {ready ? (
           <div className="client-workbench">{children}</div>
         ) : defaultLocal && !error && candidate?.connection?.state !== "failed" && !expanded ? (
-          <div className="client-loading" role="status">{tr("正在打开 Marchwarden 工作台…")}</div>
+          <div className="client-loading" role="status">{tr("正在打开 MarchWarden 工作台…")}</div>
         ) : (
           <main className="environment-picker">
             <div className="environment-picker-header">
@@ -869,7 +869,7 @@ function Environment({ context, refresh, children }) {
               </h1>
               <p>
                 {context.client_only
-                  ? tr("通过 SSH 连接服务器，首次连接可自动部署 Marchwarden。项目、应用和网络由服务器管理。")
+                  ? tr("通过 SSH 连接服务器，首次连接可自动部署 MarchWarden。项目、应用和网络由服务器管理。")
                   : tr("本机和 SSH 主机使用同一个工作台。项目、应用和网络由选中的环境管理。")}
               </p>
               {!context.client_only &&
@@ -1022,7 +1022,7 @@ function Environment({ context, refresh, children }) {
                   (decision.pending.connection?.host_id ||
                     decision.pending.host_id),
               )?.name || tr("目标主机")}{" "}
-              {tr("的 SSH 与 Marchwarden 服务。")}
+              {tr("的 SSH 与 MarchWarden 服务。")}
             </p>
             <p>
               <strong>{localSummary(decision.status)}。</strong>{" "}

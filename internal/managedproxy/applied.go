@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 )
 
-// Applied is the single source of truth for the private endpoint used by Marchwarden.
+// Applied is the single source of truth for the private endpoint used by MarchWarden.
 func Applied(profile, endpoint, revision string) (Store, error) {
 	p, err := Load(profile)
 	if err == nil {

@@ -12,7 +12,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 )
 
-// IsCommand reports whether this exact argument is handled by Marchwarden itself.
+// IsCommand reports whether this exact argument is handled by MarchWarden itself.
 func IsCommand(word string) bool {
 	switch word {
 	case "help", "--help", "-h", "version", "--version", "-V", "licenses", "agent", "verify-web-assets", "verify-vm-assets", "guest-os", "interface-language",
@@ -41,7 +41,7 @@ func ValidAccountName(name string) bool {
 	}
 	if len(name) == 24 {
 		if _, err := hex.DecodeString(name); err == nil {
-			return false // reserved for existing immutable Marchwarden IDs
+			return false // reserved for existing immutable MarchWarden IDs
 		}
 	}
 	onlyDigits, mayHaveMark := true, false

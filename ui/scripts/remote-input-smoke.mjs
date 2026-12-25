@@ -158,7 +158,7 @@ try {
     };
     rfb.focus();
   });
-  const target = page.getByLabel("Marchwarden 网页输入");
+  const target = page.getByLabel("MarchWarden 网页输入");
   const keys = () =>
     page.evaluate(() =>
       probe.packets.filter(p => p[0] !== 248).map((p) => {

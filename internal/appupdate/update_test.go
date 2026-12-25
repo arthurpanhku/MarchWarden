@@ -92,7 +92,7 @@ func responseClient(body string, status int) *http.Client {
 	})}
 }
 func TestDownloadVerifiesSizeDigestAndPrivateFile(t *testing.T) {
-	content := "Marchwarden archive"
+	content := "MarchWarden archive"
 	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(content)))
 	a := fixtureRelease("0.2.0", false).Assets[0]
 	a.Size = int64(len(content))

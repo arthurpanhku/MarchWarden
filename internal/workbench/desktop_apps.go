@@ -395,7 +395,7 @@ func (s *Server) desktopApp(w http.ResponseWriter, r *http.Request) {
 	}
 	target, ok := s.desktopAppTarget(r.PathValue("plugin"), r.PathValue("app"))
 	if !ok {
-		http.Error(w, "插件未启用，或这个版本的 Marchwarden 还不能运行它的应用", http.StatusNotFound)
+		http.Error(w, "插件未启用，或这个版本的 MarchWarden 还不能运行它的应用", http.StatusNotFound)
 		return
 	}
 	var size displaySize
@@ -415,7 +415,7 @@ func (s *Server) desktopApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.vmRunning() {
-		http.Error(w, "请先启动 Marchwarden 环境", 409)
+		http.Error(w, "请先启动 MarchWarden 环境", 409)
 		return
 	}
 	run := "/run/desktop-" + target.id
@@ -506,7 +506,7 @@ func (s *Server) changeDesktopApp(t desktopAppTarget, action string) error {
 			return err
 		}
 		if plan.unreviewedPlugin != "" {
-			_, _ = fmt.Fprintf(s.jobs.execution(), "提示：插件 %s 的当前版本或内容未经此版 Marchwarden 审核，额外官方下载源未开放；若下载被拦截，请在插件市场更新插件或升级 Marchwarden。\n", plan.unreviewedPlugin)
+			_, _ = fmt.Fprintf(s.jobs.execution(), "提示：插件 %s 的当前版本或内容未经此版 MarchWarden 审核，额外官方下载源未开放；若下载被拦截，请在插件市场更新插件或升级 MarchWarden。\n", plan.unreviewedPlugin)
 		}
 		script := plan.script
 		if action == "update" {

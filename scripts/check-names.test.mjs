@@ -46,30 +46,30 @@ test("CFBundleExecutable that does not name the built file is caught", () => {
   const files = { ...consistent };
   files["scripts/build-app.sh"] = buildApp().replace(
     "<key>CFBundleExecutable</key><string>Warden</string>",
-    "<key>CFBundleExecutable</key><string>Marchwarden</string>");
+    "<key>CFBundleExecutable</key><string>MarchWarden</string>");
   const problems = run(files);
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /CFBundleExecutable is "Marchwarden" but the executable is built as "Warden"/);
+  assert.match(problems[0], /CFBundleExecutable is "MarchWarden" but the executable is built as "Warden"/);
 });
 
 test("CFBundleIconFile that does not name the generated icon is caught", () => {
   const files = { ...consistent };
   files["scripts/build-app.sh"] = buildApp().replace(
     "<key>CFBundleIconFile</key><string>Warden</string>",
-    "<key>CFBundleIconFile</key><string>Marchwarden</string>");
-  assert.match(run(files).join("\n"), /CFBundleIconFile is "Marchwarden"/);
+    "<key>CFBundleIconFile</key><string>MarchWarden</string>");
+  assert.match(run(files).join("\n"), /CFBundleIconFile is "MarchWarden"/);
 });
 
 test("renaming app_name alone is caught, though it redefines what is expected", () => {
   // The trap: ask only whether the other files match app_name and this passes,
   // because app_name is the thing that moved.
-  const files = { ...consistent, "scripts/build-app.sh": buildApp({ app: "Marchwarden" }) };
+  const files = { ...consistent, "scripts/build-app.sh": buildApp({ app: "MarchWarden" }) };
   assert.match(run(files).join("\n"), /but 2 of 3 files that handle the bundle name it "Warden\.app"/);
 });
 
 test("one file naming the bundle differently is caught", () => {
-  const files = { ...consistent, "a.yml": 'tar -C _output Marchwarden.app\n' };
-  assert.match(run(files).join("\n"), /names the bundle "Marchwarden\.app"/);
+  const files = { ...consistent, "a.yml": 'tar -C _output MarchWarden.app\n' };
+  assert.match(run(files).join("\n"), /names the bundle "MarchWarden\.app"/);
 });
 
 test("a guard naming the wrong repository is caught, because it would only skip", () => {

@@ -84,7 +84,7 @@ func TestMatchHostDisplayLanguages(t *testing.T) {
 		{[]string{"en-US", "de-DE"}, "en"},
 		{[]string{"en_GB.UTF-8"}, "en"},
 		{[]string{"en"}, "en"},
-		// Languages Marchwarden does not ship fall through to the next preference.
+		// Languages MarchWarden does not ship fall through to the next preference.
 		{[]string{"de-DE", "fr-CA", "ko-KR"}, "zh-CN"},
 		{[]string{"ru_RU.UTF-8", "en-US"}, "en"},
 		// Every Chinese variant takes the source language.
