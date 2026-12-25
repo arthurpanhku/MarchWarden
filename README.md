@@ -82,6 +82,14 @@ the path, not enough to reach a real host. `open` is held on a short lease, rene
 while the report still authorizes it. Any change to the applied configuration revokes it
 immediately and drops connections in flight.
 
+What the gate decided is kept where you can read it, in the workbench and from
+`warden egress`. A destination seen again is counted rather than repeated, so a
+noisy one cannot push the rest of the record out.
+
+<p align="center">
+<img src="assets/warden-gate-record.png" alt="The MarchWarden workbench showing the gate record: a Refused table listing three destinations with the rule that stopped each one, and an Allowed table listing the destinations the environment reached." width="760" />
+</p>
+
 ## Install
 
 macOS 14+ (Apple Silicon and Intel) · Windows 10 22H2 / 11 x64 · Debian 12 /

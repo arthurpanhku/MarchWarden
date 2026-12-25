@@ -15,6 +15,7 @@ export type SiteCopy = {
   philosophyTitle: string; philosophyLead: string; philosophyPremises: Pair[]; philosophyGoals: Pair[];
   why: string; whyText: string; whyNote: string; keyFeatures: string[];
   featureTitle: string; features: Pair[]; workbench: string; evidenceTitle: string; evidenceNote: string;
+  figureAlt: string; figureCaption: string;
   quickTitle: string; quickText: string; prompt: string; quickNote: string;
   stepsTitle: string; steps: Pair[];
   boundaryTitle: string; boundaries: Pair[];
@@ -77,6 +78,8 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['Host capability behind consent', 'Writes to files your machine executes on its own are held for confirmation.'],
     ],
     workbench: 'One workbench',
+    figureAlt: 'The MarchWarden workbench showing the gate record: a Refused table listing three destinations with the rule that stopped each one, and an Allowed table listing the destinations the environment reached.',
+    figureCaption: 'The gate keeps what it refused and, when asked to, where the environment did go. Each row names the rule that decided it.',
     evidenceTitle: 'Evidence, not a screenshot',
     evidenceNote:
       'The report is meant to be the artifact you hand an auditor, not a picture of a settings page.',
@@ -167,6 +170,8 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['宿主能力需经同意', '对你的机器会自行执行的那些文件的写入，会先等你确认。'],
     ],
     workbench: '一个工作台',
+    figureAlt: 'MarchWarden 工作台的门禁记录：已拒绝的表格列出三个去向和拦下它们的规则，已放行的表格列出环境去过的地方。',
+    figureCaption: '门禁留下它拦下的去向；开启记录后，也留下环境去过的地方。每一行都写明是哪条规则决定的。',
     evidenceTitle: '证据，不是截图',
     evidenceNote: '这份报告的用途，是交给审计的那份材料，而不是一张设置页的截图。',
     quickTitle: '安装',
