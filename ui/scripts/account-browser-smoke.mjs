@@ -108,12 +108,12 @@ const { page, browser, errors, state } = await createWorkbench({
   },
 });
 try {
-  const accountPage = page.getByRole("main", { name: "Claude 账号管理", exact: true });
+  const accountPage = page.getByRole("main", { name: "账号管理", exact: true });
   const navigation = page.getByRole("navigation", { name: "主导航" });
   await navigation.getByRole("button", { name: "打开浏览器", exact: true }).waitFor();
   assert.equal(await navigation.getByRole("button", { name: "浏览器", exact: true }).count(), 0);
   const desktopToggle = navigation.getByRole("button", { name: "Claude Desktop", exact: true });
-  const accounts = navigation.getByRole("button", { name: "Claude 账号管理", exact: true });
+  const accounts = navigation.getByRole("button", { name: "账号管理", exact: true });
   const createButtons = navigation.getByRole("button", { name: /新建浏览器|新建 Desktop/ });
   assert.equal(await createButtons.count(), 0, "only account management adds accounts");
   async function addAccount(label) {
@@ -256,7 +256,7 @@ try {
   await menu.waitFor();
   assert.equal(await menu.getByRole("menuitem", { name: "邮箱验证" }).count(), 0);
   await page.keyboard.press("Escape");
-  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "Claude 账号管理", exact: true }).click();
+  await page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "账号管理", exact: true }).click();
   await accountPage.getByRole("button", { name: "返回登录窗口" }).click();
   await checkBrowserArea(pane);
   state.terminals.push({ id: "parallel", kind: "claude-login", background_login: true,
@@ -301,7 +301,7 @@ try {
   assert.deepEqual(actions, ["browser-claude", "second-login", "second-login", "second-owner", "second-start", "second-start", "browser-claude", "code-login", "browser-resume"]);
   await row.click();
   await checkBrowserArea(pane);
-  await navigation.getByRole("button", { name: "Claude 账号管理", exact: true }).click();
+  await navigation.getByRole("button", { name: "账号管理", exact: true }).click();
   await accountPage.getByRole("article", {name: /研发/}).getByRole("button", { name: "授权 Code", exact: true }).click();
   await checkBrowserArea(pane);
   await choose("取消授权");
@@ -320,7 +320,7 @@ try {
   await pane.waitFor({ state: "hidden" });
   await page.locator(".xterm").first().waitFor({ state: "visible" });
   assert.equal(state.tabs.some(tab => tab.incognito), false);
-  await navigation.getByRole("button", { name: "Claude 账号管理", exact: true }).click();
+  await navigation.getByRole("button", { name: "账号管理", exact: true }).click();
   await accountPage.getByRole("article", {name: /研发/}).getByRole("button", { name: "打开 Desktop", exact: true }).click();
   await pane.waitFor();
   assert.deepEqual(actions.slice(-2), ["desktop-for-owner", "desktop-start"]);

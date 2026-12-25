@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "./interface-language.mjs";
+import claudeLogo from "./claude-logo.svg";
 
 export function AccountIconNumber({ number, y }) {
   const digits = String(number);
@@ -22,4 +23,10 @@ export function AgentIcon({ accountNumber, size = 20 }) {
     {number ? <AccountIconNumber number={number} y={14} />
       : <><path d="M8.5 11v2m7-2v2M9 17h6" /></>}
   </svg>;
+}
+
+// The Claude Desktop row carries the product's own mark, like the plugin
+// desktop apps listed under it, instead of the generic monitor glyph.
+export function ClaudeDesktopIcon({ size = 17 }) {
+  return <img className="sidebar-link-mark" src={claudeLogo} width={size} height={size} alt="" draggable="false" />;
 }

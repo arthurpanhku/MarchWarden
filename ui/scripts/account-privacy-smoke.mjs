@@ -70,7 +70,7 @@ const assertHidden = (markup, values, where) => {
 };
 try {
   page.setDefaultTimeout(8000);
-  const showAccounts = page.getByRole("button", { name: "Claude 账号管理", exact: true });
+  const showAccounts = page.getByRole("button", { name: "账号管理", exact: true });
   const toggle = page.getByRole("button", { name: "隐藏 Claude 账号名和邮箱", exact: true });
   const panel = page.locator(".claude-profiles");
   const editor = panel.locator(".claude-profile-rename");

@@ -106,8 +106,8 @@ try {
   });
 
   await page.reload();
-  await page.getByRole("button", { name: "Claude 账号管理", exact: true }).click();
-  await page.getByRole("main", { name: "Claude 账号管理", exact: true }).waitFor();
+  await page.getByRole("button", { name: "账号管理", exact: true }).click();
+  await page.getByRole("main", { name: "账号管理", exact: true }).waitFor();
 
   const nav = page.getByRole("navigation", { name: "主导航" });
   const browserGroup = nav.getByRole("button", { name: "浏览器", exact: true });
@@ -142,8 +142,8 @@ try {
   // Once terminal closes, delete button becomes enabled; supports cancel, error retry and removal.
   state.terminals[0].closed = true;
   await page.reload();
-  await page.getByRole("button", { name: "Claude 账号管理", exact: true }).click();
-  await page.getByRole("main", { name: "Claude 账号管理", exact: true }).waitFor();
+  await page.getByRole("button", { name: "账号管理", exact: true }).click();
+  await page.getByRole("main", { name: "账号管理", exact: true }).waitFor();
   assert.equal(await workCard.getByRole("button", { name: "删除账号", exact: true }).isEnabled(), true);
   await expandGroups();
   await workCard.getByRole("button", { name: "修改 工作账号 的备注" }).click();

@@ -4,6 +4,7 @@ import { accountBrowsers } from "./account-desktop-state.mjs";
 import { desktopTitle } from "./account-desktop-state.mjs";
 import { networkLabel } from "./safety-state.mjs";
 import { DesktopList, InstanceGroupHeader } from "./account-desktops";
+import { ClaudeDesktopIcon } from "./agent-icon";
 import { rememberDragRelease, reorderedTap } from "./reordered-tap.mjs";
 import { HostPluginsNav, HostPluginsSidebar, PluginPagesNav } from "./host-plugins";
 import { shortcut } from "./platform.mjs";
@@ -412,7 +413,7 @@ export function WorkspaceSidebar({
               onClick={onClaudeDesktop}
               disabled={!running || busy}
             >
-              <Monitor size={17} />
+              <ClaudeDesktopIcon />
               Claude Desktop
               {defaultDesktopRunning ? <span className="account-desktop-status" aria-hidden="true">●</span> : null}
             </button>
@@ -434,7 +435,7 @@ export function WorkspaceSidebar({
         )}
         <button className={`sidebar-link ${claudeAccountsOpen ? "selected" : ""}`} onClick={onClaudeAccounts}
           aria-current={claudeAccountsOpen ? "page" : undefined}>
-          <UsersRound size={17} />{tr("Claude 账号管理")}
+          <UsersRound size={17} />{tr("账号管理")}
         </button>
         {(plugins || onTailscale) && (
           <>

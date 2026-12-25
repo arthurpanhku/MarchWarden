@@ -36,8 +36,8 @@ try {
   state.status.ready = state.status.vm_running = true;
   const openPanel = async () => {
     await page.reload();
-    await page.getByRole("button", { name: "Claude 账号管理", exact: true }).click();
-    await page.getByRole("main", { name: "Claude 账号管理", exact: true }).waitFor();
+    await page.getByRole("button", { name: "账号管理", exact: true }).click();
+    await page.getByRole("main", { name: "账号管理", exact: true }).waitFor();
   };
   await openPanel();
   const card = () => page.getByRole("article", { name: `#03 ${profiles[0].label}`, exact: true });
@@ -122,7 +122,7 @@ try {
   const en = JSON.parse(await readFile(new URL("../src/locales/en.json", import.meta.url), "utf8"));
   await page.route("**/api/client/language", route => route.fulfill({ json: { language: "en", active: "en" } }));
   await page.reload();
-  await page.getByRole("button", { name: en["Claude 账号管理"], exact: true }).click();
+  await page.getByRole("button", { name: en["账号管理"], exact: true }).click();
   await card().getByRole("button", { name: en["设置"], exact: true }).click();
   const englishName = card().getByRole("textbox", { name: en["账号命令名"] });
   await englishName.fill("ops");

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import RFB from "../.generated/novnc/core/rfb.js";
 import { api, native, nativeAvailable } from "./api";
-import { AccountIconNumber } from "./agent-icon";
+import { AccountIconNumber, ClaudeDesktopIcon } from "./agent-icon";
 import { BrowserUploads } from "./browser-uploads";
 import { ProjectDialog } from "./project-dialog";
 import { sendFiles } from "./file-transfer";
@@ -368,7 +368,7 @@ export function DesktopList({ model, disabled, selected, defaultRunning = false,
               if (event.key === "F10" && event.shiftKey) focusRowActions(event);
             }}
           >
-            <Monitor size={17} />
+            <ClaudeDesktopIcon />
             <span className="instance-group-label">Claude Desktop</span>
             {isSolePending || isSoleRunning ? (
               <span className="account-desktop-status" aria-hidden="true">
@@ -391,7 +391,7 @@ export function DesktopList({ model, disabled, selected, defaultRunning = false,
   const headerSelected = selected && (!expanded || !anyChildActive);
   return (
     <div className="account-desktop-nav">
-      <InstanceGroupHeader icon={Monitor} label="Claude Desktop" expanded={expanded} active={headerSelected}
+      <InstanceGroupHeader icon={ClaudeDesktopIcon} label="Claude Desktop" expanded={expanded} active={headerSelected}
         onToggle={model.toggle} />
       {expanded && (
         <div className="account-desktop-list">
