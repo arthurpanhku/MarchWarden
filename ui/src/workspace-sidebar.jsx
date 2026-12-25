@@ -201,6 +201,11 @@ function BrowserRow({ item, name, selected, disabled, model, actions, onOpen, on
   </div>;
 }
 
+// The anchor key the terminal menu is matched against. The sidebar sets it
+// and main.jsx looks for it, so it lives in one place rather than as the
+// same string typed twice.
+export const ENVIRONMENT_TERMINAL = "environment";
+
 export function WorkspaceSidebar({
   workspace,
   projects,
@@ -253,6 +258,8 @@ export function WorkspaceSidebar({
   tailscaleOpen,
   onEgress,
   egressOpen,
+  onEnvironmentTerminal,
+  environmentTerminalMenu,
   plugins,
   onClaudeAccounts,
   claudeAccountsOpen,
@@ -389,6 +396,23 @@ export function WorkspaceSidebar({
       </div>
       <nav className="sidebar-navigation" aria-label={tr("主导航")}>
         {ssh && <button className="sidebar-link ssh-navigation" onClick={ssh.open} aria-label={tr("SSH 主机")}><Server size={17} />SSH</button>}
+        {/* A terminal into the environment itself. The per-project terminal
+            buttons need a project, so with none opened there was no way to
+            get a shell at all — including the root one, which exists for
+            looking at the environment rather than at any project. */}
+        {onEnvironmentTerminal && <div className="environment-terminal-nav">
+          <button
+            className="sidebar-link"
+            aria-label={tr("新建终端")}
+            aria-haspopup="menu"
+            data-terminal-location={ENVIRONMENT_TERMINAL}
+            disabled={!running || busy}
+            onClick={(event) => onEnvironmentTerminal(menuAnchor(event))}
+          >
+            <SquareTerminal size={17} />{tr("终端")}
+          </button>
+          {environmentTerminalMenu}
+        </div>}
         <div className="account-desktop-nav browser-nav">
           {!browsers.length ? <BrowserRow name={tr("浏览器")} selected={false} disabled={blockedBrowser}
             actions={browserActions} onOpen={() => openBrowser()} onClaudeWeb={() => openBrowser(true)} /> :

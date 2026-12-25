@@ -51,7 +51,7 @@ import { HostApprovalOverlay } from "./host-approval-modal";
 import { PluginView, FloatingPluginView } from "./plugin-view";
 import { pluginNavigation } from "./plugin-desktop-app-state.mjs";
 import { PluginDesktopApp, desktopAppPath } from "./plugin-desktop-app";
-import { WorkspaceSidebar } from "./workspace-sidebar";
+import { WorkspaceSidebar, ENVIRONMENT_TERMINAL } from "./workspace-sidebar";
 import { useCLISessions, desktopSessionRequest, sessionsChanged } from "./cli-sessions";
 import { accountCaption } from "./account-privacy";
 import { accountRedactor, anonymousDesktop, dialogTitle } from "./account-privacy-state.mjs";
@@ -2284,6 +2284,8 @@ function App() {
             claudeAccountsOpen={managementPage === "claude-accounts"}
             tailscaleOpen={managementPage === "tailscale"}
             egressOpen={managementPage === "egress"}
+            onEnvironmentTerminal={(origin) => newTerminal(workspace, origin)}
+            environmentTerminalMenu={terminalMenuAt(ENVIRONMENT_TERMINAL)}
             onEgress={() => {
               setManagementPage("egress");
               if (window.matchMedia("(max-width: 520px)").matches) setSidebarCollapsed(true);
