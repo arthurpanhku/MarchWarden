@@ -48,6 +48,23 @@ type Policy struct {
 	// A name they cannot resolve they cannot reach by name; reaching the
 	// same host by address is a separate question, for a Deny rule.
 	DenyDomains []string
+	// Refused, when set, is told about every destination this policy turns
+	// away, with the rule that turned it away. The gate can then be shown to
+	// have refused something rather than merely asserted to be closed. It is
+	// called from the path that decides each connection, so it must not
+	// block; the caller is expected to coalesce and bound what it keeps.
+	Refused func(network, destination, rule string)
+	// RecordDestinations turns on the record of where the environment went,
+	// as opposed to where it was turned away. It is off unless the policy
+	// file asks for it: refusals are the gate's own evidence and are few,
+	// while the destinations reached are a list of everywhere the
+	// environment has been, which is the operator's to ask for.
+	RecordDestinations bool
+	// Allowed, when set, is told about every destination this policy lets
+	// through, with the rule that let it through. It runs on the path that
+	// decides every connection the environment makes, not only the rare
+	// refused ones, so the caller must keep its work small.
+	Allowed func(network, destination, rule string)
 
 	mu       sync.Mutex
 	resolved map[netip.Addr]time.Time
@@ -79,7 +96,7 @@ func Load(stateDir string) (*Policy, error) {
 			continue
 		}
 		if len(fields) != 2 {
-			return nil, fmt.Errorf("%s/%s, line %d: want 'allow <address>', 'deny <address>', 'domain <name>' or 'deny-domain <name>'", stateDir, FileName, n)
+			return nil, fmt.Errorf("%s/%s, line %d: want 'allow <address>', 'deny <address>', 'domain <name>', 'deny-domain <name>' or 'record destinations'", stateDir, FileName, n)
 		}
 		switch fields[0] {
 		case "allow", "deny":
@@ -92,6 +109,11 @@ func Load(stateDir string) (*Policy, error) {
 			} else {
 				p.Allow = append(p.Allow, rules...)
 			}
+		case "record":
+			if fields[1] != "destinations" {
+				return nil, fmt.Errorf("%s/%s, line %d: unknown %q (record destinations)", stateDir, FileName, n, fields[1])
+			}
+			p.RecordDestinations = true
 		case "domain", "deny-domain":
 			d := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(fields[1], "*."), "."))
 			if d == "" || strings.ContainsAny(d, "/:*") {
@@ -103,7 +125,7 @@ func Load(stateDir string) (*Policy, error) {
 				p.Domains = append(p.Domains, d)
 			}
 		default:
-			return nil, fmt.Errorf("%s/%s, line %d: unknown %q (allow, deny, domain, deny-domain)", stateDir, FileName, n, fields[0])
+			return nil, fmt.Errorf("%s/%s, line %d: unknown %q (allow, deny, domain, deny-domain, record)", stateDir, FileName, n, fields[0])
 		}
 	}
 	return p, sc.Err()
@@ -193,6 +215,20 @@ func internal(a netip.Addr) bool {
 	return false
 }
 
+func (p *Policy) report(network, destination, rule string) bool {
+	if p.Refused != nil {
+		p.Refused(network, destination, rule)
+	}
+	return false
+}
+
+func (p *Policy) permit(network, destination, rule string) bool {
+	if p.Allowed != nil {
+		p.Allowed(network, destination, rule)
+	}
+	return true
+}
+
 // Allows reports whether the guest may reach dst over network ("tcp" or
 // "udp": nothing else is allowed).
 func (p *Policy) Allows(network string, dst netip.AddrPort) bool {
@@ -209,32 +245,40 @@ func (p *Policy) allows(network string, dst netip.AddrPort, interfaceAddrs func(
 	a := dst.Addr().Unmap().WithZone("")
 	for _, r := range p.Deny {
 		if r.Net.Contains(a) && (r.Port == 0 || r.Port == dst.Port()) {
-			return false
+			return p.report(network, dst.String(), "deny "+r.Net.String())
 		}
 	}
 	// Open stays what it is otherwise: isolation off, the network kind and
 	// the address not even examined.
 	if p.Open {
-		return true
+		return p.permit(network, dst.String(), "isolation off")
 	}
 	if !dst.IsValid() || network != "tcp" && network != "udp" {
-		return false
+		return p.report(network, dst.String(), "network kind")
 	}
 	for _, r := range p.Allow {
 		if r.Net.Contains(a) && (r.Port == 0 || r.Port == dst.Port()) {
-			return true
+			return p.permit(network, dst.String(), "allow "+r.Net.String())
 		}
 	}
 	if internal(a) || !offHost(a, interfaceAddrs) {
-		return false
+		// This machine, its networks and the ranges that never lead to the
+		// internet. Refused with no policy file at all, which is the default.
+		return p.report(network, dst.String(), "host or private network")
 	}
 	if len(p.Domains) == 0 {
-		return true
+		// No allowed-domain list: the public internet, which is the default.
+		return p.permit(network, dst.String(), "public internet")
 	}
 	p.mu.Lock()
-	defer p.mu.Unlock()
 	until, ok := p.resolved[a]
-	return ok && time.Now().Before(until)
+	p.mu.Unlock()
+	if ok && time.Now().Before(until) {
+		return p.permit(network, dst.String(), "resolved for an allowed domain")
+	}
+	// An allowed-domain list is in force and nothing resolved this address
+	// for one of those names.
+	return p.report(network, dst.String(), "not resolved for an allowed domain")
 }
 
 // Each new flow needs a current interface list. A public address can become
@@ -265,18 +309,20 @@ func (p *Policy) Name(name string) bool {
 	// As for addresses, a refusal wins over Open and over the allowed list.
 	for _, d := range p.DenyDomains {
 		if name == d || strings.HasSuffix(name, "."+d) {
-			return false
+			return p.report("dns", name, "deny-domain "+d)
 		}
 	}
 	if p.Open || len(p.Domains) == 0 {
-		return true
+		// A name the environment looked up and was allowed to resolve. These
+		// read better in evidence than the addresses they turn into.
+		return p.permit("dns", name, "no allowed-domain list")
 	}
 	for _, d := range p.Domains {
 		if name == d || strings.HasSuffix(name, "."+d) {
-			return true
+			return p.permit("dns", name, "domain "+d)
 		}
 	}
-	return false
+	return p.report("dns", name, "not an allowed domain")
 }
 
 // DecidesNames reports whether the policy has anything to say about names,

@@ -56,7 +56,7 @@ func (p *Profile) Linux(script string) string {
 		}
 	}
 	manifestName, _ := json.Marshal(p.ExtensionName)
-	script = strings.ReplaceAll(script, `"name": "Marchwarden browser panes"`, `"name": `+string(manifestName))
+	script = strings.ReplaceAll(script, `"name": "MarchWarden browser panes"`, `"name": `+string(manifestName))
 	// The unpacked extension ID is derived from its path. Give each new
 	// environment a saved path as well as a configurable display name.
 	script = strings.ReplaceAll(script, "/usr/local/lib/warden-split", "/usr/local/lib/browser-panes-"+p.ExtensionSuffix)

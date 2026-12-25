@@ -40,7 +40,7 @@ for repository in debian debian-security; do
   official="https://deb.debian.org/$repository"
   old=$(printf '%s\tpriority:%s\n' "https://mirrors.nju.edu.cn/$repository" 1 "https://mirrors.ustc.edu.cn/$repository" 2 "$official" 3)
   case "$content" in
-    "$official"|"$old"|'# Managed Debian mirrors'*|'# Marchwarden managed Debian mirrors'*) ;;
+    "$official"|"$old"|'# Managed Debian mirrors'*|'# MarchWarden managed Debian mirrors'*) ;;
     *) continue;;
   esac
   stage=$(mktemp "$list.XXXXXX")

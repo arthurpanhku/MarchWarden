@@ -62,7 +62,7 @@ type Settings struct {
 	ExitPolicy        exitpolicy.Policy `json:"exit_policy"`
 	// EgressMode is "proxy" (the default) or "direct". Direct sends the
 	// environment's traffic out this machine's own network, confined by the
-	// netguard allowlist, so no proxy node is needed to run Marchwarden.
+	// netguard allowlist, so no proxy node is needed to run MarchWarden.
 	EgressMode string `json:"egress_mode"`
 }
 

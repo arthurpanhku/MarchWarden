@@ -120,7 +120,7 @@ type Settings struct {
 
 	// noEphemeralPorts: see ephemeralPorts.
 	noEphemeralPorts bool
-	// noImplicitPortForwards leaves only explicit forwards on a Marchwarden VM.
+	// noImplicitPortForwards leaves only explicit forwards on a MarchWarden VM.
 	noImplicitPortForwards bool
 }
 

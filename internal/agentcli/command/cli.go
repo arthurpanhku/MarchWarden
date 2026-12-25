@@ -66,7 +66,7 @@ func Run(args []string, stdin io.Reader, stdout io.Writer, workload Workload) in
 			if errors.As(err, &ae) {
 				reply.Error = ae
 			} else {
-				reply.Error = &desktopclient.AgentError{Code: "operation_failed", Message: "Marchwarden could not complete the operation. Inspect diagnostics.", NextAction: "doctor"}
+				reply.Error = &desktopclient.AgentError{Code: "operation_failed", Message: "MarchWarden could not complete the operation. Inspect diagnostics.", NextAction: "doctor"}
 			}
 			if reply.Error.Code == "invalid_input" || reply.Error.Code == "unknown_operation" {
 				code = 2
@@ -237,7 +237,7 @@ func Run(args []string, stdin io.Reader, stdout io.Writer, workload Workload) in
 		return finish(workload.Init(path))
 	case "service.start":
 		if clientOnly {
-			return finish(nil, &desktopclient.AgentError{Code: "user_action_required", Message: "Open the installed Marchwarden client to start its connection service", NextAction: "open_desktop"})
+			return finish(nil, &desktopclient.AgentError{Code: "user_action_required", Message: "Open the installed MarchWarden client to start its connection service", NextAction: "open_desktop"})
 		}
 		startup, cancel := context.WithTimeout(ctx, 15*time.Second)
 		defer cancel()

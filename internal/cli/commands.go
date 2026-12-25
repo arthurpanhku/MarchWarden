@@ -83,7 +83,7 @@ func (e *app) inVM(ctx context.Context, opts VMOpts, tty bool, fn session) int {
 		}
 		for _, inst := range instances {
 			if inst.Status == vm.Running && inst.Name != s.name {
-				fmt.Fprintf(e.io.Stderr, "Marchwarden uses one persistent environment per profile; stop legacy VM %s before connecting it.\n", inst.Name)
+				fmt.Fprintf(e.io.Stderr, "MarchWarden uses one persistent environment per profile; stop legacy VM %s before connecting it.\n", inst.Name)
 				return 1
 			}
 		}

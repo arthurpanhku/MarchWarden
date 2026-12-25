@@ -18,7 +18,7 @@ func TestConfiguredGuestScripts(t *testing.T) {
 	c := DefaultConfig()
 	c.GuestProfile = p
 	for name, script := range map[string]string{"setup": c.SetupScript(), "start": c.StartScript()} {
-		for _, bad := range []string{"/home/warden", "User=warden\n", "User=warden-browser\n", "-u warden-browser ", "-u warden ", "warden-browser ALL=", "getpwnam('warden')", "getpwnam('warden-browser')", "warden_output", "warden_input", "2880x1800", "--window-size=1440,900", "Marchwarden browser panes"} {
+		for _, bad := range []string{"/home/warden", "User=warden\n", "User=warden-browser\n", "-u warden-browser ", "-u warden ", "warden-browser ALL=", "getpwnam('warden')", "getpwnam('warden-browser')", "warden_output", "warden_input", "2880x1800", "--window-size=1440,900", "MarchWarden browser panes"} {
 			if strings.Contains(script, bad) {
 				t.Fatalf("%s retains %q", name, bad)
 			}

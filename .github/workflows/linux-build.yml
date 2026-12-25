@@ -160,15 +160,26 @@ jobs:
         run: |
           version=$(cat VERSION)
           node scripts/release-version.mjs metadata linux "_output/releases/$version/linux/build-metadata.json"
+      # Collect the release files into one fixed directory before uploading
+      # them. A path glob with a wildcard in the middle makes
+      # actions/upload-artifact take its non-wildcard prefix as the archive
+      # root, so _output/releases/*/linux/... arrives nested under
+      # <version>/linux/ and the publish job, which reads the files directly,
+      # cannot find them. The macOS jobs already stage this way.
+      - name: Collect the release files at the artifact root
+        if: ${{ inputs.release }}
+        run: |
+          version=$(cat VERSION)
+          release="_output/releases/$version/linux"
+          mkdir -p _output/ci-linux-release
+          cp "$release"/Warden-"$version"-linux-amd64.deb "$release"/SHA256SUMS \
+            "$release"/mihomo-*-source.tar.gz "$release"/build-metadata.json _output/ci-linux-release/
+          (cd _output/ci-linux-release && sha256sum --check SHA256SUMS)
       - name: Upload verified package and corresponding source
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.artifact_name }}
-          path: |
-            _output/releases/*/linux/Warden-*-linux-amd64.deb
-            _output/releases/*/linux/SHA256SUMS
-            _output/releases/*/linux/mihomo-*-source.tar.gz
-            _output/releases/*/linux/build-metadata.json
+          path: _output/ci-linux-release/
           if-no-files-found: error
           overwrite: true
           retention-days: 14

@@ -109,7 +109,7 @@ internal sealed class AppUpdater : IDisposable
             };
         }
         if (publisher == null && record.Text("phase") == "available")
-            Change("manual", "当前 Windows 程序未签名或签名无法验证，请从官方发布页下载安装包，退出 Marchwarden 后安装到原位置；配置、凭据、项目和虚拟机磁盘会保留。");
+            Change("manual", "当前 Windows 程序未签名或签名无法验证，请从官方发布页下载安装包，退出 MarchWarden 后安装到原位置；配置、凭据、项目和虚拟机磁盘会保留。");
         else
         {
             state["officialUpgrade"] = record.Text("phase") != "current" && unsignedSource;
@@ -197,7 +197,7 @@ internal sealed class AppUpdater : IDisposable
         if (!Guid.TryParse(Environment.GetEnvironmentVariable("WARDEN_UPDATE_CONFIRMATION"), out var token)) return;
         Directory.CreateDirectory(Root); UpdatePolicy.PlainPath(Root);
         File.WriteAllText(Path.Combine(Root, "launch-" + token + ".json"), JsonSerializer.Serialize(new { version = Version }));
-        Change("current", "Marchwarden 已更新至 " + Version);
+        Change("current", "MarchWarden 已更新至 " + Version);
         Environment.SetEnvironmentVariable("WARDEN_UPDATE_CONFIRMATION", null);
     }
 
@@ -217,7 +217,7 @@ internal sealed class AppUpdater : IDisposable
         try
         {
             // Signed installs pin strictly to their own certificate. Eligible
-            // unsigned source builds installed via the Marchwarden installer may
+            // unsigned source builds installed via the MarchWarden installer may
             // upgrade in-place to the pinned official signed release; all other
             // unsigned builds fall back to manual download without auto-replacing.
             string? publisher = null;
@@ -301,7 +301,7 @@ internal sealed class AppUpdater : IDisposable
             "BUSY" => "另一个配置正在更新此安装，请稍后重试",
             UpdateInstaller.InvalidInstallation => "无法验证当前安装，原应用已保留。请使用完整安装包更新。",
             UpdateInstaller.InvalidPackage => "无法验证更新安装包，原应用已保留。请重新下载。",
-            UpdateInstaller.ClientChanged => "无法确认发起更新的进程，原应用已保留。请重新启动 Marchwarden 后重试。",
+            UpdateInstaller.ClientChanged => "无法确认发起更新的进程，原应用已保留。请重新启动 MarchWarden 后重试。",
             UpdateInstaller.BackupFailed => "无法备份当前应用，原应用已保留。请检查磁盘空间和目录权限，或使用完整安装包更新。",
             _ => "安装程序准备失败，原应用已保留",
         });
@@ -355,7 +355,7 @@ internal sealed class AppUpdater : IDisposable
             {
                 await helper.StandardInput.WriteLineAsync("COMMIT"); await helper.StandardInput.FlushAsync(token);
                 helper.StandardInput.Close();
-                Change("installing", "正在安装并重启 Marchwarden");
+                Change("installing", "正在安装并重启 MarchWarden");
                 if (handedOff != null)
                 {
                     if (await helper.StandardOutput.ReadLineAsync(token) != "COMMITTED") throw new IOException("未收到安全安装程序的接手确认，请检查更新结果");

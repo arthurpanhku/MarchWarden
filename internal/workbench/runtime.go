@@ -650,7 +650,7 @@ func (s *Server) stopEnvironment() (returned error) {
 			returned = managedproxy.Stop(s.profile)
 		}
 	}()
-	s.setMessage("正在停止 Marchwarden 环境…")
+	s.setMessage("正在停止 MarchWarden 环境…")
 	if (explicitStop || s.jobs.snapshot().Kind == "storage") && !containerenv.Configured(s.profile) {
 		if err := s.stopBaseBuild(); err != nil {
 			return err

@@ -28,6 +28,7 @@ import (
 	"github.com/lima-vm/sshocker/pkg/reversesshfs"
 
 	"github.com/arthurpanhku/Warden/internal/diagnostics"
+	"github.com/arthurpanhku/Warden/internal/egresslog"
 	"github.com/arthurpanhku/Warden/internal/guard"
 	"github.com/arthurpanhku/Warden/internal/netguard"
 	"github.com/arthurpanhku/Warden/internal/state"
@@ -79,6 +80,19 @@ func Run(args []string) bool {
 	policy, err := netguard.Load(string(st))
 	if err != nil {
 		logrus.Fatal(err)
+	}
+	// What the gate turned away, kept where the operator can read it. This
+	// is not the diagnostic bundle: that one redacts addresses because it is
+	// made to be shared, and a refusal without its destination is no
+	// evidence at all.
+	// Refusals are always kept: they are the gate's own evidence, and a gate
+	// that cannot show what it stopped is only asserting. Where the
+	// environment did go is a list of everywhere it has been, so it is kept
+	// only when the policy file asks with `record destinations`.
+	record := egresslog.New(string(st))
+	policy.Refused = record.Refused
+	if policy.RecordDestinations {
+		policy.Allowed = record.Allowed
 	}
 	usernet.Outbound = policy.Allows
 	if policy.DecidesNames() {
@@ -142,7 +156,7 @@ func Run(args []string) bool {
 		}
 		reversesshfs.Guard = g.Allow
 	} else {
-		// Marchwarden grants normal file access inside explicitly shared directories.
+		// MarchWarden grants normal file access inside explicitly shared directories.
 		reversesshfs.Guard = nil
 	}
 	root := &cobra.Command{

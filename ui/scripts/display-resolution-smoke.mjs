@@ -104,12 +104,12 @@ try {
   await page.getByRole("button", { name: "收起侧栏", exact: true }).click();
   await matched();
   // #1263: the guest's upper-left menu must receive pointer input when the
-  // Marchwarden sidebar is collapsed. Exercise the actual canvas at Retina density.
+  // MarchWarden sidebar is collapsed. Exercise the actual canvas at Retina density.
   const menuPoint = { x: 20, y: 20 };
   assert.ok(await canvas.evaluate((el, point) => {
     const box = el.getBoundingClientRect();
     return document.elementFromPoint(box.x + point.x, box.y + point.y) === el;
-  }, menuPoint), "Marchwarden chrome intercepts the guest menu");
+  }, menuPoint), "MarchWarden chrome intercepts the guest menu");
   await canvas.click({ position: menuPoint });
   const deadline = Date.now() + 3000;
   while (!display.stats.lastLeftPress && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 20));

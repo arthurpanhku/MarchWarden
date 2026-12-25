@@ -47,9 +47,9 @@ try {
   assert.equal(await page.locator(".recent-projects").count(), 0);
   await shot("stopped");
   await page
-    .getByRole("button", { name: "启动 Marchwarden 环境", exact: true })
+    .getByRole("button", { name: "启动 MarchWarden 环境", exact: true })
     .click();
-  await page.getByRole("heading", { name: "Marchwarden 环境已就绪" }).waitFor();
+  await page.getByRole("heading", { name: "MarchWarden 环境已就绪" }).waitFor();
   await page.getByText("环境运行正常", { exact: true }).waitFor();
   assert.equal(await page.locator(".environment-shield.healthy").count(), 2);
   await page.locator(".status-bar").getByRole("img", { name: "环境运行正常，网络检查通过" }).waitFor();
@@ -78,7 +78,7 @@ try {
   instance.running = false;
   instance.generation++;
   await page.reload();
-  await page.getByRole("heading", { name: "Marchwarden 环境已就绪" }).waitFor();
+  await page.getByRole("heading", { name: "MarchWarden 环境已就绪" }).waitFor();
   await page.getByRole("button", { name: /^打开浏览器/ }).click();
   await page.locator(".account-desktop-screen:visible").waitFor();
   assert.equal(launches[1], "https://example.com/start");
@@ -89,7 +89,7 @@ try {
   await shot("offline");
   state.status.ready = false;
   state.status.vm_running = false;
-  await page.getByRole("heading", { name: "Marchwarden" }).waitFor();
+  await page.getByRole("heading", { name: "MarchWarden" }).waitFor();
   assert.equal(await page.locator(".environment-shield.healthy").count(), 0);
   await page.setViewportSize({ width: 820, height: 558 });
   await shot("minimum");

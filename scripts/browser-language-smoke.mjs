@@ -7,7 +7,7 @@ assert.equal(process.platform, 'linux');
 const languages = process.env.WARDEN_TEST_LANGUAGES?.split(',') || ['en-US', 'zh-TW', 'zh-CN', 'ja-JP', 'de-DE', 'fr-FR'];
 for (const language of languages) {
   process.env.BROWSER_LANG = language;
-  // Marchwarden applies both the guest locale and the browser language at startup.
+  // MarchWarden applies both the guest locale and the browser language at startup.
   process.env.LANG = process.env.LC_ALL = process.env.WARDEN_TEST_SYSTEM_LOCALE || language.replace('-', '_') + '.UTF-8';
   const expectedLanguages = [...new Set([language, language.split('-')[0]])];
   // This fixture starts the controller after the guest startup would have written the profile.

@@ -27,7 +27,7 @@ internal static class InstallerDiagnosticTests
             {
                 var detail = Detail("{\"phase\":\"" + phase + "\",\"status\":\"failed\",\"helperExit\":\"application_file_in_use\",\"busyFile\":\"resources\\\\runtime\\\\qemu\\\\qemu-system-x86_64.exe\"}\r\n");
                 Check(detail.Contains(qemu, StringComparison.Ordinal), phase + " did not report the busy QEMU image: " + detail);
-                Check(detail.Contains("其他程序", StringComparison.Ordinal), phase + " still only asks to stop Marchwarden: " + detail);
+                Check(detail.Contains("其他程序", StringComparison.Ordinal), phase + " still only asks to stop MarchWarden: " + detail);
                 Check(!detail.Contains(root, StringComparison.OrdinalIgnoreCase) && !detail.Contains("pid", StringComparison.OrdinalIgnoreCase), "detail exposed a full path or guessed a process");
             }
             foreach (var image in UpdateInstaller.ProbedApplicationFiles)

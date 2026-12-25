@@ -40,7 +40,7 @@ func (s *Server) localTrustedLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	defer finish()
 	if in.Action == "create" {
-		jsonReply(w, desktopclient.TrustedLoginReply{Error: "请先注册 Marchwarden 用户名和密码，再开始安装"})
+		jsonReply(w, desktopclient.TrustedLoginReply{Error: "请先注册 MarchWarden 用户名和密码，再开始安装"})
 		return
 	}
 	base, err := os.UserConfigDir()
@@ -142,7 +142,7 @@ func (a *localAccount) trustedLogin(action, password, devices string) error {
 		}
 	case "disable":
 		if a.record == nil || len(a.key) != 32 {
-			return errors.New("请先解锁 Marchwarden")
+			return errors.New("请先解锁 MarchWarden")
 		}
 		if a.record.TrustedUnlock == nil && a.record.Devices["automatic"].ID == "" {
 			return nil

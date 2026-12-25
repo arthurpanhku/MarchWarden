@@ -18,7 +18,7 @@ internal static class UpdateInstaller
     // NSIS derives the same name through installation-files.ps1 -Operation lock-key.
     internal static string FolderInstallationMutex(string target) => InstallationMutex + "-" + FolderKey(target);
 
-    // NSIS only probes the installed images once before unpacking. A Marchwarden
+    // NSIS only probes the installed images once before unpacking. A MarchWarden
     // started after that keeps running from the folder detach renames.
     // Only locks for this folder count: the shared installation mutex is also
     // held while another account installs into its own folder.
@@ -114,7 +114,7 @@ internal static class UpdateInstaller
             // is invoked by a launcher that did not choose a safe directory.
             Directory.SetCurrentDirectory(AppUpdater.Root);
             if (File.ReadAllText(Path.Combine(plan.Target, "Warden.install-id")).Trim() != "io.github.arthurpanhku.warden")
-                throw new IOException("请先使用 Marchwarden 安装程序安装应用，再自动更新");
+                throw new IOException("请先使用 MarchWarden 安装程序安装应用，再自动更新");
             UpdateRecovery.EnsureNoPendingTransaction(plan.Target);
             var original = Path.Combine(plan.Target, "Warden.exe");
             string targetPublisher;
@@ -204,7 +204,7 @@ internal static class UpdateInstaller
             if (File.Exists(marker)) File.Delete(marker);
             var launch = new ProcessStartInfo(original) { UseShellExecute = false, WorkingDirectory = plan.Target };
             launch.Environment["WARDEN_UPDATE_CONFIRMATION"] = plan.Confirmation;
-            launched = Process.Start(launch) ?? throw new IOException("新版 Marchwarden 无法启动");
+            launched = Process.Start(launch) ?? throw new IOException("新版 MarchWarden 无法启动");
             var deadline = DateTime.UtcNow.AddSeconds(120);
             var ready = false;
             while (DateTime.UtcNow < deadline && !launched.HasExited)
@@ -224,7 +224,7 @@ internal static class UpdateInstaller
             }
             if (!ready) throw new IOException("新版工作台未能完成启动确认");
             succeeded = true;
-            var message = "Marchwarden 已更新至 " + plan.Version;
+            var message = "MarchWarden 已更新至 " + plan.Version;
             if (registrationIncomplete)
                 message += "。卸载注册或用户 PATH 注册未完成，程序文件已保留。请从安装目录启动，或在普通用户会话中重新注册。";
             Result(true, message);
@@ -269,7 +269,7 @@ internal static class UpdateInstaller
                     }
                     if (!installerStarted) throw new IOException("原应用在安装前发生变化，备份已保留，请核对安装目录后重试。");
                     // Stop the exact new controller through its lifecycle API before
-                    // restoring files. Never kill other Marchwarden instances by name.
+                    // restoring files. Never kill other MarchWarden instances by name.
                     if (!plan.UnsignedSource) Authenticode.SamePublisher(UpdateRecovery.BackendPath(backup), plan.Publisher);
                     await UpdateRecovery.PrepareRollback(backup);
                     var appStopped = false;
@@ -320,9 +320,9 @@ internal static class UpdateInstaller
             if (recoveryIncomplete && OperatingSystem.IsWindows())
             {
                 // The launch guard reads a held transaction as an update in progress,
-                // so opening Marchwarden would do nothing until this dialog is dismissed.
+                // so opening MarchWarden would do nothing until this dialog is dismissed.
                 transaction?.Dispose(); transaction = null;
-                MessageBoxW(IntPtr.Zero, detail, "Marchwarden 更新需要恢复", 0x00010010);
+                MessageBoxW(IntPtr.Zero, detail, "MarchWarden 更新需要恢复", 0x00010010);
             }
             return 1;
         }
@@ -361,8 +361,8 @@ internal static class UpdateInstaller
             var busy = root.Text("busyFile");
             var known = Array.Find(ProbedApplicationFiles, file => string.Equals(file, busy, StringComparison.Ordinal));
             return known == null
-                ? "。安装目录中的程序文件仍被占用。请退出 Marchwarden 并停止环境；环境已停止时，请关闭正在使用安装目录文件的其他程序后重试"
-                : "。安装目录中的 " + known + " 仍被占用。请退出 Marchwarden 并停止环境；环境已停止时，请关闭正在使用此文件的其他程序后重试";
+                ? "。安装目录中的程序文件仍被占用。请退出 MarchWarden 并停止环境；环境已停止时，请关闭正在使用安装目录文件的其他程序后重试"
+                : "。安装目录中的 " + known + " 仍被占用。请退出 MarchWarden 并停止环境；环境已停止时，请关闭正在使用此文件的其他程序后重试";
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return ""; }
     }

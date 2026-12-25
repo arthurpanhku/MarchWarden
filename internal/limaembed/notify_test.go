@@ -13,7 +13,7 @@ func TestWardenPortEventsGoDirectlyToLog(t *testing.T) {
 	t.Setenv("AGENT_VM_NOTIFY", "1")
 	var log bytes.Buffer
 	if output := hostagentEventOutput(&log, "test"); output != &log {
-		t.Fatal("Marchwarden hostagent output should go directly to the log")
+		t.Fatal("MarchWarden hostagent output should go directly to the log")
 	}
 }
 

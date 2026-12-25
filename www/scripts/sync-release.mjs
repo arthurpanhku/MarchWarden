@@ -91,24 +91,36 @@ export function releaseAssets(release) {
     throw new Error('Expected a published Warden version tag');
   }
   const version = release.tag_name.slice(1);
-  const names = [`Warden-${version}-macos-arm64.dmg`, 'SHA256SUMS'];
-  const assets = names.map(name => release.assets.find(asset => asset.name === name));
+  // The checksum manifest and the Mihomo source belong to every release; the
+  // platform packages do not. macOS and Windows need code-signing
+  // certificates that Linux does not, so a release can legitimately carry
+  // only some of them. Requiring the macOS DMG here made a Linux-only
+  // release look like no release at all, and the site kept saying there was
+  // nothing to download.
+  const checksums = release.assets.find(asset => asset.name === 'SHA256SUMS');
   const source = release.assets.find(asset => /^mihomo-v[\d.]+-source\.tar\.gz$/.test(asset.name));
-  assets.push(source);
-  for (const asset of assets) {
+  for (const asset of [checksums, source]) {
     if (!asset || asset.state !== 'uploaded' || !Number.isSafeInteger(asset.size) || asset.size <= 0 || asset.size > 512 * 1024 * 1024) {
-      throw new Error(`Release ${release.tag_name} is missing a complete DMG, checksum file, or Mihomo source`);
+      throw new Error(`Release ${release.tag_name} is missing a complete checksum file or Mihomo source`);
     }
     if (asset.browser_download_url !== `${repoURL}/releases/download/${release.tag_name}/${asset.name}`) {
       throw new Error('Release asset is outside the expected repository and tag');
     }
   }
-  if (assets[1].size > 64 * 1024) throw new Error('Checksum file is too large');
+  if (checksums.size > 64 * 1024) throw new Error('Checksum file is too large');
+  // Every package stays optional and keeps the same checks it always had:
+  // optionalAsset refuses a duplicate, unfinished or oversized upload, and
+  // the caller still verifies each one against the manifest.
+  const archive = optionalAsset(release, `Warden-${version}-macos-arm64.dmg`);
   const windows = optionalAsset(release, `Warden-${version}-windows-amd64-setup.exe`);
   const linux = optionalAsset(release, `Warden-${version}-linux-amd64.deb`);
   const android = optionalAsset(release, `Warden-${version}-android-arm64.apk`);
   const guestSource = optionalAsset(release, `warden-macos-guest-${version}-source.tar.gz`);
-  return { version, archive: assets[0], checksums: assets[1], source, windows, linux, android, guestSource };
+  const unsignedWindows = release.prerelease && optionalAsset(release, `Warden-${version}-windows-amd64-setup-unsigned.exe`);
+  if (!archive && !windows && !linux && !android && !unsignedWindows) {
+    throw new Error(`Release ${release.tag_name} carries no platform package`);
+  }
+  return { version, archive, checksums, source, windows, linux, android, guestSource };
 }
 
 function optionalAsset(release, name) {
@@ -131,9 +143,17 @@ export function checksumFor(text, asset) {
 
 export function releaseMetadata(release, text) {
   const { version, archive, source, windows, linux, android } = releaseAssets(release);
-  checksumFor(text, archive);
   checksumFor(text, source);
-  const metadata = { version, releaseURL: `${repoURL}/releases/tag/v${version}`, downloadURL: archive.browser_download_url };
+  const metadata = { version, releaseURL: `${repoURL}/releases/tag/v${version}` };
+  // The macOS download is a platform package like any other now, so it is
+  // verified and added on the same terms. A release without it leaves the
+  // field out; resolvePlatforms then keeps the macOS entry of the newest
+  // release that does have one, which is what stopped a partial release from
+  // replacing the homepage's macOS selection.
+  if (archive) {
+    checksumFor(text, archive);
+    metadata.downloadURL = archive.browser_download_url;
+  }
   for (const [key, asset] of [['windowsDownloadURL', windows], ['linuxDownloadURL', linux], ['androidDownloadURL', android]]) {
     if (!asset) continue;
     try {
@@ -314,12 +334,12 @@ async function main() {
   }
   const { version, archive, source, guestSource } = releaseAssets(release);
   const text = await checksumText(release);
-  const digest = checksumFor(text, archive);
+  const digest = archive ? checksumFor(text, archive) : undefined;
   const sourceDigest = checksumFor(text, source);
   const metadata = releaseMetadata(release, text);
   metadata.platforms = await resolvePlatforms(releases, item => item.tag_name === release.tag_name ? text : checksumText(item));
   if (values['archive-directory']) {
-    await download(archive, digest, values['archive-directory']);
+    if (archive) await download(archive, digest, values['archive-directory']);
     // The Intel Mac DMG shares the Mihomo source and is verified alongside.
     const intel = optionalAsset(release, `Warden-${version}-macos-amd64.dmg`);
     if (intel) await download(intel, checksumFor(text, intel), values['archive-directory']);

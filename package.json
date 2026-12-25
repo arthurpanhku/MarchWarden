@@ -1,10 +1,10 @@
 {
   "name": "marchwarden",
-  "version": "0.2.8",
-  "description": "Install Marchwarden and run its isolated Claude Code from your terminal",
+  "version": "0.3.0",
+  "description": "Install MarchWarden and run its isolated Claude Code from your terminal",
   "license": "MIT",
   "repository": "github:arthurpanhku/MarchWarden",
-  "homepage": "https://arthurpanhku.me/Warden/",
+  "homepage": "https://marchwarden.arthurpanhku.me/",
   "engines": {
     "node": ">=20"
   },

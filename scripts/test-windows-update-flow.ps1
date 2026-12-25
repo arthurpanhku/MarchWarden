@@ -13,7 +13,7 @@ finally { $identity.Dispose() }
 if (!$administrator) { throw 'Use an elevated disposable Windows runner for temporary test certificate trust.' }
 $repository = Split-Path $PSScriptRoot -Parent
 $registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeWarden'
-if (Test-Path $registration) { throw 'Use a test account without an installed Marchwarden application.' }
+if (Test-Path $registration) { throw 'Use a test account without an installed MarchWarden application.' }
 $root = Join-Path ([IO.Path]::GetTempPath()) ('warden-update-flow-' + [guid]::NewGuid().ToString('N'))
 $reportBase = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
 $reportPath = Join-Path $reportBase ('warden-smoke-update-' + [guid]::NewGuid().ToString('N') + '.json')
@@ -182,7 +182,7 @@ function Build-Package([string]$Version) {
     Copy-Item -LiteralPath (Join-Path $app 'Warden.exe') -Destination (Join-Path $app 'resources/warden.exe')
     Write-Text (Join-Path $app 'Warden.install-id') 'io.github.arthurpanhku.warden'
     Write-Text (Join-Path $app 'version.txt') $Version
-    Write-Text (Join-Path $app 'LICENSE.txt') 'Isolated updater transaction fixture; not a Marchwarden distribution.'
+    Write-Text (Join-Path $app 'LICENSE.txt') 'Isolated updater transaction fixture; not a MarchWarden distribution.'
     $files = @(Get-ChildItem -LiteralPath $app -File -Recurse | ForEach-Object {
         @{path = [IO.Path]::GetRelativePath($app, $_.FullName).Replace('\','/'); sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}
     })

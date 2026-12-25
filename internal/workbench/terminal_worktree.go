@@ -132,7 +132,7 @@ func terminalWorktreeLaunch(record *mobileRecord, base string) (directory, workt
 }
 
 // discoveredTerminalWorktree names the worktree of a CLI session first seen
-// in a Marchwarden worktree directory, such as the new session that /clear starts in
+// in a MarchWarden worktree directory, such as the new session that /clear starts in
 // the same terminal.
 func discoveredTerminalWorktree(guestWorkspace, base string) string {
 	guestWorkspace, base = cliWorkspacePath(guestWorkspace), cliWorkspacePath(base)

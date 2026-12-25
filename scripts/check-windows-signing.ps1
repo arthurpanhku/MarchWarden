@@ -30,7 +30,7 @@ try {
     @'
 using System;
 public static class SigningProbe {
-    public static void Main() { Console.WriteLine("Marchwarden code signing verification fixture."); }
+    public static void Main() { Console.WriteLine("MarchWarden code signing verification fixture."); }
 }
 '@ | Set-Content -LiteralPath $source -Encoding utf8
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'

@@ -82,6 +82,14 @@ the path, not enough to reach a real host. `open` is held on a short lease, rene
 while the report still authorizes it. Any change to the applied configuration revokes it
 immediately and drops connections in flight.
 
+What the gate decided is kept where you can read it, in the workbench and from
+`warden egress`. A destination seen again is counted rather than repeated, so a
+noisy one cannot push the rest of the record out.
+
+<p align="center">
+<img src="assets/warden-gate-record.png" alt="The MarchWarden workbench showing the gate record: a Refused table listing three destinations with the rule that stopped each one, and an Allowed table listing the destinations the environment reached." width="760" />
+</p>
+
 ## Install
 
 macOS 14+ (Apple Silicon and Intel) · Windows 10 22H2 / 11 x64 · Debian 12 /
@@ -90,7 +98,7 @@ Ubuntu 22.04 / 24.04 x86_64. Windows ARM64 is not supported.
 Build it yourself on macOS — one line, from nothing to an app you can open:
 
 ```bash
-git clone https://github.com/arthurpanhku/MarchWarden.git && cd Warden && bash scripts/build-app.sh --install
+git clone https://github.com/arthurpanhku/MarchWarden.git && cd MarchWarden && bash scripts/build-app.sh --install
 ```
 
 That installs `Warden.app` into `~/Applications`. The build signs it ad hoc, and a locally
@@ -179,7 +187,10 @@ measured, and the judgements that were corrected along the way.
 <img src="assets/warden-mascot-portrait.jpg" alt="薇登, the MarchWarden mascot: a green-haired young woman in a cream blouse, the MarchWarden mark on her hair clip, her ribbon brooch and the cover of the ledger she is holding, with a key on a chain at her waist" width="260" />
 </div>
 
-**薇登** (Wēidēng) — the *-warden* half of the name, said in Chinese.
+**薇登** (Wēidēng) — the *-warden* half of the name, said in Chinese. In Chinese the
+project is 关令 (guān lìng), the office of the officer who keeps a mountain pass; 薇登 is
+the person who holds it. The officer at the Hangu Pass would not let Laozi through until
+he left something behind, which is the same bargain this gate drives.
 
 She keeps the gate, which is the whole job: the mark appears on her clip, on the
 ribbon at her throat and on the ledger she carries, and the key hangs where she can

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Remove Marchwarden bundles only after the caller has verified the replacement.
+// Remove MarchWarden bundles only after the caller has verified the replacement.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { lstat, readdir, realpath, rm } from "node:fs/promises";
@@ -116,7 +116,7 @@ if (isMainModule(import.meta.url)) {
   if (!roots.length) throw new Error("At least one cleanup root is required.");
   for (const bundle of await cleanupApps({
     keep, roots,
-    onInUse: (bundle) => console.error(`Old Marchwarden App is still running; quit it and rerun cleanup: ${bundle}`),
+    onInUse: (bundle) => console.error(`Old MarchWarden App is still running; quit it and rerun cleanup: ${bundle}`),
     onModified: (bundle) => console.error(`旧应用包含修改内容或无法验证完整性，文件已保留：${bundle}`),
     onUnreadable: (directory) => console.error(`Skipped unreadable directory: ${directory}`),
   }))

@@ -9,7 +9,7 @@ import (
 
 const closeOnDisconnectFlag = "--warden-close-on-disconnect"
 
-// claudeHostOptions takes Marchwarden's own option only as the first word after
+// claudeHostOptions takes MarchWarden's own option only as the first word after
 // `warden claude`. Every other word, including a literal "--" and anything
 // after it, is a Claude argument and reaches the guest unchanged.
 func claudeHostOptions(args []string) (workbench.HostCLIOptions, []string) {

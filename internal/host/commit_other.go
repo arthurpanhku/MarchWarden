@@ -3,5 +3,5 @@
 package host
 
 // Only Windows charges a new QEMU process's guest RAM against a system-wide
-// commit limit that Marchwarden samples.
+// commit limit that MarchWarden samples.
 func windowsCommitAvailable() (uint64, bool) { return 0, false }

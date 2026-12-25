@@ -2,7 +2,7 @@
 
 <img src="assets/warden-logo.svg" alt="" width="88" />
 
-<h1>MarchWarden</h1>
+<h1>MarchWarden · 关令</h1>
 
 **开源的、可审计的 AI agent 运行环境，出站受控。**
 
@@ -78,7 +78,7 @@ Ubuntu 22.04 / 24.04 x86_64。暂不支持 Windows ARM64。
 在 macOS 上自己构建——一行命令，从零到一个能打开的应用：
 
 ```bash
-git clone https://github.com/arthurpanhku/MarchWarden.git && cd Warden && bash scripts/build-app.sh --install
+git clone https://github.com/arthurpanhku/MarchWarden.git && cd MarchWarden && bash scripts/build-app.sh --install
 ```
 
 它会把 `Warden.app` 装到 `~/Applications`。构建用的是 adhoc 签名，而本地构建的应用
@@ -155,6 +155,10 @@ MarchWarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，�
 </div>
 
 **薇登** —— 名字取自 MarchWarden 后半段 warden 的音译。
+
+「关令」是职，薇登是人。古时守关的官称关令，函谷关那位名叫尹喜：老子西出，他不放
+行，索要著述，得了五千言才开关。**凭据不足就不放行**——两千年前的守关人，做的正是
+这道门禁在做的事。
 
 她守的是那道闸口，而这就是全部工作：发饰、领口的缎带扣、手里那本账册的封面，
 三处都是项目的标志，钥匙就挂在伸手可及的地方。账册才是重点——门禁不只是做判断，

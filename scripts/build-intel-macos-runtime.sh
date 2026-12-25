@@ -65,7 +65,7 @@ prepare_qemu_python_wheels() {
     export PIP_NO_INDEX=1 PIP_FIND_LINKS
 }
 
-# Marchwarden's QEMU patches for the Intel Mac runtime only. The Windows runtime
+# MarchWarden's QEMU patches for the Intel Mac runtime only. The Windows runtime
 # applies patches/qemu; Apple Silicon ships no QEMU.
 INTEL_QEMU_PATCH_DIR=patches/qemu-intel-macos
 QEMU_ARCHIVE_SHA256=5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22

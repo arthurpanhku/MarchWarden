@@ -1,4 +1,4 @@
-name: Publish Marchwarden after an explicit release request
+name: Publish MarchWarden after an explicit release request
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +16,12 @@ on:
         description: Committed Markdown release notes under docs/ (optional)
         required: false
         type: string
+      platforms:
+        description: Which installers to publish (linux needs no signing certificate)
+        required: true
+        default: all
+        type: choice
+        options: [all, linux]
 permissions:
   contents: read
 concurrency:
@@ -55,6 +61,7 @@ jobs:
           WARDEN_ESIGNER_TOTP_SECRET: ${{ secrets.WARDEN_ESIGNER_TOTP_SECRET }}
           WARDEN_WINDOWS_PFX_BASE64: ${{ secrets.WARDEN_WINDOWS_PFX_BASE64 }}
           WARDEN_WINDOWS_PFX_PASSWORD: ${{ secrets.WARDEN_WINDOWS_PFX_PASSWORD }}
+          WARDEN_RELEASE_PLATFORMS: ${{ inputs.platforms }}
         run: node scripts/check-release-readiness.mjs
       - name: Validate versions and release behavior
         run: |
@@ -85,6 +92,7 @@ jobs:
         run: node scripts/release-control.mjs prepare
   macos:
     needs: prepare
+    if: inputs.platforms != 'linux'
     uses: ./.github/workflows/macos-build.yml
     secrets: inherit
     with:
@@ -93,6 +101,7 @@ jobs:
       artifact_name: release-macos
   macos-intel:
     needs: prepare
+    if: inputs.platforms != 'linux'
     uses: ./.github/workflows/macos-intel-build.yml
     secrets: inherit
     with:
@@ -101,6 +110,7 @@ jobs:
       artifact_name: release-macos-intel
   windows:
     needs: prepare
+    if: inputs.platforms != 'linux'
     uses: ./.github/workflows/windows-build.yml
     secrets: inherit
     with:
@@ -116,6 +126,13 @@ jobs:
       artifact_name: release-linux
   publish:
     needs: [prepare, macos, macos-intel, windows, linux]
+    # A skipped job is not a failure, but a failed one must still stop the
+    # release, so each selected platform is checked by name rather than
+    # relying on the default "all needs succeeded".
+    if: >-
+      always() && needs.prepare.result == 'success' && needs.linux.result == 'success' &&
+      (inputs.platforms == 'linux' ||
+       (needs.macos.result == 'success' && needs['macos-intel'].result == 'success' && needs.windows.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -133,14 +150,17 @@ jobs:
         with:
           node-version: 24
       - uses: actions/download-artifact@v4
+        if: inputs.platforms != 'linux'
         with:
           name: release-macos
           path: _output/release-artifacts/macos
       - uses: actions/download-artifact@v4
+        if: inputs.platforms != 'linux'
         with:
           name: release-macos-intel
           path: _output/release-artifacts/macos-intel
       - uses: actions/download-artifact@v4
+        if: inputs.platforms != 'linux'
         with:
           name: release-windows
           path: _output/release-artifacts/windows
@@ -155,7 +175,46 @@ jobs:
           RELEASE_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           RELEASE_COMMIT_SHA: ${{ needs.prepare.outputs.commit_sha }}
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          WARDEN_RELEASE_PLATFORMS: ${{ inputs.platforms }}
         run: node scripts/release-control.mjs publish
+  # A job whose condition is false is skipped, and GitHub counts a skipped job
+  # as green. Without this, a release where the repository guard no longer
+  # matches, or where a platform quietly dropped out, finishes green having
+  # published nothing. Every job is named here: the ones this release needed
+  # must have succeeded, and the ones it did not need must have been skipped
+  # rather than failed or missing.
+  gate:
+    name: Release ran what it promised
+    needs: [readiness, prepare, macos, macos-intel, windows, linux, publish, website]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          SIGNED: ${{ inputs.platforms != 'linux' }}
+          READINESS: ${{ needs.readiness.result }}
+          PREPARE: ${{ needs.prepare.result }}
+          MACOS: ${{ needs.macos.result }}
+          MACOS_INTEL: ${{ needs['macos-intel'].result }}
+          WINDOWS: ${{ needs.windows.result }}
+          LINUX: ${{ needs.linux.result }}
+          PUBLISH: ${{ needs.publish.result }}
+          WEBSITE: ${{ needs.website.result }}
+        run: |
+          # check <needed> <result>: needed must have succeeded, and anything
+          # not needed must read as skipped.
+          check() {
+            [[ "$2:$3" == true:success || "$2:$3" == false:skipped ]] ||
+              { printf '%s: needed=%s but the job is %s\n' "$1" "$2" "$3" >&2; return 1; }
+          }
+          status=0
+          for required in READINESS:"$READINESS" PREPARE:"$PREPARE" LINUX:"$LINUX" PUBLISH:"$PUBLISH" WEBSITE:"$WEBSITE"; do
+            check "${required%%:*}" true "${required#*:}" || status=1
+          done
+          check macos "$SIGNED" "$MACOS" || status=1
+          check macos-intel "$SIGNED" "$MACOS_INTEL" || status=1
+          check windows "$SIGNED" "$WINDOWS" || status=1
+          exit "$status"
   website:
     needs: publish
     permissions:

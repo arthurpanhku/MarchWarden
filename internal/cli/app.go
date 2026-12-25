@@ -9,13 +9,13 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/paths"
 	"github.com/arthurpanhku/Warden/internal/state"
 	"github.com/arthurpanhku/Warden/internal/storagepath"
 	"github.com/arthurpanhku/Warden/internal/ui"
 	"github.com/arthurpanhku/Warden/internal/vm"
 	"github.com/arthurpanhku/Warden/internal/vmname"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 // app is what the commands work with.
@@ -26,7 +26,7 @@ type app struct {
 	state          state.Dir
 	privateStorage []string
 	names          vmname.Limit
-	wardenProfile    string
+	wardenProfile  string
 
 	migrateOnce sync.Once
 	migrate     func() // moves 0.2's VMs, when set
@@ -184,7 +184,7 @@ func newApp(io IO) (*app, error) {
 	// name): cut in their folder part, not refused.
 	e.names = vmname.Limit(vm.MaxName(LimaHome(st)))
 	e.migrate = func() { e.migrateOld(context.Background(), oldLimaHome(), LimaHome(st)) }
-	// Marchwarden owns a separate profile; it never imports another tool's VMs.
+	// MarchWarden owns a separate profile; it never imports another tool's VMs.
 	if config := os.Getenv(warden.ConfigEnv); config != "" {
 		e.migrate = nil
 		e.wardenProfile = filepath.Dir(config)

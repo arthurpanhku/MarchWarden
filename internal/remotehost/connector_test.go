@@ -418,7 +418,7 @@ func TestLinuxCloudEntryChecksControlBeforeRunningWarden(t *testing.T) {
 			out, err := exec.Command("sh", "-c", <-f.commands).CombinedOutput()
 			if tc.want == "" {
 				if err == nil || len(out) != 0 {
-					t.Fatalf("空配置执行了 Marchwarden：%q, %v", out, err)
+					t.Fatalf("空配置执行了 MarchWarden：%q, %v", out, err)
 				}
 				if _, err = os.Stat(filepath.Join(dir, "entry-ran")); !os.IsNotExist(err) {
 					t.Fatalf("空配置探测产生了副作用：%v", err)

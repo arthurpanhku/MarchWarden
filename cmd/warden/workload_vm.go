@@ -8,13 +8,37 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/cli"
 	"github.com/arthurpanhku/Warden/internal/guestprofile"
 	"github.com/arthurpanhku/Warden/internal/limaembed"
 	"github.com/arthurpanhku/Warden/internal/managedproxy"
+	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/workbench"
+	"strings"
 )
+
+// The commands `warden <name>` passes to the inner CLI on a VM workload. A
+// command reaches the user only if three places agree: the inner CLI runs it,
+// wardencmd.IsCommand reads the word as a command at all, and this map lets
+// it through. Registering two of the three leaves the command in the binary
+// and in the help while the answer is that no such command exists — which is
+// how `warden egress` shipped unreachable twice over.
+// What the environment is built with. The base image can install several
+// agents, and the inner CLI's own default set names them, but this line is
+// what the app actually asks for: a name missing here is simply not in the
+// guest, however ready the rest of the project is for it.
+var guestAgents = []string{"node", "python", "firefox", "gh", "code-server", "claude", "codex"}
+
+// The agents the host offers as commands of their own, each run inside the
+// environment. Claude is not here: main.go hands it to the workbench before
+// this point.
+var guestAgentCommands = map[string]bool{"codex": true}
+
+var hostVMCommands = map[string]bool{
+	"setup": true, "run": true, "shell": true, "claude": true, "stop": true,
+	"list": true, "doctor": true, "info": true, "name": true, "egress": true,
+	"codex": true,
+}
 
 func verifyDriverAssets() error {
 	return verifyVMAssets(os.MkdirTemp, func(dir string) error {
@@ -28,8 +52,16 @@ func runVMCommand(path, state string, args, startArgs []string, cfg warden.Confi
 		return 0
 	}
 	var err error
-	// Every Marchwarden operation targets this profile's one persistent environment.
+	// Every MarchWarden operation targets this profile's one persistent environment.
 	var runVMDir string
+	// `warden claude` reaches the environment through the workbench, which
+	// knows which one is running. An agent routed straight at the inner CLI
+	// instead asks it to pick a VM by this folder's name, and the one the app
+	// started never matches: it is reported as a legacy VM to stop first.
+	// `run` does reach it, so the agents go that way.
+	if guestAgentCommands[args[0]] {
+		args = append([]string{"run", args[0]}, args[1:]...)
+	}
 	switch args[0] {
 	case "up", "login", "shell", "run", "claude", "stop", "doctor", "access", "name":
 		directory := warden.EnvironmentDir(filepath.Dir(path))
@@ -84,7 +116,7 @@ func runVMCommand(path, state string, args, startArgs []string, cfg warden.Confi
 		if diskErr != nil {
 			return fail(diskErr)
 		}
-		args = append([]string{"setup", "--memory", fmt.Sprint(memory), "--cpus", fmt.Sprint(cpus), "--disk", fmt.Sprint(disk), "--preinstall=node,python,firefox,gh,claude,code-server"}, requireWorkbenchTools(args[1:])...)
+		args = append([]string{"setup", "--memory", fmt.Sprint(memory), "--cpus", fmt.Sprint(cpus), "--disk", fmt.Sprint(disk), "--preinstall=" + strings.Join(guestAgents, ",")}, requireWorkbenchTools(args[1:])...)
 	}
 	if args[0] == "up" {
 		return startEnvironment(startArgs, cli.Stdio(), cli.Main, func() error {
@@ -112,11 +144,10 @@ func runVMCommand(path, state string, args, startArgs []string, cfg warden.Confi
 	if args[0] == "access" {
 		args = []string{"run", "bash", "-c", `d="$HOME/.config/workbench"; test -d "$d" || d="$HOME/.config/warden"; printf 'Editor password: '; sed -n 's/^password: //p' "$d/code-server.yaml"; printf 'Browser password: '; cat "$d/browser-password"; printf '\n'`}
 	}
-	allowed := map[string]bool{"setup": true, "run": true, "shell": true, "claude": true, "stop": true, "list": true, "doctor": true, "info": true, "name": true}
-	if !allowed[args[0]] {
+	if !hostVMCommands[args[0]] {
 		return fail(fmt.Errorf("unknown warden command %q; see warden help", args[0]))
 	}
-	if args[0] == "run" || args[0] == "shell" || args[0] == "claude" {
+	if args[0] == "run" || args[0] == "shell" || args[0] == "claude" || args[0] == "codex" {
 		warnClosedNetwork(path, os.Stderr)
 	}
 	return cli.MainInVMDir(args, cli.Stdio(), runVMDir)

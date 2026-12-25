@@ -39,7 +39,7 @@ func TestStartHelpDocumentsReset(t *testing.T) {
 		}
 		for _, unwanted := range []string{"--cpus", "--memory", "--ram", "--ssh-port"} {
 			if strings.Contains(text, unwanted) {
-				t.Errorf("%s help offers %q, which Marchwarden does not apply: %s", command, unwanted, text)
+				t.Errorf("%s help offers %q, which MarchWarden does not apply: %s", command, unwanted, text)
 			}
 		}
 	}
@@ -60,7 +60,7 @@ func TestSubcommandHelpText(t *testing.T) {
 	// command answers --help itself.
 	for _, args := range [][]string{{"run", "--help"}, {"claude", "-h"}, {"agent", "--help"}, {"run", "ls", "-h"}, {"init"}, {"init", "--force", "--help"}} {
 		if _, ok := subcommandHelp(args); ok {
-			t.Fatalf("%v must not be answered as Marchwarden help", args)
+			t.Fatalf("%v must not be answered as MarchWarden help", args)
 		}
 	}
 }

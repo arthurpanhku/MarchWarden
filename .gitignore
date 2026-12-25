@@ -88,3 +88,9 @@ __pycache__/
 
 # Unfinished local native file-open prototype, excluded from compilation.
 /scripts/guest-os/guest-clipboard-windows/WindowsNativeOpen.cs.local
+
+# `go build ./cmd/warden` writes its binary here. It reached a commit once,
+# ~94 MB of it, because the build ran in the repository root and the commit
+# took everything.
+/warden
+/warden-relay

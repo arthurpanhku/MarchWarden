@@ -54,7 +54,7 @@ func TestLocationObservationRevokesUnsafeExitAndIgnoresPreviousRoute(t *testing.
 }
 
 // Static and unrestricted modes still need country evidence: they relax which
-// exit is acceptable, never whether Marchwarden can confirm where the exit is.
+// exit is acceptable, never whether MarchWarden can confirm where the exit is.
 func TestExitEvidenceCannotBeSkippedByStaticOrUnrestrictedMode(t *testing.T) {
 	for _, policy := range []warden.ExitPolicy{{Mode: "static", IP: "8.8.8.8"}, {Mode: "dynamic", Scope: "any"}} {
 		t.Run(policy.Mode, func(t *testing.T) {

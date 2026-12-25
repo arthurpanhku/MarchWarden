@@ -10,11 +10,12 @@
 type Pair = readonly [string, string];
 
 export type SiteCopy = {
-  title: string; description: string; home: string; navLabel: string; start: string; boundary: string;
+  title: string; description: string; brand: string; home: string; navLabel: string; start: string; boundary: string;
   hero: string; heroAccent: string; tagline: string; intro: string; requirements: string; artAlt: string;
   philosophyTitle: string; philosophyLead: string; philosophyPremises: Pair[]; philosophyGoals: Pair[];
   why: string; whyText: string; whyNote: string; keyFeatures: string[];
   featureTitle: string; features: Pair[]; workbench: string; evidenceTitle: string; evidenceNote: string;
+  figureAlt: string; figureCaption: string;
   quickTitle: string; quickText: string; prompt: string; quickNote: string;
   stepsTitle: string; steps: Pair[];
   boundaryTitle: string; boundaries: Pair[];
@@ -28,7 +29,7 @@ export type SiteCopy = {
 const repo = 'https://github.com/arthurpanhku/MarchWarden';
 // One line from nothing to an app that opens: the build signs ad hoc, and a
 // locally built app is not quarantined, so it needs no developer certificate.
-export const buildCommand = 'git clone https://github.com/arthurpanhku/MarchWarden.git && cd Warden && bash scripts/build-app.sh --install';
+export const buildCommand = 'git clone https://github.com/arthurpanhku/MarchWarden.git && cd MarchWarden && bash scripts/build-app.sh --install';
 const doc = (path: string) => `${repo}/blob/main/${path}`;
 
 export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
@@ -36,7 +37,7 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
     title: 'MarchWarden — an auditable environment for running AI agents under network control',
     description:
       'MarchWarden runs an AI coding agent in a Debian environment on your own machine and takes over the one thing isolation leaves open: where its traffic may go, and whether you can prove afterwards what left.',
-    home: 'MarchWarden', navLabel: 'Site', start: 'Install', boundary: 'Know these boundaries',
+    brand: 'MarchWarden', home: 'MarchWarden', navLabel: 'Site', start: 'Install', boundary: 'Know these boundaries',
     hero: 'Let the agent run.', heroAccent: 'Keep the receipts.',
     tagline: 'An open-source, auditable environment for running AI agents under network control.',
     intro:
@@ -77,6 +78,8 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['Host capability behind consent', 'Writes to files your machine executes on its own are held for confirmation.'],
     ],
     workbench: 'One workbench',
+    figureAlt: 'The MarchWarden workbench showing the gate record: a Refused table listing three destinations with the rule that stopped each one, and an Allowed table listing the destinations the environment reached.',
+    figureCaption: 'The gate keeps what it refused and, when asked to, where the environment did go. Each row names the rule that decided it.',
     evidenceTitle: 'Evidence, not a screenshot',
     evidenceNote:
       'The report is meant to be the artifact you hand an auditor, not a picture of a settings page.',
@@ -99,7 +102,7 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['Independent project', 'MarchWarden drives Claude Code and Claude Desktop, products of Anthropic. It is a community project with no affiliation to Anthropic.'],
     ],
     downloadTitle: 'Download',
-    downloadText: 'There is no signed installer yet. Build it yourself on macOS — one line:',
+    downloadText: 'Linux installs from a package. macOS and Windows have no signed installer yet, so build those yourself — one line:',
     buildNote: 'Installs Warden.app into ~/Applications. A locally built app is not quarantined, so it opens without a developer certificate. Needs Go, Node.js, uv and the Xcode command line tools; the script says what is missing. Linux and Windows build from the same repository.',
     downloadNote: 'macOS 14+ (Apple Silicon and Intel) · Windows 10 22H2 / 11 x64 · Debian 12 / Ubuntu 22.04 / 24.04 x86_64. Windows ARM64 is not supported.',
     updateNote: 'Signed macOS and Windows packages need developer certificates this project does not have yet.',
@@ -123,10 +126,10 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       'MarchWarden is an independent community project. It is not affiliated with, endorsed by, or sponsored by Anthropic.',
   },
   zh: {
-    title: 'MarchWarden — 在网络管控下运行 AI 代理的可审计环境',
+    title: 'MarchWarden 关令 — 在网络管控下运行 AI 代理的可审计环境',
     description:
-      'MarchWarden 在你自己的电脑上用一套 Debian 环境运行 AI 编码代理，并接管隔离本身解决不了的那件事：它的流量可以去哪里，以及事后能不能证明走出去的是什么。',
-    home: 'MarchWarden', navLabel: '站内导航', start: '安装', boundary: '请先了解这些边界',
+      'MarchWarden（中文名「关令」，守关的职司）在你自己的电脑上用一套 Debian 环境运行 AI 编码代理，并接管隔离本身解决不了的那件事：它的流量可以去哪里，以及事后能不能证明走出去的是什么。',
+    brand: 'MarchWarden 关令', home: 'MarchWarden 关令', navLabel: '站内导航', start: '安装', boundary: '请先了解这些边界',
     hero: '放手让代理跑。', heroAccent: '留下可查的凭据。',
     tagline: '开源、可审计、在网络管控下运行 AI 代理的环境。',
     intro:
@@ -167,6 +170,8 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['宿主能力需经同意', '对你的机器会自行执行的那些文件的写入，会先等你确认。'],
     ],
     workbench: '一个工作台',
+    figureAlt: 'MarchWarden 工作台的门禁记录：已拒绝的表格列出三个去向和拦下它们的规则，已放行的表格列出环境去过的地方。',
+    figureCaption: '门禁留下它拦下的去向；开启记录后，也留下环境去过的地方。每一行都写明是哪条规则决定的。',
     evidenceTitle: '证据，不是截图',
     evidenceNote: '这份报告的用途，是交给审计的那份材料，而不是一张设置页的截图。',
     quickTitle: '安装',
@@ -188,7 +193,7 @@ export const siteCopy: Record<'en' | 'zh', SiteCopy> = {
       ['独立项目', 'MarchWarden 驱动 Anthropic 的 Claude Code 与 Claude Desktop，本身是独立的社区项目，与 Anthropic 无从属关系。'],
     ],
     downloadTitle: '下载',
-    downloadText: '目前还没有签名的安装包。在 macOS 上自己构建，一行命令即可：',
+    downloadText: 'Linux 有安装包可装。macOS 与 Windows 还没有签名的安装包，自己构建即可，一行命令：',
     buildNote: '会把 Warden.app 装到 ~/Applications。本地构建的应用不带隔离属性，不需要开发者证书就能打开。需要 Go、Node.js、uv 和 Xcode 命令行工具，脚本会指出缺哪个。Linux 与 Windows 从同一份源码构建。',
     downloadNote: 'macOS 14+（Apple Silicon 与 Intel）· Windows 10 22H2 / 11 x64 · Debian 12 / Ubuntu 22.04 / 24.04 x86_64。不支持 Windows ARM64。',
     updateNote: '签名的 macOS 与 Windows 安装包需要开发者证书，本项目目前还没有。',

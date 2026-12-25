@@ -36,6 +36,47 @@ export const bundleFiles = [
   "packaging/npm/macos.mjs", "packaging/npm/macos.test.mjs",
   "desktop/Updates.swift", "desktop/UpdateInstaller.swift", "desktop/UpdatesTests.swift",
 ];
+// The Apple Developer Team ID decides who may publish a macOS update. It is
+// written out in the sources below, and the npm installer refuses any
+// download signed by a different team, so a team that is changed in one
+// place and missed in another rejects the project's own release.
+export const teamFiles = {
+  // Where the product's own team is declared.
+  sources: ['desktop/Updates.swift', 'packaging/npm/macos.mjs'],
+  // Tests may also name other teams on purpose, to exercise refusal.
+  fixtures: ['desktop/UpdatesTests.swift'],
+};
+const teamId = /"([A-Z0-9]{10})"/g;
+// A stand-in like AAAAAAAAAA is not a team anybody publishes under.
+const placeholder = id => /^(.)\1{9}$/.test(id);
+
+export function teamProblems(readFile = read, files = teamFiles) {
+  const problems = [];
+  const declared = new Set();
+  for (const file of files.sources) {
+    let text;
+    try { text = readFile(file); } catch { continue; }   // not every tree has them
+    for (const [, id] of text.matchAll(teamId)) declared.add(id);
+  }
+  if (declared.size === 0) return problems;   // nothing declares a team yet
+  if (declared.size > 1) {
+    problems.push(`The sources declare more than one Apple Team ID: ${[...declared].join(', ')}. ` +
+      `The npm installer verifies downloads against the team it names, so it would refuse a build signed by the other.`);
+    return problems;
+  }
+  const [team] = declared;
+  for (const file of files.fixtures) {
+    let text;
+    try { text = readFile(file); } catch { continue; }
+    for (const [, id] of text.matchAll(teamId)) {
+      if (id === team || placeholder(id)) continue;
+      problems.push(`${file} uses the Apple Team ID "${id}", which is neither the declared "${team}" nor a placeholder. ` +
+        `A fixture left on an old team keeps passing while testing the wrong publisher.`);
+    }
+  }
+  return problems;
+}
+
 export const repositoryFiles = [
   ".github/workflows/release.yml", ".github/workflows/release-platforms.yml",
   ".github/workflows/platform-preview.yml", ".github/workflows/windows-signing-check.yml",
@@ -128,6 +169,28 @@ export function staleSpellings(repository, listFiles = defaultListFiles, readFil
 const defaultListFiles = () => execFileSync("git", ["ls-files"], { cwd: new URL(".", root).pathname, encoding: "utf8" })
   .split("\n").filter(Boolean);
 
+// The self-build command is the most copied line the project publishes, and
+// it names the repository twice: once in the clone URL and once in the
+// directory the clone creates. Renaming the repository changed the URL and
+// left the cd behind, so the published command failed on the second step.
+export function buildCommandProblems(readFile = read, listFiles = defaultListFiles) {
+  const problems = [];
+  for (const file of listFiles()) {
+    // This check's own fixtures are mismatched on purpose.
+    if (file === 'scripts/check-names.test.mjs') continue;
+    let text;
+    try { text = readFile(file); } catch { continue; }
+    for (const [, url, directory] of text.matchAll(/git clone (?:[^\s]+\s+)?(https:\/\/[^\s]+?)(?:\.git)?\s*&&\s*cd\s+([^\s&]+)/g)) {
+      const repository = url.split("/").pop();
+      if (directory !== repository) {
+        problems.push(`${file} clones ${repository} but then enters "${directory}". ` +
+          `git clone creates a directory named after the repository, so this command stops at the cd.`);
+      }
+    }
+  }
+  return problems;
+}
+
 export function check({ files = { bundle: bundleFiles, repository: repositoryFiles }, origin, readFile = read, listFiles = defaultListFiles } = {}) {
   const problems = [];
   const names = builtNames(readFile("scripts/build-app.sh"));
@@ -182,6 +245,8 @@ export function check({ files = { bundle: bundleFiles, repository: repositoryFil
     }
   }
   problems.push(...staleSpellings(repository, listFiles, readFile));
+  problems.push(...teamProblems(readFile));
+  problems.push(...buildCommandProblems(readFile, listFiles));
   return problems;
 }
 

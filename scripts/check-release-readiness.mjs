@@ -1,4 +1,15 @@
 // Inspect presence only. Never print or persist credential values.
+
+// Linux packages carry no code signature, so a Linux-only release needs no
+// signing credentials at all. Every other selection, an unrecognised one
+// included, is treated as a full release and must present all of them: a
+// typo here must not become a way around the signing requirements.
+const linuxOnly = (process.env.WARDEN_RELEASE_PLATFORMS || '').trim() === 'linux';
+if (linuxOnly) {
+  console.log('Linux-only release: no signing credentials are required, and none of the signed platforms are built.');
+  process.exit(0);
+}
+
 const required = [
   'WARDEN_MACOS_P12_BASE64', 'WARDEN_MACOS_P12_PASSWORD', 'WARDEN_MACOS_SIGNING_IDENTITY',
   'WARDEN_MACOS_NOTARY_KEY_BASE64', 'WARDEN_MACOS_NOTARY_KEY_ID', 'WARDEN_MACOS_NOTARY_ISSUER_ID',

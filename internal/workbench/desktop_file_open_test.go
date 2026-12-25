@@ -217,14 +217,14 @@ func TestDesktopFileErrorsReachNativeCaller(t *testing.T) {
 		if r.Header.Get("Origin") != origin || r.Header.Get(desktopclient.ConnectionHeader) != "connection-one" {
 			t.Error("missing file operation origin or connection binding")
 		}
-		http.Error(w, "只能打开 Marchwarden 项目目录中的文件和文件夹", 400)
+		http.Error(w, "只能打开 MarchWarden 项目目录中的文件和文件夹", 400)
 	}))
 	defer server.Close()
 	origin = server.URL
 	client := &desktopclient.Controller{Origin: server.URL, HTTP: server.Client()}
 	client.HTTP.Transport = desktopclient.ConnectionTransport{Base: http.DefaultTransport, Id: "connection-one"}
 	err := desktopclient.DesktopOpenCall(client, map[string]string{"id": testBrowserFileID, "stage": "claim"}, nil)
-	if err == nil || err.Error() != "只能打开 Marchwarden 项目目录中的文件和文件夹" {
+	if err == nil || err.Error() != "只能打开 MarchWarden 项目目录中的文件和文件夹" {
 		t.Fatal("native caller lost useful error", err)
 	}
 }
@@ -234,7 +234,7 @@ func TestDesktopFileNativeReveal(t *testing.T) {
 		t.Skip("explicit desktop integration test")
 	}
 	project := t.TempDir()
-	file := filepath.Join(project, "Marchwarden 生成的 Word 测试.docx")
+	file := filepath.Join(project, "MarchWarden 生成的 Word 测试.docx")
 	if fixture := os.Getenv("WARDEN_TEST_NATIVE_REVEAL_PATH"); fixture != "" {
 		file, project = fixture, filepath.Dir(fixture)
 	} else {

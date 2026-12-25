@@ -4,14 +4,14 @@
 # sh install.sh download --destination /absolute/path [--version TAG]
 set -eu
 if ! command -v node >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
-  printf '%s\n' '{"protocol":1,"status":"error","error":{"code":"dependency_missing","message":"MarchWarden bootstrap requires Node.js 20+ and curl. Read https://arthurpanhku.me/MarchWarden/agent.md","next_action":"install_dependencies"}}'
+  printf '%s\n' '{"protocol":1,"status":"error","error":{"code":"dependency_missing","message":"MarchWarden bootstrap requires Node.js 20+ and curl. Read https://marchwarden.arthurpanhku.me/agent.md","next_action":"install_dependencies"}}'
   exit 1
 fi
 warden_bootstrap_tmp=$(mktemp -d)
 trap 'rm -rf "$warden_bootstrap_tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 if ! curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL --connect-timeout 15 --max-time 120 \
-  https://arthurpanhku.me/MarchWarden/agent-bootstrap.mjs -o "$warden_bootstrap_tmp/bootstrap.mjs"; then
+  https://marchwarden.arthurpanhku.me/agent-bootstrap.mjs -o "$warden_bootstrap_tmp/bootstrap.mjs"; then
   printf '%s\n' '{"protocol":1,"status":"error","error":{"code":"download_failed","message":"Could not download the public MarchWarden bootstrap. No application or profile was changed.","next_action":"check_connectivity"}}'
   exit 1
 fi

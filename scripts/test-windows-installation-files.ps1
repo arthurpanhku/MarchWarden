@@ -78,7 +78,7 @@ function Test-InstallerTransaction {
     $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeWarden'
     $desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Warden.lnk'
     $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Warden'
-    if ((Test-Path $key) -or (Test-Path -LiteralPath $desktop) -or (Test-Path -LiteralPath $menu)) { throw 'The NSIS fixture refuses an existing Marchwarden registration or shortcuts.' }
+    if ((Test-Path $key) -or (Test-Path -LiteralPath $desktop) -or (Test-Path -LiteralPath $menu)) { throw 'The NSIS fixture refuses an existing MarchWarden registration or shortcuts.' }
     $runtime = $false
     foreach ($hive in @([Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryHive]::CurrentUser)) {
         $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($hive, [Microsoft.Win32.RegistryView]::Registry32)
@@ -91,7 +91,7 @@ function Test-InstallerTransaction {
     $setup = Join-Path $scenario 'fixture-setup.exe'
     $reportBase = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
     $report = Join-Path $reportBase ('warden-smoke-installation-fixture-' + [guid]::NewGuid().ToString('N') + '.json')
-    Write-File (Join-Path $app 'LICENSE.txt') 'Compile-only text payload; no Marchwarden application or VM.'
+    Write-File (Join-Path $app 'LICENSE.txt') 'Compile-only text payload; no MarchWarden application or VM.'
     Write-File (Join-Path $app 'Warden.exe') 'fixture launcher'
     App $app 'fixture'
     $version = (Get-Content (Join-Path $PSScriptRoot '../VERSION') -Raw).Trim()
@@ -144,7 +144,7 @@ function Test-InstallerTransaction {
         Check ((Get-Content (Join-Path $target 'program.txt') -Raw) -eq 'fixture') 'NSIS did not publish its text payload.'
         Check (!(Test-Path -LiteralPath ($target + '.warden-installation.json'))) 'NSIS left the first-install receipt unfinished.'
         Check ((Get-ItemProperty $key).InstallLocation -eq $target) 'NSIS registered a different fixture target.'
-        # #1539: with Marchwarden and its VMs stopped, a separate handle still holds a
+        # #1539: with MarchWarden and its VMs stopped, a separate handle still holds a
         # bundled image. NSIS stops at checking_destination as before, and its
         # record names only that relative image, never the folder or a process.
         $busyImage = 'resources\runtime\qemu\qemu-system-x86_64.exe'

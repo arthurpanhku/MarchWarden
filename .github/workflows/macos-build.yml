@@ -1,4 +1,4 @@
-name: Build Marchwarden for Apple Silicon
+name: Build MarchWarden for Apple Silicon
 on:
   workflow_call:
     inputs:

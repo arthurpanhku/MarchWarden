@@ -67,7 +67,7 @@ func (s *Endpoint) clientProjectShareRequest(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if !session.Manifest.Capabilities["client_project_share"] {
-		http.Error(w, "此云端 Marchwarden 尚不支持共享本机项目", http.StatusConflict)
+		http.Error(w, "此云端 MarchWarden 尚不支持共享本机项目", http.StatusConflict)
 		return
 	}
 	switch {
@@ -88,7 +88,7 @@ func (s *Endpoint) clientProjectShareRequest(w http.ResponseWriter, r *http.Requ
 			return
 		}
 		if !EqualSecret(in.Token, s.Token) {
-			http.Error(w, "请使用本机 Marchwarden 的文件夹选择器授权", http.StatusForbidden)
+			http.Error(w, "请使用本机 MarchWarden 的文件夹选择器授权", http.StatusForbidden)
 			return
 		}
 		if in.Readonly == nil {
@@ -262,7 +262,7 @@ func (s *Endpoint) createClientProjectShare(request context.Context, session *re
 	failed := func() (ClientProjectShare, error) {
 		cancel()
 		<-entry.done
-		return empty, errors.New("云端未确认项目挂载，请检查 Marchwarden 是否已解锁、环境是否已启动")
+		return empty, errors.New("云端未确认项目挂载，请检查 MarchWarden 是否已解锁、环境是否已启动")
 	}
 	select {
 	case <-upgraded:

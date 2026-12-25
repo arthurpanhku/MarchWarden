@@ -24,7 +24,7 @@ h = h.replace('src="warden-clipboard.js"', 'src="warden-clipboard.js?warden=3"')
 def replace_once(old, new):
     global source
     if source.count(old) != 1:
-        raise SystemExit('Unsupported noVNC version: Marchwarden input/clipboard patch did not apply')
+        raise SystemExit('Unsupported noVNC version: MarchWarden input/clipboard patch did not apply')
     source = source.replace(old, new)
 
 # Keep noVNC's key tracking and focus lifecycle when the workbench supplies an
@@ -62,7 +62,7 @@ replace_once('''    focus(options) {
         (this._wardenKeyboardTarget || this._canvas).blur();
     }''')
 
-replace_once('    clipboardPasteFrom(text) {', '''    // Marchwarden: serialize the clipboard notification, data transfer and paste.
+replace_once('    clipboardPasteFrom(text) {', '''    // MarchWarden: serialize the clipboard notification, data transfer and paste.
     // A server fence confirms it has processed the provided clipboard data.
     _wardenQueueInput(action) {
         const result = (this._wardenInputChain || Promise.resolve()).then(action);

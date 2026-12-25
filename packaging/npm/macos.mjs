@@ -17,7 +17,7 @@ const tools = { timeout: 180000, maxBuffer: 1024 * 1024, encoding: 'utf8' };
 
 async function verifyBundle(bundle) {
   const cli = cliPath(bundle);
-  if (await realpath(cli) !== cli) throw new Error('The Marchwarden CLI must be inside its signed application.');
+  if (await realpath(cli) !== cli) throw new Error('The MarchWarden CLI must be inside its signed application.');
   await run('/usr/bin/codesign', ['--verify', '--deep', '--strict', '-R=' + bundleRequirement, bundle], tools);
   return cli;
 }
@@ -26,7 +26,7 @@ async function installedAt(target, minimum) {
   const cli = await verifyBundle(target);
   const info = join(target, 'Contents/Info.plist');
   const { stdout } = await run('/usr/bin/plutil', ['-extract', 'WardenVersion', 'raw', '-o', '-', info], tools);
-  if (compareVersions(stdout.trim(), minimum) < 0) throw new Error(`Use the existing Marchwarden updater for ${target}, then retry.`);
+  if (compareVersions(stdout.trim(), minimum) < 0) throw new Error(`Use the existing MarchWarden updater for ${target}, then retry.`);
   return cli;
 }
 
@@ -46,7 +46,7 @@ export async function findInstallation() {
   for (const bundle of candidates) {
     try { return await verifyBundle(bundle); } catch { /* Try the next installation. */ }
   }
-  if (candidates.size) throw new Error('An existing Marchwarden application could not be verified. Check its Developer ID or update it from its workbench before retrying.');
+  if (candidates.size) throw new Error('An existing MarchWarden application could not be verified. Check its Developer ID or update it from its workbench before retrying.');
   return null;
 }
 
@@ -60,10 +60,10 @@ async function installReceipt(file) {
 
 export async function upgradeExisting(cli, installedVersion, requestedVersion) {
   if (compareVersions(installedVersion, '0.2.2-0') < 0) {
-    throw new Error(`Marchwarden ${installedVersion} does not support terminal updates. Open the current Marchwarden workbench and update from About Marchwarden, then run your command again. Your installation and running tasks have been kept.`);
+    throw new Error(`MarchWarden ${installedVersion} does not support terminal updates. Open the current MarchWarden workbench and update from About MarchWarden, then run your command again. Your installation and running tasks have been kept.`);
   }
   const tty = await open('/dev/tty', 'r+').catch(() => null);
-  if (!tty) throw new Error('Open a terminal and update the existing application from About Marchwarden or its native warden update command, then retry.');
+  if (!tty) throw new Error('Open a terminal and update the existing application from About MarchWarden or its native warden update command, then retry.');
   const config = resolve(process.env.WARDEN_CONFIG || join(homedir(), '.warden', 'config.json'));
   const receipt = join(dirname(config), 'updates', 'last-result.json');
   const prior = await installReceipt(receipt);
@@ -73,19 +73,19 @@ export async function upgradeExisting(cli, installedVersion, requestedVersion) {
       child.once('error', fail);
       child.once('close', ok);
     });
-    if (exit !== 0) throw new Error('The native Marchwarden updater did not complete. Follow its message and retry.');
+    if (exit !== 0) throw new Error('The native MarchWarden updater did not complete. Follow its message and retry.');
   } finally { await tty.close(); }
   const until = Date.now() + 110000;
   while (Date.now() < until) {
     const next = await installReceipt(receipt);
     if (next && next.id !== prior?.id) {
-      if (next.result?.success !== true) throw new Error(next.result?.message || 'The installed Marchwarden update did not start successfully.');
+      if (next.result?.success !== true) throw new Error(next.result?.message || 'The installed MarchWarden update did not start successfully.');
       if (compareVersions(next.result.version, requestedVersion) < 0) break;
       return verifyBundle(dirname(dirname(dirname(cli))));
     }
     await delay(500);
   }
-  throw new Error(`The installed application has not confirmed Marchwarden ${requestedVersion} or later. Check the update in About Marchwarden and retry.`);
+  throw new Error(`The installed application has not confirmed MarchWarden ${requestedVersion} or later. Check the update in About MarchWarden and retry.`);
 }
 
 async function verifyReleaseCopy(bundle, version, machine) {
@@ -95,7 +95,7 @@ async function verifyReleaseCopy(bundle, version, machine) {
   const value = async key => (await run('/usr/bin/plutil', ['-extract', key, 'raw', '-o', '-', plist], tools)).stdout.trim();
   if (await value('WardenVersion') !== version || await value('CFBundleExecutable') !== 'Warden') throw new Error('Warden.app does not match the requested version or application executable.');
   for (const executable of [join(bundle, 'Contents/MacOS/Warden'), cli, join(bundle, 'Contents/Resources/mihomo'), join(bundle, 'Contents/Resources/WardenUpdateInstaller')]) {
-    if (await realpath(executable) !== executable) throw new Error('A required Marchwarden program is outside the signed application.');
+    if (await realpath(executable) !== executable) throw new Error('A required MarchWarden program is outside the signed application.');
     await run('/usr/bin/lipo', [executable, '-verify_arch', machine], tools);
     await run('/usr/bin/codesign', ['--verify', '--strict', '-R=' + publisher, executable], tools);
   }
@@ -117,10 +117,10 @@ export async function installRelease(plan, currentCLI) {
       typeof plan.path !== 'string' || !isAbsolute(plan.path) || basename(plan.path) !== asset ||
       !/^[a-f0-9]{64}$/.test(plan.sha256)) throw new Error('Invalid official macOS release or existing installation.');
   const file = await lstat(plan.path);
-  if (!file.isFile() || file.size !== plan.size || !file.size || file.size > 2 ** 31) throw new Error('The downloaded Marchwarden disk image has an unexpected size or type.');
+  if (!file.isFile() || file.size !== plan.size || !file.size || file.size > 2 ** 31) throw new Error('The downloaded MarchWarden disk image has an unexpected size or type.');
   const hash = createHash('sha256');
   for await (const block of createReadStream(plan.path)) hash.update(block);
-  if (hash.digest('hex') !== plan.sha256) throw new Error('The downloaded Marchwarden disk image failed its SHA-256 check.');
+  if (hash.digest('hex') !== plan.sha256) throw new Error('The downloaded MarchWarden disk image failed its SHA-256 check.');
   await run('/usr/bin/codesign', ['--verify', '--strict', '-R=' + publisher, plan.path], tools);
   await run('/usr/sbin/spctl', ['--assess', '--type', 'open', '--context', 'context:primary-signature', plan.path], tools);
 

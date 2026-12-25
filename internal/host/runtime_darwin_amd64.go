@@ -7,7 +7,7 @@ import (
 )
 
 // ConfigureWindowsRuntime retains the existing cross-platform entry point.
-// On Intel Macs it scopes the bundled QEMU runtime to this Marchwarden process.
+// On Intel Macs it scopes the bundled QEMU runtime to this MarchWarden process.
 func ConfigureWindowsRuntime() error {
 	exe, err := Executable()
 	if err != nil {

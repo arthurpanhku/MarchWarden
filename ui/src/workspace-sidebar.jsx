@@ -29,6 +29,7 @@ import {
   Power,
   RefreshCw,
   Settings,
+  ScrollText,
   Server,
   SquareTerminal,
   Trash2,
@@ -201,6 +202,11 @@ function BrowserRow({ item, name, selected, disabled, model, actions, onOpen, on
   </div>;
 }
 
+// The anchor key the terminal menu is matched against. The sidebar sets it
+// and main.jsx looks for it, so it lives in one place rather than as the
+// same string typed twice.
+export const ENVIRONMENT_TERMINAL = "environment";
+
 export function WorkspaceSidebar({
   workspace,
   projects,
@@ -251,6 +257,10 @@ export function WorkspaceSidebar({
   onBrowser,
   onTailscale,
   tailscaleOpen,
+  onEgress,
+  egressOpen,
+  onEnvironmentTerminal,
+  environmentTerminalMenu,
   plugins,
   onClaudeAccounts,
   claudeAccountsOpen,
@@ -374,7 +384,7 @@ export function WorkspaceSidebar({
           title={tr("工作台")}
         >
           <img className="brand-logo" src={logo} alt="" />
-          <span>Marchwarden</span>
+          <span>MarchWarden</span>
         </button>
         <button
           className="icon-button"
@@ -387,6 +397,23 @@ export function WorkspaceSidebar({
       </div>
       <nav className="sidebar-navigation" aria-label={tr("主导航")}>
         {ssh && <button className="sidebar-link ssh-navigation" onClick={ssh.open} aria-label={tr("SSH 主机")}><Server size={17} />SSH</button>}
+        {/* A terminal into the environment itself. The per-project terminal
+            buttons need a project, so with none opened there was no way to
+            get a shell at all — including the root one, which exists for
+            looking at the environment rather than at any project. */}
+        {onEnvironmentTerminal && <div className="environment-terminal-nav">
+          <button
+            className="sidebar-link"
+            aria-label={tr("新建终端")}
+            aria-haspopup="menu"
+            data-terminal-location={ENVIRONMENT_TERMINAL}
+            disabled={!running || busy}
+            onClick={(event) => onEnvironmentTerminal(menuAnchor(event))}
+          >
+            <SquareTerminal size={17} />{tr("终端")}
+          </button>
+          {environmentTerminalMenu}
+        </div>}
         <div className="account-desktop-nav browser-nav">
           {!browsers.length ? <BrowserRow name={tr("浏览器")} selected={false} disabled={blockedBrowser}
             actions={browserActions} onOpen={() => openBrowser()} onClaudeWeb={() => openBrowser(true)} /> :
@@ -437,14 +464,32 @@ export function WorkspaceSidebar({
           aria-current={claudeAccountsOpen ? "page" : undefined}>
           <UsersRound size={17} />{tr("账号管理")}
         </button>
-        {(plugins || onTailscale) && (
+        {/* An agent's desktop app belongs with the other applications, not
+            under Plugins. Where it came from is how it was delivered, not
+            what it is: the reader is looking for the app, not its origin. */}
+        {plugins?.pages?.some(page => page.kind === "desktop-app") && (
+          <PluginPagesNav
+            pages={plugins.pages.filter(page => page.kind === "desktop-app")}
+            selected={plugins.pageOpen}
+            floatingOpen={plugins.floatingOpen}
+            desktopRunning={plugins.desktopRunning}
+            disabled={!running}
+            onOpen={plugins.onView}
+            onDesktopStop={plugins.onDesktopStop}
+          />
+        )}
+        {(plugins || onTailscale || onEgress) && (
           <>
             <div className="sidebar-nav-divider" aria-hidden="true" />
             {plugins && <HostPluginsNav open={plugins.open} onOpen={plugins.onOpen} />}
             {onTailscale && <button className={`sidebar-link ${tailscaleOpen ? "selected" : ""}`} aria-current={tailscaleOpen ? "page" : undefined} onClick={onTailscale} aria-label={tr("打开 Tailscale")}><Network size={17} />Tailscale</button>}
-            {plugins?.pages?.length > 0 && (
+            {/* The gate's own record. It is the thing an auditor asks for, so
+                it gets a place in the menu rather than a section to scroll to
+                inside the checks popover. */}
+            {onEgress && <button className={`sidebar-link ${egressOpen ? "selected" : ""}`} aria-current={egressOpen ? "page" : undefined} onClick={onEgress} aria-label={tr("打开门禁去向记录")}><ScrollText size={17} />{tr("门禁记录")}</button>}
+            {plugins?.pages?.some(page => page.kind !== "desktop-app") && (
               <PluginPagesNav
-                pages={plugins.pages}
+                pages={plugins.pages.filter(page => page.kind !== "desktop-app")}
                 selected={plugins.pageOpen}
                 floatingOpen={plugins.floatingOpen}
                 desktopRunning={plugins.desktopRunning}

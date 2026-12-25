@@ -98,6 +98,10 @@ func TestHelp(t *testing.T) {
 			"  ~/.agent-vm/network               What the VMs may reach (above)\n",
 			"  ~/.agent-vm/guarded               More files to ask about (above)\n",
 			"  licenses           Print the licenses of agent-vm and of what is built into it\n",
+			// egress is new: the gate's refusals were not recorded in 0.2.
+			"  egress [--since 24h] [--json]\n" +
+				"                     Show what the network gate refused: destination, rule and\n" +
+				"                     how many attempts. --json writes the record for an audit.\n",
 		} {
 			s = strings.Replace(s, cut, "", 1)
 		}

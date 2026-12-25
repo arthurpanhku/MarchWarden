@@ -60,19 +60,19 @@ if [[ "$platform" == macos ]]; then
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Marchwarden Client</string>
-<key>CFBundleDisplayName</key><string>Marchwarden Client</string>
+<key>CFBundleName</key><string>MarchWarden Client</string>
+<key>CFBundleDisplayName</key><string>MarchWarden Client</string>
 <key>CFBundleIdentifier</key><string>io.github.arthurpanhku.warden-client</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleShortVersionString</key><string>$short_version</string>
 <key>WardenVersion</key><string>$version</string>
 <key>WardenClientOnly</key><true/>
-<key>CFBundleExecutable</key><string>Marchwarden</string>
-<key>CFBundleIconFile</key><string>Marchwarden</string>
+<key>CFBundleExecutable</key><string>MarchWarden</string>
+<key>CFBundleIconFile</key><string>MarchWarden</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSMicrophoneUsageDescription</key><string>Marchwarden only uses your microphone when an application inside the environment requests audio input.</string>
+<key>NSMicrophoneUsageDescription</key><string>MarchWarden only uses your microphone when an application inside the environment requests audio input.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 PLIST
@@ -100,7 +100,7 @@ else
   cp /etc/os-release "$app/BUILD-PLATFORM.txt"
   pkg-config --modversion gtk+-3.0 webkit2gtk-4.1 json-glib-1.0 >> "$app/BUILD-PLATFORM.txt"
   cat > "$app/README.txt" <<'LINUX_README'
-Marchwarden 轻量远程客户端（Linux 开发构建）
+MarchWarden 轻量远程客户端（Linux 开发构建）
 在兼容 BUILD-PLATFORM.txt 所列发行版的图形桌面中，以普通用户运行 warden-desktop。
 系统依赖见 dependencies.txt。项目、应用与网络在云端运行；本机连接配置默认位于 ~/.warden/client。
 本机不需要虚拟机。随附的部署包包含 Linux 服务器使用的代理核心。
@@ -111,12 +111,12 @@ fi
 cp LICENSE "$stage/result/LICENSE"
 printf '%s\n' "$version" > "$stage/result/VERSION"
 cat > "$stage/result/README.txt" <<'README'
-Marchwarden 轻量远程客户端（开发构建）
+MarchWarden 轻量远程客户端（开发构建）
 
 从 SSH 主机列表连接服务器。空白主机可在确认后部署容器服务。终端、浏览器与网络出口位于服务器。
 默认连接配置目录为 ~/.warden/client；显式设置 WARDEN_CONFIG 时沿用指定路径。
-此目录为独立构建产物，不会安装或替换已安装的 Marchwarden。当前构建使用手动更新。
-macOS 运行 Marchwarden Client.app。Linux 安装 app/dependencies.txt 中的系统依赖后运行 app/warden-desktop。
+此目录为独立构建产物，不会安装或替换已安装的 MarchWarden。当前构建使用手动更新。
+macOS 运行 MarchWarden Client.app。Linux 安装 app/dependencies.txt 中的系统依赖后运行 app/warden-desktop。
 本构建未公证或发布；原生运行验收范围以项目测试报告为准。
 README
 mv "$stage/result" "$destination"

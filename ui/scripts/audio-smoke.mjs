@@ -23,7 +23,7 @@ await page.addInitScript(() => {
 await page.route("**/audio-test", async route => route.fulfill({ contentType: "text/html", body: await vite.transformIndexHtml("/audio-test", '<div id="root"></div><script type="module" src="/scripts/audio-fixture.jsx"></script>') }));
 const format = { format: "s16le", sample_rate: 48000, channels: 2 };
 let permissionMissing = false, failedRequests = 0;
-const permissionMessage = "请在虚拟 Mac 的系统设置中允许 Marchwarden Guest Window 录制屏幕和系统声音";
+const permissionMessage = "请在虚拟 Mac 的系统设置中允许 MarchWarden Guest Window 录制屏幕和系统声音";
 await page.route("**/api/audio", route => {
   if (!permissionMissing) return route.fulfill({ json: format });
   failedRequests++;

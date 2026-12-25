@@ -48,7 +48,7 @@ final class WardenUpdateInstaller: NSObject, NSApplicationDelegate {
         let data = try Data(contentsOf: location)
         guard data.count <= 16384 else { throw WardenUpdateError("安装任务过大") }
         plan = try JSONDecoder().decode(WardenUpdatePlan.self, from: data)
-        guard WardenUpdateProcess.isNativeParent(plan.parentPID, target: URL(fileURLWithPath: plan.target)) else { throw WardenUpdateError("安装任务不属于当前 Marchwarden 应用") }
+        guard WardenUpdateProcess.isNativeParent(plan.parentPID, target: URL(fileURLWithPath: plan.target)) else { throw WardenUpdateError("安装任务不属于当前 MarchWarden 应用") }
         let selfURL = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
         let expectedTeam: String
         if plan.unsignedSource {
@@ -96,13 +96,13 @@ final class WardenUpdateInstaller: NSObject, NSApplicationDelegate {
                 if self.plan.requiresCommitReceipt { self.send(["status": "committed"]) }
                 // NSRunningApplication.isTerminated does not refresh reliably in
                 // an accessory helper without KVO; reparenting is kernel-atomic.
-                guard WardenUpdateFiles.waitForParentExit(self.plan.parentPID, timeout: 90) else { throw WardenUpdateError("Marchwarden 尚未退出，更新未安装") }
+                guard WardenUpdateFiles.waitForParentExit(self.plan.parentPID, timeout: 90) else { throw WardenUpdateError("MarchWarden 尚未退出，更新未安装") }
                 let target = URL(fileURLWithPath: self.plan.target)
                 let windows: WardenUpdateLock
                 do { windows = try WardenUpdateLock(directory: target) }
                 catch { self.record(success: false, message: error.localizedDescription); self.exitHelper(); return }
                 if WardenUpdateProcess.hasOtherWindow(target) {
-                    self.record(success: false, message: "另一个 Marchwarden 工作台仍在运行，原应用已保留。请退出后重试更新。")
+                    self.record(success: false, message: "另一个 MarchWarden 工作台仍在运行，原应用已保留。请退出后重试更新。")
                     self.exitHelper(); return
                 }
                 try withExtendedLifetime(windows) { try self.replace() }
@@ -170,7 +170,7 @@ final class WardenUpdateInstaller: NSObject, NSApplicationDelegate {
                     if let data = try? Data(contentsOf: acknowledgement), data.count < 1024,
                        let value = try? JSONSerialization.jsonObject(with: data) as? [String: String], value["version"] == self.plan.version {
                         try? FileManager.default.removeItem(at: acknowledgement)
-                        self.record(success: true, message: "Marchwarden 已更新至 \(self.plan.version)")
+                        self.record(success: true, message: "MarchWarden 已更新至 \(self.plan.version)")
                         self.cleanSuccessfulTask(); self.exitHelper(); return
                     }
                     Thread.sleep(forTimeInterval: 0.2)
@@ -178,7 +178,7 @@ final class WardenUpdateInstaller: NSObject, NSApplicationDelegate {
                 DispatchQueue.main.async { _ = app.terminate() }
                 if monitor.waitForExit(timeout: 10) { self.recover("新版本工作台未能就绪，正在恢复原应用") }
                 else {
-                    self.record(success: false, message: "新版本未确认就绪，请退出 Marchwarden 后重试；原应用备份已保留")
+                    self.record(success: false, message: "新版本未确认就绪，请退出 MarchWarden 后重试；原应用备份已保留")
                     self.exitHelper()
                 }
             }
@@ -209,14 +209,14 @@ final class WardenUpdateInstaller: NSObject, NSApplicationDelegate {
             self.record(success: false, message: message)
             DispatchQueue.main.async {
                 guard canOpen else {
-                    let alert = NSAlert(); alert.messageText = "Marchwarden 更新与自动恢复未完成"; alert.informativeText = message; alert.runModal()
+                    let alert = NSAlert(); alert.messageText = "MarchWarden 更新与自动恢复未完成"; alert.informativeText = message; alert.runModal()
                     self.exitHelper(); return
                 }
                 self.installLocks.removeAll()
                 let configuration = NSWorkspace.OpenConfiguration(); configuration.activates = true; configuration.createsNewApplicationInstance = true; configuration.environment = WardenProfile.relaunchEnvironment()
                 NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: self.plan.target), configuration: configuration) { app, _ in
                     if app == nil {
-                        let alert = NSAlert(); alert.messageText = "Marchwarden 更新未完成"; alert.informativeText = message; alert.runModal()
+                        let alert = NSAlert(); alert.messageText = "MarchWarden 更新未完成"; alert.informativeText = message; alert.runModal()
                     }
                     self.exitHelper()
                 }

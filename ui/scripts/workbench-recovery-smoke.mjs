@@ -60,12 +60,12 @@ try {
   await page.waitForFunction(() => document.activeElement?.classList.contains("remote-text-input"));
   assert.equal(await edit("selectAll"), true, "plugin must handle the native Select All command from Home");
   assert.equal(await edit("copy"), true);
-  await button("粘贴到 Marchwarden").waitFor();
+  await button("粘贴到 MarchWarden").waitFor();
   assert.equal(await edit("selectAll"), false, "modal must block editing in the plugin");
   assert.deepEqual(display.stats.keys.filter(event => event.down).map(event => event.symbol),
     [0xffe3, 97, 0xffe3, 99]);
   await page.getByRole("textbox", { name: "待传递文本" }).fill("fixture");
-  await button("粘贴到 Marchwarden").click();
+  await button("粘贴到 MarchWarden").click();
   await page.getByRole("dialog").waitFor({ state: "hidden" });
 
   // A superseded prompt must release the lock held by its caller.
@@ -94,7 +94,7 @@ try {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await button("保留运行并退出").click();
   await page.getByRole("dialog", { name: "未能完成退出" }).getByRole("alert").waitFor();
-  await button("留在 Marchwarden").click();
+  await button("留在 MarchWarden").click();
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   if (polls < 2) await page.waitForResponse(response => response.url().endsWith("/api/client/context"));
   assert.ok(polls >= 2, "context polling must restart");

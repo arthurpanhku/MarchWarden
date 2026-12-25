@@ -82,7 +82,7 @@ export function useDownloadNotifications(
   }, [downloads, uploading]);
 }
 
-// With the Marchwarden window hidden nobody can answer a file request, and every poll
+// With the MarchWarden window hidden nobody can answer a file request, and every poll
 // makes the guest inspect its application windows. Downloads still arrive.
 function desktopFilesPollDelay(failures, windowVisible) {
   return Math.min((windowVisible ? 1500 : 4500) * 2 ** Math.min(failures, 4), 15000);
@@ -150,10 +150,10 @@ export function useDesktopFiles(ready, onStatus, nativeDesktops, windowVisible =
               await api("/input/files/desktop/open", {
                 id: request.id,
                 stage: "complete",
-                error: "请在 Marchwarden 桌面应用中打开文件",
+                error: "请在 MarchWarden 桌面应用中打开文件",
               });
               throw new Error(
-                "请在 Marchwarden 桌面应用中打开文件，或从下载列表保存文件",
+                "请在 MarchWarden 桌面应用中打开文件，或从下载列表保存文件",
               );
             }
             await native("desktopFileAction", { id: request.id });

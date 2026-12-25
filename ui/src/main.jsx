@@ -51,7 +51,7 @@ import { HostApprovalOverlay } from "./host-approval-modal";
 import { PluginView, FloatingPluginView } from "./plugin-view";
 import { pluginNavigation } from "./plugin-desktop-app-state.mjs";
 import { PluginDesktopApp, desktopAppPath } from "./plugin-desktop-app";
-import { WorkspaceSidebar } from "./workspace-sidebar";
+import { WorkspaceSidebar, ENVIRONMENT_TERMINAL } from "./workspace-sidebar";
 import { useCLISessions, desktopSessionRequest, sessionsChanged } from "./cli-sessions";
 import { accountCaption } from "./account-privacy";
 import { accountRedactor, anonymousDesktop, dialogTitle } from "./account-privacy-state.mjs";
@@ -104,6 +104,7 @@ import {
   shouldShowBrowserError,
 } from "./workspace-state.mjs";
 import { SafetyPanel, interruptionReason } from "./safety";
+import { EgressRefusals } from "./egress-refusals";
 import { SafetyChecklistContext, SafetyMessage } from "./safety-message";
 import { networkLabel, networkState, exitStatusLabel } from "./safety-state.mjs";
 import { needsProxySetup } from "./onboarding-state.mjs";
@@ -250,7 +251,7 @@ function App() {
   // Keep feedback continuous until polling observes the accepted start job.
   const clientStatus = serverStatus && { ...serverStatus, keyboard: clientKeyboard(serverStatus.keyboard) };
   const status = clientStatus && startRequest
-    ? { ...clientStatus, job: { running: true, kind: "start", message: "正在启动 Marchwarden 环境…" } }
+    ? { ...clientStatus, job: { running: true, kind: "start", message: "正在启动 MarchWarden 环境…" } }
     : clientStatus;
   const layoutScope = terminalLayoutScope(status, clientStorageKey("warden-terminal-splits"));
   const layoutScopeRef = useRef(layoutScope);
@@ -548,7 +549,7 @@ function App() {
     if (!(await confirm({
       title: entry?.label ? tr("关闭 {0}？", desktopTitle(entry)) : "关闭 Claude Desktop？",
       privateTitle: entry?.label ? tr("关闭 {0}？", desktopTitle(anonymousDesktop(entry, tr))) : undefined,
-      body: "请先保存应用内的工作。浏览器和 Marchwarden 终端会继续运行。",
+      body: "请先保存应用内的工作。浏览器和 MarchWarden 终端会继续运行。",
       confirm: "关闭应用",
       anchor,
     }))) return;
@@ -1652,7 +1653,7 @@ function App() {
     document.title =
       (current?.title && current.title !== "新标签页"
         ? current.title + " · "
-        : "") + "Marchwarden";
+        : "") + "MarchWarden";
     if (current && !current.incognito) rememberActive(active);
   }, [current?.id, current?.url, current?.title, current?.incognito, active, rememberActive]);
   useEffect(() => {
@@ -1870,7 +1871,7 @@ function App() {
         }
         if (connectionError || fatal) {
           openDialog({
-            title: "退出 Marchwarden",
+            title: "退出 MarchWarden",
             body: "工作台连接已中断，暂时无法确认环境状态。仍在运行的后台任务会继续。",
             confirm: "仅退出桌面应用",
             resolve: (confirmed) => {
@@ -1880,7 +1881,7 @@ function App() {
           return;
         }
         openDialog({
-          title: "退出 Marchwarden",
+          title: "退出 MarchWarden",
           body: "退出前请保存文件和设置。可以保留环境，让后台任务继续运行；下次打开会重新连接。",
           confirm: "停止环境并退出",
           secondary: "保留运行并退出",
@@ -2149,7 +2150,7 @@ function App() {
           footer={
             <>
               <button onClick={cancelAutomaticExit}>
-                {quitting.error ? tr("留在 Marchwarden") : tr("取消自动退出")}
+                {quitting.error ? tr("留在 MarchWarden") : tr("取消自动退出")}
               </button>
               <button onClick={quitDesktopOnly}>{tr("仅退出桌面应用")}</button>
               {quitting.error && !quitting.desktopOnly && (
@@ -2168,7 +2169,7 @@ function App() {
               {quitting.error ||
                 (connectionError
                   ? tr("正在恢复工作台连接，恢复后会继续确认停止结果。")
-                  : tr("停止完成后 Marchwarden 会自动退出。取消自动退出只保留窗口，环境仍会停止。"))}
+                  : tr("停止完成后 MarchWarden 会自动退出。取消自动退出只保留窗口，环境仍会停止。"))}
             </p>
             {!quitting.error && (
               <p>
@@ -2188,10 +2189,10 @@ function App() {
       <>
         <div className="boot-screen">
           <Shield size={36} />
-          <h1>{tr("连接 Marchwarden 工作台")}</h1>
+          <h1>{tr("连接 MarchWarden 工作台")}</h1>
           <p>{fatal}</p>
           <p className="muted">
-            {tr("请从 Marchwarden 应用打开，或在终端运行") + " "}<code>warden desktop</code>。
+            {tr("请从 MarchWarden 应用打开，或在终端运行") + " "}<code>warden desktop</code>。
           </p>
           <button
             className="primary"
@@ -2210,7 +2211,7 @@ function App() {
       <>
         <div className="boot-screen">
           <div className="brand-mark">C</div>
-          <h1>Marchwarden</h1>
+          <h1>MarchWarden</h1>
           <p>
             <LoaderCircle size={16} className="spin" />
             {tr("正在连接工作区…")}
@@ -2282,6 +2283,13 @@ function App() {
             onClaudeAccounts={() => setManagementPage("claude-accounts")}
             claudeAccountsOpen={managementPage === "claude-accounts"}
             tailscaleOpen={managementPage === "tailscale"}
+            egressOpen={managementPage === "egress"}
+            onEnvironmentTerminal={(origin) => newTerminal(workspace, origin)}
+            environmentTerminalMenu={terminalMenuAt(ENVIRONMENT_TERMINAL)}
+            onEgress={() => {
+              setManagementPage("egress");
+              if (window.matchMedia("(max-width: 520px)").matches) setSidebarCollapsed(true);
+            }}
             plugins={pluginsAvailable ? { model: hostPlugins, open: pluginSidebar, page: managementPage === "plugins" ? pluginPage : null,
               onConfirm: confirm, onOpen: () => setPluginSidebar(true), onBack: leavePlugins, onPage: openPluginPage,
               pages, pageOpen: managementPage === "plugin-view" ? pluginView : "",
@@ -2408,7 +2416,7 @@ function App() {
               {!pluginDesktopOpen && (
                 <header className="chrome management-header">
                   {sidebarButton()}
-                  <h1 id={managementPage + "-title"} tabIndex={-1}>{managementPage === "tailscale" ? "Tailscale" : managementPage === "plugins" && pluginPage ? pluginPageTitle(hostPlugins, pluginPage) : managementPage === "plugin-view" ? openPage?.title || tr("插件页面") : tr("账号管理")}</h1>
+                  <h1 id={managementPage + "-title"} tabIndex={-1}>{managementPage === "egress" ? tr("门禁去向记录") : managementPage === "tailscale" ? "Tailscale" : managementPage === "plugins" && pluginPage ? pluginPageTitle(hostPlugins, pluginPage) : managementPage === "plugin-view" ? openPage?.title || tr("插件页面") : tr("账号管理")}</h1>
                 </header>
               )}
               <div className="management-content">
@@ -2426,6 +2434,7 @@ function App() {
                 : managementPage === "plugin-view" && pluginView.startsWith("app:") ? <p>{tr("此环境不支持")}</p>
                 : managementPage === "plugin-view" ? <PluginView key={`${currentClient.connection_id || "local"}:${pluginView}`} plugin={openPage?.plugin || pluginView.split("/")[0]} view={openPage?.view || { id: pluginView.split("/")[1] || "" }}
                   onConfirm={confirm} onNotify={notify} onOpenUrl={async url => Boolean(await openBrowserPage(url))} />
+                : managementPage === "egress" ? <EgressRefusals />
                 : managementPage === "plugins" ? pluginPage && <HostPluginsPanel model={hostPlugins} page={pluginPage} onPage={openPluginPage} status={status} onConfirm={confirm} /> : managementPage === "tailscale" ? <TailscalePanel status={status}
                   onOpenBrowser={async url => Boolean(await openBrowserPage(url))}
                   onOpenLogin={async (value) => {
@@ -2552,7 +2561,7 @@ function App() {
             {showHome && (
               <div className="welcome">
                 <div className="welcome-content">
-                  <img className="welcome-logo" src={logo} alt="Marchwarden" />
+                  <img className="welcome-logo" src={logo} alt="MarchWarden" />
                   {storageRecovery ? <>
                     <h1>{tr("环境存储需要恢复")}</h1>
                     <p className="welcome-subtitle"><SafetyMessage message={status.storage_recovery.error} /></p>
@@ -2560,29 +2569,29 @@ function App() {
                     <button className="primary" onClick={() => openSettings("project")}>{tr("恢复环境存储")}</button>
                   </> : status.storage_missing && status.local_vm_storage && !isRemoteClient() ? <>
                     <h1>{tr("环境目录已不存在")}</h1>
-                    <p className="welcome-subtitle">{tr("这台电脑上的登录状态还在。请选择一个还在的本地文件夹，Marchwarden 会在那里重新创建环境。原来的环境数据无法恢复。")}</p>
+                    <p className="welcome-subtitle">{tr("这台电脑上的登录状态还在。请选择一个还在的本地文件夹，MarchWarden 会在那里重新创建环境。原来的环境数据无法恢复。")}</p>
                     <EnvironmentStorage status={status} onConfirm={confirm} />
                   </> : setupProgress ? <>
-                    <h1>{status.job.error ? tr("环境安装未完成") : tr("正在安装 Marchwarden 环境")}</h1>
+                    <h1>{status.job.error ? tr("环境安装未完成") : tr("正在安装 MarchWarden 环境")}</h1>
                     <SetupProgress job={status.job} onDetails={() => setDetails(true)}
                       onStop={stop} onRetry={() => startEnvironment(status.job.kind === "guest-install" ? { guest_system: status.job.setup_progress.system } : {})} disconnected={Boolean(connectionError)} />
                   </> : <>
                   <h1>
                     {busy
                       ? status.job.kind === "stop"
-                        ? tr("正在停止 Marchwarden 环境")
+                        ? tr("正在停止 MarchWarden 环境")
                         : status.job.kind === "storage"
                           ? tr("正在调整环境存储")
                         : status.job.kind === "project"
                           ? tr("正在打开项目")
-                          : tr("正在准备 Marchwarden 环境")
+                          : tr("正在准备 MarchWarden 环境")
                       : running
                         ? !status.ready
-                          ? tr("Marchwarden 环境正在连接")
-                          : tr("Marchwarden 环境已就绪")
+                          ? tr("MarchWarden 环境正在连接")
+                          : tr("MarchWarden 环境已就绪")
                         : setupProxy
                           ? tr("为 Claude 准备独立工作区")
-                          : "Marchwarden"}
+                          : "MarchWarden"}
                   </h1>
                   {/* One line under the title holds the job or connection
                       state, or else the steps while the environment is
@@ -2599,7 +2608,7 @@ function App() {
                             : tr("{0}。终端与本地文件仍可使用。", networkLabel(network, tr))} />
                     </p>
                   ) : !running && (setupProxy || !projects.length) && (
-                    <ol className="onboarding-steps" aria-label={tr("开始使用 Marchwarden")}>
+                    <ol className="onboarding-steps" aria-label={tr("开始使用 MarchWarden")}>
                       {["配置代理", "启动环境", "开始工作"].map(
                         (label, index) => (
                           <li
@@ -2628,7 +2637,7 @@ function App() {
                           />
                         </span>
                         <span className="environment-summary-copy">
-                          <strong>{tr("Marchwarden 隔离环境")}</strong>
+                          <strong>{tr("MarchWarden 隔离环境")}</strong>
                           <small className="environment-status-line">
                             <i className={`status-dot ${network.dnsUnavailable ? "warning" : network.mode}`} />
                             {busy
@@ -2674,7 +2683,7 @@ function App() {
                           : !running
                             ? setupProxy
                               ? tr("配置网络与代理")
-                              : guestSystem?.pending ? tr("继续安装") : tr("启动 Marchwarden 环境")
+                              : guestSystem?.pending ? tr("继续安装") : tr("启动 MarchWarden 环境")
                             : !status.ready
                               ? tr("恢复浏览器")
                               : !workspace
@@ -2716,7 +2725,7 @@ function App() {
                           onClick={async () => {
                             if (await confirm({
                               title: tr("保留旧 Ubuntu 环境并新建 Debian？"),
-                              body: tr("旧 Ubuntu 环境会原样移到数据目录的 state/guests-removed 文件夹，不删除任何文件。随后 Marchwarden 下载并创建新的 Debian 环境；旧环境里的文件和登录状态不会带到新环境。"),
+                              body: tr("旧 Ubuntu 环境会原样移到数据目录的 state/guests-removed 文件夹，不删除任何文件。随后 MarchWarden 下载并创建新的 Debian 环境；旧环境里的文件和登录状态不会带到新环境。"),
                               confirm: tr("保留并新建 Debian"),
                             })) startEnvironment({ set_aside_abandoned: true });
                           }}
@@ -3005,7 +3014,7 @@ function App() {
                   else if ((!desktopOpen && !pluginDesktopOpen) || !controller) notify(tr("粘贴连接未就绪，请重新连接画面后重试"));
                 }}
               >
-                {tr("粘贴到 Marchwarden")}
+                {tr("粘贴到 MarchWarden")}
               </button>
             </>
           }

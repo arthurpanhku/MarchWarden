@@ -59,7 +59,7 @@ SectionEnd
     Check-InstallerOptions '/S /D=D:\Warden /D=D:\Other' 2 '/D= must be the last option'
     Check-InstallerOptions '/S /D="D:\Warden Builds\Warden"' 2 '/D= must be the last option'
     Check-InstallerOptions '/S "/D=D:\Warden Builds\Warden"' 2 '/D= must be the last option'
-    Check-InstallerOptions '/S /D=Marchwarden' 2 '/D= must be the last option'
+    Check-InstallerOptions '/S /D=MarchWarden' 2 '/D= must be the last option'
     Check-InstallerOptions '/S /DESKTOPSHORTCUT=00 /D=D:\Warden' 2 'DESKTOPSHORTCUT must be 0 or 1'
     if ((Get-Content -LiteralPath "$report.directory" -Raw) -ne ((Join-Path $preferred 'Warden') + '|')) { throw 'Writable preferred drive was skipped.' }
     if (Get-ChildItem -LiteralPath $preferred -Force) { throw 'Default-directory probe left a file or directory behind.' }

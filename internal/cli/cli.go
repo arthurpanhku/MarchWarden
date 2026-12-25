@@ -22,6 +22,8 @@ var noVMOpts = map[string]bool{
 	"stop": true, "rm": true, "destroy": true, "destroy-all": true, "list": true, "status": true,
 	"name": true, "info": true, "env": true, "project-env": true, "version": true, "--version": true,
 	"-V": true, "licenses": true, "doctor": true, "install": true, "uninstall": true, "help": true, "--help": true, "-h": true,
+
+	"egress": true,
 }
 
 // exitUsage is the exit status of a command line that is wrong: an unknown
@@ -37,6 +39,8 @@ var stateful = map[string]bool{
 	"info": true, "env": true, "project-env": true, "claude": true, "opencode": true, "codex": true, "vibe": true,
 	"pi": true, "shell": true, "sh": true, "run": true, "setup": true, "doctor": true, "install": true,
 	"uninstall": true, "code": true,
+
+	"egress": true,
 }
 
 // needsState reports whether the command line runs a command in stateful.
@@ -50,7 +54,7 @@ func needsState(args []string) bool {
 // Main runs agent-vm with args (os.Args[1:]) and returns its exit status.
 func Main(args []string, io IO) int { return MainInVMDir(args, io, "") }
 
-// MainInVMDir lets Marchwarden select its persistent VM without changing the host working directory.
+// MainInVMDir lets MarchWarden select its persistent VM without changing the host working directory.
 func MainInVMDir(args []string, io IO, dir string) int {
 	ctx := context.Background()
 	if !needsState(args) {
@@ -115,6 +119,8 @@ func (e *app) main(ctx context.Context, args []string) int {
 		return e.setupCmd(ctx, append(lead, args...))
 	case "doctor":
 		return e.doctorCmd(ctx, args)
+	case "egress":
+		return e.egressCmd(ctx, args)
 	case "install":
 		return e.installCmd(ctx, args)
 	case "uninstall":

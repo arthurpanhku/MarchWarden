@@ -13,7 +13,7 @@ case "${1:-}" in
     mkdir -p "$bundle/Contents/MacOS"
     cp "$WARDEN_PROVISIONING_PROFILE" "$bundle/Contents/embedded.provisionprofile"
     cat > "$bundle/Contents/Info.plist" <<'PLIST'
-<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>io.github.arthurpanhku.warden</string><key>CFBundleExecutable</key><string>Marchwarden</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>
+<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>io.github.arthurpanhku.warden</string><key>CFBundleExecutable</key><string>MarchWarden</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>
 PLIST
     binary="$bundle/Contents/MacOS/Warden"
     ;;
