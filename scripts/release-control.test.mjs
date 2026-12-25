@@ -457,3 +457,14 @@ test('a full release still refuses to publish without every installer', async t 
   await assert.rejects(assembleRelease({ ...f, assemble: async () => { assembled = true; throw new Error('must not assemble'); } }));
   assert.equal(assembled, false);
 });
+
+// The published Release's title is the project's name as people read it, so
+// it takes the product's spelling rather than the one the code uses for file
+// names. It is built in the publish path and nothing else asserted it, which
+// is how v0.3.0 went out titled "Marchwarden 0.3.0".
+test('the Release title spells the product MarchWarden', async () => {
+  const source = await readFile(new URL('./release-control.mjs', import.meta.url), 'utf8');
+  const title = source.match(/name: `([A-Za-z]+) \$\{context\.version\}`/);
+  assert.ok(title, 'the publish path still names the Release');
+  assert.equal(title[1], 'MarchWarden');
+});
