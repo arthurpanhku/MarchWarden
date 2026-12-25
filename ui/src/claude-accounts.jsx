@@ -8,6 +8,7 @@ import "./claude-accounts.css";
 import { activeInterfaceLanguage, translate, useTranslation } from "./interface-language.mjs";
 import { localizeBackendMessage } from "./backend-message.mjs";
 import { AccountPrivacyToggle, accountCaption, useAccountPrivacy } from "./account-privacy";
+import { AgentAccounts } from "./agent-accounts";
 import { accountRedactor, showText } from "./account-privacy-state.mjs";
 import { isWindowVisible, subscribeWindowVisibility, useWindowVisibility } from "./window-visibility";
 
@@ -634,5 +635,6 @@ export function ClaudeAccountsPanel({ loginInBrowser, openDefaultDesktop, restor
           </button>}
         </div>}
     </div>
+    <AgentAccounts running={running} />
   </section>;
 }

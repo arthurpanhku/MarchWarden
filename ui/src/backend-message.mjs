@@ -127,6 +127,17 @@ export const backendMessageKeys = [
   "Claude 拒绝了本次授权。",
   "本次登录未完成。",
   "未能确认 Claude 登录状态，请重新检查账号",
+  // Saved sign-ins of the agents that sign in inside their own app.
+  "当前没有可保存的登录。请先在该 Agent 自己的应用或终端里登录，再回来保存。",
+  "这个登录已不在列表中，请刷新后重试。",
+  "这份登录的凭据文件已丢失，请重新登录后再保存一次。",
+  "请填写登录名称。",
+  "登录名称不能包含控制字符。",
+  "登录名称最多 40 个字符。",
+  "无法读取或写入登录文件，请确认环境已启动。",
+  "不支持这个 Agent。",
+  "无法读取 Agent 登录，请确认环境已启动并同步环境组件。",
+  "无法完成这次操作，请刷新后重试。",
   // Manual update notices returned by the desktop launcher.
   "Linux 版本使用系统安装包更新。请保存工作、停止环境并退出 Marchwarden，再安装新版 .deb；用户数据会保留。",
   "轻量客户端使用独立安装包更新。退出客户端后更换程序；连接配置会保留，云端任务继续运行。",

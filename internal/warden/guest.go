@@ -26,6 +26,9 @@ var guestWaitServices string
 //go:embed claude-account.py
 var claudeAccountHelper string
 
+//go:embed agent-account.py
+var agentAccountHelper string
+
 //go:embed client_runtime.py
 var ClientRuntimeHelper string
 
@@ -42,6 +45,7 @@ var terminalProfile string
 func claudeAccountScript() string {
 	return clientRuntimeScript() +
 		"sudo tee /usr/local/libexec/claude-account >/dev/null <<'WARDEN_CLAUDE_ACCOUNT'\n" + claudeAccountHelper + "\nWARDEN_CLAUDE_ACCOUNT\nsudo chmod 0755 /usr/local/libexec/claude-account\n" +
+		"sudo tee /usr/local/libexec/agent-account >/dev/null <<'WARDEN_AGENT_ACCOUNT'\n" + agentAccountHelper + "\nWARDEN_AGENT_ACCOUNT\nsudo chmod 0755 /usr/local/libexec/agent-account\n" +
 		`sudo install -d -m 0755 /usr/local/libexec/claude-wrapper
 sudo tee /usr/local/libexec/claude-wrapper/claude >/dev/null <<'WARDEN_CLAUDE_SHIM'
 #!/bin/sh
