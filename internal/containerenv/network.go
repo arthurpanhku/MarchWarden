@@ -15,6 +15,9 @@ import (
 	"github.com/containers/gvisor-tap-vsock/pkg/types"
 	"github.com/containers/gvisor-tap-vsock/pkg/virtualnetwork"
 
+	"github.com/arthurpanhku/Warden/internal/egresscontrol"
+	"github.com/arthurpanhku/Warden/internal/egresslog"
+	"github.com/arthurpanhku/Warden/internal/netguard"
 	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/shared/guestidentity"
 )
@@ -35,9 +38,15 @@ type Network struct {
 	Gate     *warden.EgressGate
 	stack    *virtualnetwork.VirtualNetwork
 	guestMAC net.HardwareAddr
+	policy   *netguard.Policy
+	record   *egresslog.Log
 }
 
 func networkConfiguration(gate *warden.EgressGate, identity *guestidentity.Identity) types.Configuration {
+	return policyNetworkConfiguration(gate, identity, &netguard.Policy{Mode: netguard.Block}, nil)
+}
+
+func policyNetworkConfiguration(gate *warden.EgressGate, identity *guestidentity.Identity, policy *netguard.Policy, record *egresslog.Log) types.Configuration {
 	guestMAC, gatewayMAC := GuestMAC, GatewayMAC
 	if identity != nil {
 		guestMAC, gatewayMAC = identity.MACAddress, identity.GatewayMACAddress
@@ -50,14 +59,18 @@ func networkConfiguration(gate *warden.EgressGate, identity *guestidentity.Ident
 		// No NAT-to-host entries and no automatically published ports.
 		NAT: map[string]string{}, Forwards: map[string]string{},
 		Ec2MetadataAccess: false,
-		Outbound:          gate.Allows, DialContext: gate.DialContext,
-		DNSExchange: gate.ExchangeDNS,
+		Outbound:          egresscontrol.Outbound(policy, gate.Allows), DialContext: egresscontrol.Dial(policy, gate.Allows, gate.DialContext, record),
+		DNSExchange: egresscontrol.DNS(policy, gate.ExchangeDNS, record, gate.AllowsDNS),
 	}
 }
 
 func NewNetwork(cfg warden.Config) (*Network, error) { return newNetwork(cfg, nil) }
 
 func newNetwork(cfg warden.Config, identity *guestidentity.Identity) (*Network, error) {
+	return newPolicyNetwork(cfg, identity, &netguard.Policy{Mode: netguard.Block}, nil)
+}
+
+func newPolicyNetwork(cfg warden.Config, identity *guestidentity.Identity, policy *netguard.Policy, record *egresslog.Log) (*Network, error) {
 	if identity != nil {
 		if err := identity.Validate(); err != nil {
 			return nil, err
@@ -67,14 +80,14 @@ func newNetwork(cfg warden.Config, identity *guestidentity.Identity) (*Network, 
 	if err != nil {
 		return nil, err
 	}
-	configuration := networkConfiguration(gate, identity)
+	configuration := policyNetworkConfiguration(gate, identity, policy, record)
 	stack, err := virtualnetwork.New(&configuration)
 	if err != nil {
 		gate.Close("容器网络初始化失败")
 		return nil, err
 	}
 	guestMAC, _ := net.ParseMAC(configuration.DHCPStaticLeases[GuestIP])
-	return &Network{Gate: gate, stack: stack, guestMAC: guestMAC}, nil
+	return &Network{Gate: gate, stack: stack, guestMAC: guestMAC, policy: policy, record: record}, nil
 }
 
 // Run consumes the documented four-byte big-endian frame length followed by
@@ -84,6 +97,9 @@ func (n *Network) Run(ctx context.Context, endpoint net.Conn) error {
 	defer stop()
 	defer n.Gate.Close("容器网络连接已断开")
 	defer endpoint.Close()
+	if n.record != nil {
+		defer n.record.Flush()
+	}
 	return n.stack.AcceptQemu(ctx, &boundedFrameConnection{Conn: endpoint, sourceMAC: n.guestMAC})
 }
 

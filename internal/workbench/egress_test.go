@@ -54,3 +54,46 @@ func TestEgressPanelReadsWhereTheGateWrites(t *testing.T) {
 		t.Errorf("rule = %q", got)
 	}
 }
+
+func TestEgressPanelKeepsTransportFailuresSeparateAndReportsConfiguredMode(t *testing.T) {
+	profile := t.TempDir()
+	dir := filepath.Join(profile, "state")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "network"), []byte("mode monitor\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	log := egresslog.New(dir)
+	for _, e := range []egresslog.Entry{
+		{Network: "tcp", Destination: "1.1.1.1:443", Stage: "admission", Outcome: "would_block", Allowed: true, Mode: "monitor", PolicyViolation: true},
+		{Network: "tcp", Destination: "1.1.1.1:443", Stage: "connect", Outcome: "failed", Mode: "monitor", PolicyViolation: true},
+	} {
+		if err := log.Record(e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	response := httptest.NewRecorder()
+	(&Server{profile: profile}).egressRefusals(response, httptest.NewRequest(http.MethodGet, "/api/egress/refusals", nil))
+	var reply struct {
+		ConfiguredMode string              `json:"configuredMode"`
+		Semantics      string              `json:"semantics"`
+		Destinations   []egresslog.Summary `json:"destinations"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &reply); err != nil {
+		t.Fatal(err)
+	}
+	if response.Code != 200 || reply.ConfiguredMode != "monitor" || reply.Semantics != "admission_and_transport_results" {
+		t.Fatalf("wrong mode or semantics: %s", response.Body.String())
+	}
+	categories := map[string]bool{}
+	for _, row := range reply.Destinations {
+		categories[row.Category] = true
+		if !row.PolicyViolation {
+			t.Fatal("monitor deviation lost at API boundary")
+		}
+	}
+	if !categories["monitored"] || !categories["connection_failed"] || categories["refused"] || categories["connected"] {
+		t.Fatalf("failure misreported: %s", response.Body.String())
+	}
+}

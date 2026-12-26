@@ -186,7 +186,6 @@ func TestEgressListsDestinationsOnceRecordingIsOn(t *testing.T) {
 	}
 }
 
-
 // Turning the switch off stops new destinations being kept; it does not
 // unmake the ones already written. Leaving them out told the reader there
 // was nothing on record while the file held the opposite, which is the one
@@ -208,5 +207,26 @@ func TestEgressKeepsShowingDestinationsRecordedBeforeTheSwitchWentOff(t *testing
 	}
 	if !strings.Contains(text, "not being recorded now") {
 		t.Errorf("the reader is not told that recording has since stopped:\n%s", text)
+	}
+}
+
+func TestEgressDistinguishesPolicyAdmissionFromTransportAndMonitorOutcomes(t *testing.T) {
+	se := newStartEnv(t)
+	writeRefusals(t, string(se.state),
+		`{"network":"tcp","destination":"1.1.1.1:443","attempts":1,"allowed":true,"stage":"admission","outcome":"allowed"}`,
+		`{"network":"tcp","destination":"1.1.1.1:443","attempts":1,"stage":"connect","outcome":"failed"}`,
+		`{"network":"tcp","destination":"9.9.9.9:443","attempts":1,"allowed":true,"stage":"admission","outcome":"would_block","mode":"monitor"}`,
+	)
+	if code := se.run("egress"); code != 0 {
+		t.Fatal(se.out())
+	}
+	out := se.stdout.String()
+	for _, want := range []string{"Monitored (would block)", "Connection failed", "Allowed:", "not application data sent", "Legacy records"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("missing %q: %s", want, out)
+		}
+	}
+	if strings.Contains(out, "Refused:") {
+		t.Fatalf("transport failure or monitor deviation reported as refusal: %s", out)
 	}
 }

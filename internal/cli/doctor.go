@@ -188,9 +188,13 @@ func (e *app) doctorCmd(ctx context.Context, args []string) int {
 			d.line("info", f+": present")
 		}
 	}
-	switch pol, err := netguard.Load(string(e.state)); {
+	switch pol, err := loadNetworkPolicy(string(e.state)); {
 	case err != nil:
 		d.line("fail", err.Error(), "No VM starts until it is fixed.")
+	case pol.Mode == netguard.Monitor:
+		d.line("warn", "monitor mode: destination-policy deviations are recorded, not blocked; the lease gate and isolation remain enforced", e.state.Path(netguard.FileName))
+	case pol.Mode == netguard.Block:
+		d.line("info", "block mode: unlisted destinations are refused", e.state.Path(netguard.FileName))
 	case pol.Open && (len(pol.Deny) > 0 || len(pol.DenyDomains) > 0):
 		// Refusals outrank Open, so saying the VMs reach everything would be
 		// wrong here.

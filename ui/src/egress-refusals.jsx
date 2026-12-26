@@ -3,6 +3,7 @@ import { ShieldCheck, ShieldX } from "lucide-react";
 import { api } from "./api";
 import { SafetyMessage } from "./safety-message";
 import "./egress-refusals.css";
+import { egressGroups, groupEgressRecords, egressOutcomeLabel } from "./egress-record.mjs";
 import { useTranslation } from "./interface-language.mjs";
 
 // What the gate turned away. The isolation report says how the environment is
@@ -23,8 +24,7 @@ export function EgressRefusals() {
 
   const when = time => new Date(time).toLocaleString();
   const rows = report?.destinations ?? [];
-  const refused = rows.filter(row => !row.allowed);
-  const allowed = rows.filter(row => row.allowed);
+  const groups = groupEgressRecords(rows);
   const attempts = list => list.reduce((sum, row) => sum + row.attempts, 0);
 
   // Where the environment went and where it was turned away are different
@@ -38,13 +38,15 @@ export function EgressRefusals() {
         <th scope="col" className="egress-destination">{tr("去向")}</th>
         <th scope="col" className="egress-attempts">{tr("次数")}</th>
         <th scope="col" className="egress-when">{tr("最近一次")}</th>
+        <th scope="col">{tr("结果")}</th>
         <th scope="col" className="egress-rule">{tr("规则")}</th>
       </tr></thead>
       <tbody>
-        {list.map(row => <tr key={`${row.network} ${row.destination} ${row.rule}`}>
+        {list.map(row => <tr key={`${row.network} ${row.destination} ${row.rule} ${row.stage} ${row.outcome} ${row.mode}`}>
           <td className="egress-destination"><span className="egress-network">{row.network}</span> {row.destination}</td>
           <td className="egress-attempts">{row.attempts}</td>
           <td className="egress-when">{when(row.last)}</td>
+          <td>{tr(egressOutcomeLabel(row))}{row.policy_violation && row.outcome !== "would_block" && <> · {tr("监控发现：本应阻断")}</>}</td>
           <td className="egress-rule">{row.allowed
             ? <ShieldCheck size={14} aria-hidden="true" />
             : <ShieldX size={14} aria-hidden="true" />} {row.rule}</td>
@@ -56,28 +58,17 @@ export function EgressRefusals() {
   // The page header above already names this panel; repeating the name here
   // just pushes the content down and reads as two headings for one thing.
   return <section className="egress-refusals" aria-label={tr("门禁去向记录")}>
-    <p>{tr("环境去过哪里、被拦在哪里，以及放行或拒绝它的那条规则。重复的去向会被合并计数，不会把其他记录挤掉。")}</p>
+    <p>{tr("准入判定、监控偏差和传输结果分开记录。准入允许不代表连接成功；连接建立不代表发送了业务数据。重复记录会合并计数。")}</p>
     <div className="egress-refusals-actions">
       <button disabled={busy} onClick={load}>{busy ? tr("读取中…") : tr("读取去向记录")}</button>
     </div>
     {error && <p role="alert"><SafetyMessage message={error} /></p>}
     {report && <div aria-live="polite">
-      {rows.length === 0
-        ? <p className="egress-refusals-empty">{tr("记录中还没有去向。")}</p>
-        : table(tr("已拒绝"), refused)}
-      {/* An empty list means the environment reached nothing only when the
-          record is being kept. Without this note the two read alike, and
-          "nobody was writing it down" would pass for "it went nowhere". */}
-      {/* What was recorded is shown whatever the switch says now. Turning
-          recording off stops new destinations being kept; it does not unmake
-          the ones already written, and hiding them would be the panel saying
-          there is no evidence while the evidence sits in the file. The switch
-          only explains what happens from here. */}
-      {allowed.length > 0 ? table(tr("已放行"), allowed) : <h5>{tr("已放行")}</h5>}
+      {rows.length === 0 && <p className="egress-refusals-empty">{tr("记录中还没有去向。")}</p>}
+      {egressGroups.map(([key, title]) => groups[key].length > 0 &&
+        <React.Fragment key={key}>{table(tr(title), groups[key])}</React.Fragment>)}
       {!report.recordingAllowed && <p className="egress-refusals-empty">
-        {allowed.length > 0
-          ? tr("放行的去向当前未在记录，下面是开启期间留下的。在 network 策略文件中加入 record destinations 可继续记录。")
-          : tr("放行的去向未记录。在 network 策略文件中加入 record destinations 即可开始记录。")}
+        {tr("成功准入和传输结果当前未完整记录。在 network 策略文件中加入 record destinations 可开启记录；拒绝、失败和监控偏差仍会记录。")}
       </p>}
     </div>}
   </section>;

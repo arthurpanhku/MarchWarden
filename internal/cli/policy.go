@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/arthurpanhku/Warden/internal/guard"
+	"github.com/arthurpanhku/Warden/internal/host"
 	"github.com/arthurpanhku/Warden/internal/netguard"
 	"github.com/arthurpanhku/Warden/internal/state"
 )
@@ -30,8 +31,8 @@ func quiet() bool { return os.Getenv("AGENT_VM_QUIET") == "1" }
 // order not counting, and the two switches in the environment.
 func policyFingerprint(st state.Dir) string {
 	var parts []string
-	if pol, err := netguard.Load(string(st)); err == nil {
-		parts = append(parts, fmt.Sprintf("open=%t", pol.Open))
+	if pol, err := loadNetworkPolicy(string(st)); err == nil {
+		parts = append(parts, fmt.Sprintf("open=%t mode=%s record=%t", pol.Open, pol.Mode, pol.RecordDestinations))
 		for _, r := range pol.Allow {
 			parts = append(parts, fmt.Sprintf("allow %v %d", r.Net, r.Port))
 		}
@@ -87,7 +88,15 @@ func warnDomains(st state.Dir, w io.Writer) {
 	if quiet() {
 		return
 	}
-	if pol, err := netguard.Load(string(st)); err == nil && (len(pol.Domains) > 0 || len(pol.DenyDomains) > 0) {
+	if pol, err := loadNetworkPolicy(string(st)); err == nil && (len(pol.Domains) > 0 || len(pol.DenyDomains) > 0) {
 		fmt.Fprintf(w, "Warning: the name-based lines in %s ('domain', 'deny-domain') are experimental: they decide on names, so do not rely on them alone to confine a VM. Pair them with address lines. AGENT_VM_QUIET=1 hides this.\n", st.Path(netguard.FileName))
 	}
+}
+
+// Use the same defaults as the hostagent for validation and reporting.
+func loadNetworkPolicy(dir string) (*netguard.Policy, error) {
+	if os.Getenv(host.ConfigEnv) != "" {
+		return netguard.LoadManaged(dir)
+	}
+	return netguard.Load(dir)
 }

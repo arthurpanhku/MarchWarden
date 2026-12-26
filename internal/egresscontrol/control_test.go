@@ -1,4 +1,4 @@
-package limaembed
+package egresscontrol
 
 import (
 	"net/netip"
@@ -35,24 +35,23 @@ func TestDirectEgressNeedsBothTheGateAndTheAllowlist(t *testing.T) {
 	}
 	named, other := addr(t, "203.0.113.7:443"), addr(t, "198.51.100.9:443")
 
-	confined := confineEgress(true, policy, open)
+	confined := Outbound(policy, open)
 	if !confined("tcp", named) {
 		t.Fatal("the allowlist's own address was refused")
 	}
 	if confined("tcp", other) {
 		t.Fatal("direct egress reached an address the allowlist never named")
 	}
-	if confineEgress(true, policy, shut)("tcp", named) {
+	if Outbound(policy, shut)("tcp", named) {
 		t.Fatal("a closed gate was overridden by the allowlist")
 	}
 
-	// With a proxy the node is the only way out, so the gate is the whole
-	// answer and the allowlist is not consulted here.
-	if !confineEgress(false, policy, open)("tcp", other) {
-		t.Fatal("proxy egress started consulting the allowlist")
+	// Proxy egress must enforce the same local rules as direct egress.
+	if Outbound(policy, open)("tcp", other) {
+		t.Fatal("proxy egress bypassed the allowlist")
 	}
 	// A missing policy must not silently open a direct environment.
-	if confineEgress(true, nil, shut)("tcp", named) {
+	if Outbound(nil, shut)("tcp", named) {
 		t.Fatal("a closed gate was overridden by a missing policy")
 	}
 }
@@ -77,10 +76,10 @@ func TestDirectEgressLeavesTheGateDiagnosticToTheGate(t *testing.T) {
 	if policy.Allows("tcp", diagnostic) {
 		t.Fatal("the allowlist admitted the diagnostic address by itself; this test no longer covers the refusal it had to survive")
 	}
-	if !confineEgress(true, policy, open)("tcp", diagnostic) {
+	if !Outbound(policy, open)("tcp", diagnostic) {
 		t.Fatal("the allowlist refused the gate's own diagnostic service")
 	}
-	if confineEgress(true, policy, shut)("tcp", diagnostic) {
+	if Outbound(policy, shut)("tcp", diagnostic) {
 		t.Fatal("a closed gate was overridden for the diagnostic address")
 	}
 }
@@ -110,7 +109,7 @@ func TestDirectEgressStillAsksTheGateAboutAddressesTheAllowlistRefuses(t *testin
 		asked = append(asked, dst)
 		return false // the gate refuses it too, and counts the refusal
 	}
-	if confineEgress(true, policy, counting)("tcp", host) {
+	if Outbound(policy, counting)("tcp", host) {
 		t.Fatal("an address neither the allowlist nor the gate admits was let through")
 	}
 	if len(asked) != 1 || asked[0] != host {
@@ -120,7 +119,7 @@ func TestDirectEgressStillAsksTheGateAboutAddressesTheAllowlistRefuses(t *testin
 	// An open gate cannot override the allowlist, and it is still consulted.
 	asked = nil
 	open := func(_ string, dst netip.AddrPort) bool { asked = append(asked, dst); return true }
-	if confineEgress(true, policy, open)("tcp", host) {
+	if Outbound(policy, open)("tcp", host) {
 		t.Fatal("the allowlist's refusal was overridden by an open gate")
 	}
 	if len(asked) != 1 {

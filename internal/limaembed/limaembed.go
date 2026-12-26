@@ -25,11 +25,11 @@ import (
 	"github.com/lima-vm/lima/v2/pkg/limatype"
 	"github.com/lima-vm/lima/v2/pkg/networks/usernet"
 	"github.com/lima-vm/lima/v2/pkg/osutil"
-	"github.com/lima-vm/sshocker/pkg/reversesshfs"
 
 	"github.com/arthurpanhku/Warden/internal/diagnostics"
+	"github.com/arthurpanhku/Warden/internal/egresscontrol"
 	"github.com/arthurpanhku/Warden/internal/egresslog"
-	"github.com/arthurpanhku/Warden/internal/guard"
+
 	"github.com/arthurpanhku/Warden/internal/netguard"
 	"github.com/arthurpanhku/Warden/internal/state"
 	"github.com/arthurpanhku/Warden/internal/vmname"
@@ -77,7 +77,11 @@ func Run(args []string) bool {
 	if err != nil {
 		logrus.Fatal(err)
 	}
-	policy, err := netguard.Load(string(st))
+	loadPolicy := netguard.Load
+	if os.Getenv(warden.ConfigEnv) != "" {
+		loadPolicy = netguard.LoadManaged
+	}
+	policy, err := loadPolicy(string(st))
 	if err != nil {
 		logrus.Fatal(err)
 	}
@@ -90,9 +94,17 @@ func Run(args []string) bool {
 	// environment did go is a list of everywhere it has been, so it is kept
 	// only when the policy file asks with `record destinations`.
 	record := egresslog.New(string(st))
-	policy.Refused = record.Refused
-	if policy.RecordDestinations {
-		policy.Allowed = record.Allowed
+	defer func() {
+		if err := record.Flush(); err != nil {
+			diagnostics.Log("error", "security-record", "network decision flush failed")
+		}
+	}()
+	policy.Observed = func(network, destination string, d netguard.Decision) error {
+		err := egresscontrol.RecordDecision(record, policy, network, destination, d)
+		if err != nil {
+			diagnostics.Log("error", "security-record", "network decision write failed; admission refused")
+		}
+		return err
 	}
 	usernet.Outbound = policy.Allows
 	if policy.DecidesNames() {
@@ -113,25 +125,28 @@ func Run(args []string) bool {
 		if err = cfg.RequireManagedProxy(filepath.Dir(path)); err != nil {
 			logrus.Fatal(err)
 		}
-		// With a proxy, the node decides what the guest reaches and the
-		// netguard name rules are not consulted. A direct environment has no
-		// node: the allowlist is what confines it, so its address and name
-		// rules stay in force alongside the gate.
-		if !cfg.DirectEgress() {
-			usernet.Names, usernet.Answered = nil, nil
-			dns.Names, dns.Answered = nil, nil
-		}
-		confine := func(gate types.Outbound) types.Outbound { return confineEgress(cfg.DirectEgress(), policy, gate) }
+		confine := func(gate types.Outbound) types.Outbound { return egresscontrol.Outbound(policy, gate) }
 		name := args[len(args)-1]
 		if name == vmname.Template+"-building" {
 			// The base builder installs trusted tooling before any project is
 			// mounted. Project VMs always start with the external gate closed.
+			bootstrap, err := netguard.Load(string(st))
+			if err != nil {
+				logrus.Fatal(err)
+			}
+			// Only missing mode uses legacy bootstrap internet access. An explicit
+			// operator mode/rule set still applies during template provisioning.
+			bootstrap.Open = false
+			bootstrap.Observed = func(network, destination string, d netguard.Decision) error {
+				return egresscontrol.RecordDecision(record, bootstrap, network, destination, d)
+			}
 			egress, err := warden.NewEgress(cfg)
 			if err != nil {
 				logrus.Fatal(err)
 			}
-			usernet.Outbound, usernet.GuestDial = confine(egress.Allows), egress.DialContext
-			usernet.DNSExchange, dns.Exchange = egress.ExchangeDNS, egress.ExchangeDNS
+			usernet.Outbound, usernet.GuestDial = egresscontrol.Outbound(bootstrap, egress.Allows), egresscontrol.Dial(bootstrap, egress.Allows, egress.DialContext, record)
+			exchange := egresscontrol.DNS(bootstrap, egress.ExchangeDNS, record)
+			usernet.DNSExchange, dns.Exchange = exchange, exchange
 		} else {
 			gate, err := warden.NewEgressGate(cfg)
 			if err != nil {
@@ -140,8 +155,9 @@ func Run(args []string) bool {
 			if stopGateControl, err = warden.StartGateControl(path, filepath.Join(string(st), "lima", name), gate); err != nil {
 				logrus.Fatal(err)
 			}
-			usernet.Outbound, usernet.GuestDial = confine(gate.Allows), gate.DialContext
-			usernet.DNSExchange, dns.Exchange = gate.ExchangeDNS, gate.ExchangeDNS
+			usernet.Outbound, usernet.GuestDial = confine(gate.Allows), egresscontrol.Dial(policy, gate.Allows, gate.DialContext, record)
+			exchange := egresscontrol.DNS(policy, gate.ExchangeDNS, record, gate.AllowsDNS)
+			usernet.DNSExchange, dns.Exchange = exchange, exchange
 		}
 		if err := cfg.RecordRunning(string(st), args[len(args)-1]); err != nil {
 			logrus.Fatal(err)
@@ -149,16 +165,15 @@ func Run(args []string) bool {
 	}
 	// The user is asked before the VM changes a file their machine runs on
 	// its own (guard): the shares' SFTP server runs here.
-	if os.Getenv(warden.ConfigEnv) == "" {
-		g, err := guard.Load(string(st), args[len(args)-1])
-		if err != nil {
-			logrus.Fatal(err)
-		}
-		reversesshfs.Guard = g.Allow
-	} else {
-		// MarchWarden grants normal file access inside explicitly shared directories.
-		reversesshfs.Guard = nil
+	_, guardRecord, err := installFileGuard(string(st), args[len(args)-1], policy.Mode)
+	if err != nil {
+		logrus.Fatal(err)
 	}
+	defer func() {
+		if err := guardRecord.Flush(); err != nil {
+			diagnostics.Log("error", "security-record", "file decision flush failed")
+		}
+	}()
 	root := &cobra.Command{
 		Use:           "agent-vm",
 		SilenceUsage:  true,

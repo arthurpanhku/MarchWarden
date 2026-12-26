@@ -32,8 +32,9 @@ type rootedHandlers struct {
 	readonly      bool
 	readonlyNames []string
 	foldedNames   []string // readonlyNames as FoldName gives them
-	guardRoot     string   // the served directory as Guard is told
-	owner         *Owner   // 客端看到的文件属主；nil 表示未呈现为其他身份
+	writeGuard    func(root, rel string, entry bool) bool
+	guardRoot     string // the served directory as Guard is told
+	owner         *Owner // 客端看到的文件属主；nil 表示未呈现为其他身份
 	rootedSys
 
 	mu    sync.Mutex // protects relay
@@ -164,7 +165,11 @@ func (h *rootedHandlers) writableRel(p string, entry bool) (string, error) {
 var Guard func(root, rel string, entry bool) bool
 
 func (h *rootedHandlers) guard(rel string, entry bool) error {
-	if !h.cloud && Guard != nil && !Guard(h.guardRoot, rel, entry) {
+	check := h.writeGuard
+	if check == nil {
+		check = Guard
+	}
+	if !h.cloud && check != nil && !check(h.guardRoot, rel, entry) {
 		return errDenied
 	}
 	return nil

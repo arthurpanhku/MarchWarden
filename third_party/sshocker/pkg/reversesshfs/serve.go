@@ -42,3 +42,19 @@ func ServeConfinedVirtual(transport io.ReadWriteCloser, localPath string, readon
 	defer server.Close()
 	return server.Serve()
 }
+
+// ServeConfinedGuarded binds approval to this SFTP server. The callback is
+// installed before Serve, so simultaneous projects never share mutable policy.
+func ServeConfinedGuarded(transport io.ReadWriteCloser, localPath string, owner *Owner, readonly bool, readonlyNames []string, check func(root, rel string, entry bool) bool) error {
+	server, root, err := newRootedServer(transport, localPath, readonly, readonlyNames)
+	if err != nil {
+		return err
+	}
+	root.writeGuard = check
+	if owner != nil {
+		root.presentAs(*owner)
+	}
+	defer root.Close()
+	defer server.Close()
+	return server.Serve()
+}

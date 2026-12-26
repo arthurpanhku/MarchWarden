@@ -20,7 +20,6 @@ import (
 	"github.com/arthurpanhku/Warden/internal/host"
 	"github.com/arthurpanhku/Warden/internal/hostimage"
 	"github.com/arthurpanhku/Warden/internal/mounts"
-	"github.com/arthurpanhku/Warden/internal/netguard"
 	"github.com/arthurpanhku/Warden/internal/paths"
 	"github.com/arthurpanhku/Warden/internal/runscript"
 	"github.com/arthurpanhku/Warden/internal/state"
@@ -188,7 +187,7 @@ func (s *start) beforeBoot() error {
 // policiesErr is what the hostagent would stop on in the network and
 // guarded files: said here, where the user sees it, not in Lima's log.
 func policiesErr(st state.Dir) error {
-	if _, err := netguard.Load(string(st)); err != nil {
+	if _, err := loadNetworkPolicy(string(st)); err != nil {
 		return err
 	}
 	_, err := guard.Load(string(st), "")

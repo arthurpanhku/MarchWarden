@@ -86,46 +86,39 @@ func (e *app) egressTable(entries []egresslog.Entry, since time.Duration) int {
 		window = "in the last " + since.String()
 	}
 	folded := egresslog.Fold(entries)
-	var refused, allowed []egresslog.Summary
+	groups := map[string][]egresslog.Summary{}
 	for _, row := range folded {
-		if row.Allowed {
-			allowed = append(allowed, row)
-		} else {
-			refused = append(refused, row)
-		}
+		groups[row.Category] = append(groups[row.Category], row)
 	}
+	allowed := groups["allowed"]
 	if len(folded) == 0 {
 		fmt.Fprintf(w, "The gate has nothing on record %s.\n", window)
-		if recording, err := netguard.Load(string(e.state)); err == nil && !recording.RecordDestinations {
-			fmt.Fprintf(w, "Where it went is not recorded. Add `record destinations` to %s to keep that too.\n",
+		if recording, err := loadNetworkPolicy(string(e.state)); err == nil && !recording.RecordDestinations {
+			fmt.Fprintf(w, "Successful admissions and transport outcomes are not recorded. Add `record destinations` to %s.\n",
 				e.state.Path(netguard.FileName))
 		}
 		return 0
 	}
-	// Refusals first: what the gate stopped is what an audit opens with.
-	e.egressSection(w, "Refused", refused, window)
-	// An empty list of destinations means nothing was reached only when the
-	// record is being kept. Saying so is the difference between "it went
-	// nowhere" and "nobody was writing it down".
-	// What was recorded is printed whatever the switch says now: turning
-	// recording off stops new destinations being kept, it does not unmake the
-	// ones already written, and leaving them out would claim there is nothing
-	// on record while the file says otherwise.
-	recording, err := netguard.Load(string(e.state))
-	keeping := err == nil && recording.RecordDestinations
-	if len(allowed) > 0 {
-		e.egressSection(w, "Allowed", allowed, window)
-	}
-	if !keeping {
-		if len(allowed) > 0 {
-			fmt.Fprintf(w, "Allowed destinations are not being recorded now; those above were kept while it was on. Add `record destinations` to %s to go on recording.\n\n",
-				e.state.Path(netguard.FileName))
-		} else {
-			fmt.Fprintf(w, "Allowed: not recorded. Add `record destinations` to %s to keep where the environment went.\n\n",
-				e.state.Path(netguard.FileName))
+	for _, group := range []struct{ key, title string }{
+		{"refused", "Refused"}, {"monitored", "Monitored (would block)"},
+		{"allowed", "Allowed"}, {"connected", "Connected (transport only)"},
+		{"connection_failed", "Connection failed"}, {"resolved", "DNS resolved"},
+		{"dns_failed", "DNS failed"}, {"other", "Other records"},
+	} {
+		if len(groups[group.key]) > 0 {
+			e.egressSection(w, group.title, groups[group.key], window)
 		}
 	}
-	fmt.Fprintln(w, "Attempts are folded: a destination reached or refused many times is counted, not repeated.")
+	recording, err := loadNetworkPolicy(string(e.state))
+	keeping := err == nil && recording.RecordDestinations
+	if !keeping {
+		if len(allowed) > 0 {
+			fmt.Fprintf(w, "Allowed destinations are not being recorded now; those above were kept while it was on. Add `record destinations` to %s.\n\n", e.state.Path(netguard.FileName))
+		} else {
+			fmt.Fprintf(w, "Allowed: not recorded. Add `record destinations` to %s.\n\n", e.state.Path(netguard.FileName))
+		}
+	}
+	fmt.Fprintln(w, "Allowed means admission only; Connected means a transport was established, not application data sent. Legacy records have unknown final admission. Attempts are folded, not repeated.")
 	return 0
 }
 
@@ -142,10 +135,14 @@ func (e *app) egressSection(w io.Writer, title string, rows []egresslog.Summary,
 			width = n
 		}
 	}
-	fmt.Fprintf(w, "%-8s %-*s %9s  %-19s %s\n", "NETWORK", width, "DESTINATION", "ATTEMPTS", "LAST", "RULE")
+	fmt.Fprintf(w, "%-8s %-*s %9s  %-19s %-12s %s\n", "NETWORK", width, "DESTINATION", "ATTEMPTS", "LAST", "OUTCOME", "RULE")
 	for _, row := range rows {
-		fmt.Fprintf(w, "%-8s %-*s %9d  %-19s %s\n", row.Network, width, row.Destination, row.Attempts,
-			row.Last.Local().Format("2006-01-02 15:04:05"), row.Rule)
+		outcome := row.Outcome
+		if row.Stage == "" {
+			outcome = "legacy"
+		}
+		fmt.Fprintf(w, "%-8s %-*s %9d  %-19s %-12s %s\n", row.Network, width, row.Destination, row.Attempts,
+			row.Last.Local().Format("2006-01-02 15:04:05"), outcome, row.Rule)
 	}
 	fmt.Fprintln(w)
 }

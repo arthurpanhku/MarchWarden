@@ -119,6 +119,13 @@ var maxScan = 20000
 
 // Guard asks about the writes to guarded paths.
 type Guard struct {
+	// Monitor records guarded-write attempts without asking or blocking.
+	// Observe errors still refuse the write: monitoring must leave evidence.
+	Monitor   bool
+	Observe   func(root, rel, rule string, allowed, monitored bool) error
+	Product   string
+	StateDir  string
+	forceDeny bool
 	// VM is named in the question.
 	VM string
 	// Paths, relative, matched anywhere in a written path as whole names,
@@ -153,9 +160,10 @@ type rule struct {
 
 // Load is the guard of the VM vm: Defaults and the user's list.
 func Load(stateDir, vm string) (*Guard, error) {
-	g := &Guard{VM: vm, Paths: map[string]string{}, Ask: desktop.Ask, Tell: desktop.Notify}
+	g := &Guard{VM: vm, StateDir: stateDir, Paths: map[string]string{}, Ask: desktop.Ask, Tell: desktop.Notify}
 	// No one to ask (a server, CI): refused without a dialog.
 	if os.Getenv("AGENT_VM_GUARDED_WRITES") == "deny" {
+		g.forceDeny = true
 		g.Ask = func(context.Context, string, string) (bool, bool) { return false, true }
 	}
 	for p, why := range Defaults {
@@ -326,12 +334,23 @@ func (g *Guard) holds(root, rel string) (hit, bool) {
 // unless rel is guarded and the user says no, or cannot be asked. entry is
 // sshocker's: rel is a name that is created, removed or moved, not a file
 // whose content changes.
-func (g *Guard) Allow(root, rel string, entry bool) bool {
+func (g *Guard) Allow(root, rel string, entry bool) (allowed bool) {
 	h, ok := g.match(rel, entry)
 	if !ok && entry {
 		h, ok = g.holds(root, rel)
 	}
 	if !ok {
+		return true
+	}
+	monitored := g.Monitor && !g.forceDeny
+	defer func() {
+		if g.Observe != nil {
+			if err := g.Observe(root, rel, h.rule, allowed, monitored); err != nil {
+				allowed = false
+			}
+		}
+	}()
+	if monitored {
 		return true
 	}
 	key := root + "/" + h.key
@@ -347,11 +366,18 @@ func (g *Guard) Allow(root, rel string, entry bool) bool {
 
 	why := g.Paths[h.rule]
 	if h.kind == kindTooBig {
-		why = "It may hold a file agent-vm guards."
+		why = "It may hold a guarded file."
 	} else if why == "" {
 		why = "You asked agent-vm to guard it (~/.agent-vm/" + FileName + ")."
+		if g.Product != "" {
+			why = "You asked " + g.Product + " to guard it (" + g.StateDir + "/" + FileName + ")."
+		}
 	}
-	title := "agent-vm: " + g.VM
+	product := g.Product
+	if product == "" {
+		product = "agent-vm"
+	}
+	title := product + ": " + g.VM
 	msg := question(root, rel, h, why)
 	ctx, cancel := context.WithTimeout(context.Background(), answerWithin)
 	defer cancel()

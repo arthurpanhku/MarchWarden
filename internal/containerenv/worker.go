@@ -17,9 +17,13 @@ import (
 	"time"
 
 	"al.essio.dev/pkg/shellescape"
-	"github.com/arthurpanhku/Warden/internal/warden"
+	"github.com/arthurpanhku/Warden/internal/egresscontrol"
+	"github.com/arthurpanhku/Warden/internal/egresslog"
+	"github.com/arthurpanhku/Warden/internal/guard"
 	"github.com/arthurpanhku/Warden/internal/host"
+	"github.com/arthurpanhku/Warden/internal/netguard"
 	"github.com/arthurpanhku/Warden/internal/paths"
+	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/lima-vm/sshocker/pkg/reversesshfs"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
@@ -298,7 +302,29 @@ func (r *Runtime) ServeNetwork(ctx context.Context, configPath string) error {
 	if err != nil {
 		return err
 	}
-	network, err := newNetwork(cfg, identity)
+	location, err := warden.GetStorageLocation(r.profile)
+	if err != nil {
+		return err
+	}
+	stateDir, err := warden.ProfileStateDir(r.profile, location.Custom)
+	if err != nil {
+		return err
+	}
+	policy, err := netguard.LoadManaged(stateDir)
+	if err != nil {
+		return err
+	}
+	networkLog := egresslog.New(stateDir)
+	defer networkLog.Flush()
+	policy.Observed = func(network, destination string, d netguard.Decision) error {
+		return egresscontrol.RecordDecision(networkLog, policy, network, destination, d)
+	}
+	fileGuard, guardRecord, err := guard.LoadRecorded(stateDir, "container", policy.Mode)
+	if err != nil {
+		return err
+	}
+	defer guardRecord.Flush()
+	network, err := newPolicyNetwork(cfg, identity, policy, networkLog)
 	if err != nil {
 		return err
 	}
@@ -324,7 +350,7 @@ func (r *Runtime) ServeNetwork(ctx context.Context, configPath string) error {
 	interruptSSH := context.AfterFunc(ctx, func() { _ = client.Close() })
 	defer interruptSSH()
 	sharedDirectory := warden.EnvironmentDir(r.profile)
-	shareDone, stopShare, err := r.shareEnvironment(ctx, client, sharedDirectory)
+	shareDone, stopShare, err := r.shareEnvironment(ctx, client, sharedDirectory, fileGuard.Allow)
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrShareStartup, err)
 	}
@@ -461,7 +487,7 @@ func serveGuestService(ctx context.Context, client *ssh.Client, listener net.Lis
 	}
 }
 
-func (r *Runtime) shareEnvironment(ctx context.Context, client *ssh.Client, workspace string) (<-chan error, func(), error) {
+func (r *Runtime) shareEnvironment(ctx context.Context, client *ssh.Client, workspace string, checks ...func(string, string, bool) bool) (<-chan error, func(), error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 	if err := host.EnsurePrivateDir(workspace); err != nil {
@@ -517,7 +543,11 @@ func (r *Runtime) shareEnvironment(ctx context.Context, client *ssh.Client, work
 	stop := func() { _ = writer.Close(); _ = session.Close() }
 	done := make(chan error, 1)
 	go func() {
-		err := reversesshfs.ServeConfined(&shareTransport{Reader: reader, Writer: writer, close: stop}, workspace, false, nil)
+		var check func(string, string, bool) bool
+		if len(checks) > 0 {
+			check = checks[0]
+		}
+		err := reversesshfs.ServeConfinedGuarded(&shareTransport{Reader: reader, Writer: writer, close: stop}, workspace, nil, false, nil, check)
 		stop()
 		_ = session.Wait()
 		done <- err

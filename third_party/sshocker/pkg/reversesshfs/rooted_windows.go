@@ -224,7 +224,7 @@ func (h *rootedHandlers) normalizedRel(fh windows.Handle) (string, error) {
 
 // guardAt asks Guard about base in the directory parent, by the normalized name of parent.
 func (h *rootedHandlers) guardAt(parent windows.Handle, base string, entry bool) error {
-	if Guard == nil {
+	if Guard == nil && h.writeGuard == nil {
 		return nil
 	}
 	dir, err := h.normalizedRel(parent)
@@ -236,7 +236,7 @@ func (h *rootedHandlers) guardAt(parent windows.Handle, base string, entry bool)
 
 // guardHandle asks Guard about the file of fh, by its normalized name.
 func (h *rootedHandlers) guardHandle(fh windows.Handle, entry bool) error {
-	if Guard == nil {
+	if Guard == nil && h.writeGuard == nil {
 		return nil
 	}
 	rel, err := h.normalizedRel(fh)

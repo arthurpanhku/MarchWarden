@@ -45,12 +45,16 @@ func (s *Server) egressRefusals(w http.ResponseWriter, r *http.Request) {
 	// list reads as "the environment reached nothing", which is a different
 	// and much stronger claim than "nobody was writing it down".
 	recording := false
-	if policy, err := netguard.Load(dir); err == nil {
+	mode := netguard.Block
+	if policy, err := netguard.LoadManaged(dir); err == nil {
 		recording = policy.RecordDestinations
+		mode = policy.Mode
 	}
 	jsonReply(w, map[string]any{
 		"destinations":     folded,
 		"attempts":         egresslog.Attempts(folded),
 		"recordingAllowed": recording,
+		"configuredMode":   mode,
+		"semantics":        "admission_and_transport_results",
 	})
 }

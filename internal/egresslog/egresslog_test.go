@@ -1,6 +1,7 @@
 package egresslog
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -215,5 +216,97 @@ func TestFoldKeepsTheOutcomesApart(t *testing.T) {
 	// Busiest first, whatever the outcome.
 	if !folded[0].Allowed || folded[0].Attempts != 9 {
 		t.Fatalf("the ranking ignored the attempts: %+v", folded)
+	}
+}
+
+func TestStagesOutcomesAndModesNeverFoldIntoEachOther(t *testing.T) {
+	l, _ := logFor(t)
+	for _, e := range []Entry{
+		{Network: "tcp", Destination: "1.1.1.1:443", Stage: "admission", Outcome: "allowed", Allowed: true, Mode: "block"},
+		{Network: "tcp", Destination: "1.1.1.1:443", Stage: "connect", Outcome: "connected", Allowed: true, Mode: "block"},
+		{Network: "tcp", Destination: "1.1.1.1:443", Stage: "connect", Outcome: "failed", Mode: "block"},
+		{Network: "tcp", Destination: "1.1.1.1:443", Stage: "admission", Outcome: "would_block", Allowed: true, Mode: "monitor"},
+	} {
+		if err := l.Record(e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := Fold(entries(t, l)); len(got) != 4 {
+		t.Fatalf("distinct evidence merged: %+v", got)
+	}
+}
+
+func TestFlushPreservesTheLastWindowAndEvictedCounts(t *testing.T) {
+	l, _ := logFor(t)
+	l.tracked = 1
+	for range 4 {
+		l.Refused("tcp", "1.1.1.1:80", "deny")
+	}
+	l.Refused("tcp", "9.9.9.9:80", "deny")
+	for range 2 {
+		l.Refused("tcp", "9.9.9.9:80", "deny")
+	}
+	if err := l.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	if err := l.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	rows := Fold(entries(t, l))
+	if len(rows) != 2 || rows[0].Attempts != 4 || rows[1].Attempts != 3 {
+		t.Fatalf("lost or duplicated pending counts: %+v", rows)
+	}
+}
+
+func TestWriteErrorsAreReturnedAndFailedFirstWritesAreRetried(t *testing.T) {
+	l, _ := logFor(t)
+	if err := os.MkdirAll(filepath.Dir(l.path), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(l.path, 0700); err != nil {
+		t.Fatal(err)
+	}
+	e := Entry{Network: "tcp", Destination: "1.1.1.1:443", Outcome: "would_block", Stage: "admission"}
+	for range 2 {
+		if err := l.Record(e); err == nil {
+			t.Fatal("record write failure was hidden")
+		}
+	}
+	if err := os.Remove(l.path); err != nil {
+		t.Fatal(err)
+	}
+	if err := l.Record(e); err != nil {
+		t.Fatal(err)
+	}
+	if got := entries(t, l); len(got) != 1 || got[0].Attempts != 1 {
+		t.Fatalf("failed write incorrectly suppressed retry: %+v", got)
+	}
+}
+
+func TestConcurrentLogInstancesPreserveAllWriters(t *testing.T) {
+	dir := t.TempDir()
+	const writers = 4
+	const count = 12
+	failures := make(chan error, writers)
+	for i := range writers {
+		go func(i int) {
+			log := New(dir)
+			for j := range count {
+				if err := log.Record(Entry{Network: "file", Destination: fmt.Sprintf("writer-%d/file-%d", i, j), Stage: "write_admission", Outcome: "blocked"}); err != nil {
+					failures <- err
+					return
+				}
+			}
+			failures <- nil
+		}(i)
+	}
+	for range writers {
+		if err := <-failures; err != nil {
+			t.Fatal(err)
+		}
+	}
+	records, err := New(dir).Entries()
+	if err != nil || len(records) != writers*count {
+		t.Fatalf("concurrent writers lost evidence: count=%d err=%v", len(records), err)
 	}
 }

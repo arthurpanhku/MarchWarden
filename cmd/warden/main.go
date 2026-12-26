@@ -23,7 +23,6 @@ import (
 	agentvm "github.com/arthurpanhku/Warden"
 
 	"github.com/arthurpanhku/Warden/internal/appupdate/managed"
-	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/cli"
 	"github.com/arthurpanhku/Warden/internal/containerenv"
 	"github.com/arthurpanhku/Warden/internal/desktopclient"
@@ -32,6 +31,7 @@ import (
 	"github.com/arthurpanhku/Warden/internal/hostproxy"
 	"github.com/arthurpanhku/Warden/internal/managedproxy"
 	"github.com/arthurpanhku/Warden/internal/uilocale"
+	"github.com/arthurpanhku/Warden/internal/warden"
 	"github.com/arthurpanhku/Warden/internal/workbench"
 )
 
@@ -71,6 +71,8 @@ warden serve         Run the private localhost control service in the foreground
 warden server-entry --json  Issue a private SSH remote connection entry
 warden container-configure --json  Configure a Linux container from JSON stdin
 warden init          Create a private profile; add and select nodes in MarchWarden settings
+warden egress        Show admission decisions, monitor findings and transport results
+                   --json exports records; --since 24h filters by time
 warden check         Verify proxy transport (no VM required)
 warden guest-os --json  Check host prerequisites for a same-system guest
 warden proxy-start   Start MarchWarden's bundled proxy core with the applied node

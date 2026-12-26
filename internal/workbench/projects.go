@@ -20,6 +20,9 @@ import (
 
 	"github.com/arthurpanhku/Warden/internal/containerenv"
 	"github.com/arthurpanhku/Warden/internal/desktopclient"
+	"github.com/arthurpanhku/Warden/internal/guard"
+	"github.com/arthurpanhku/Warden/internal/netguard"
+	"github.com/arthurpanhku/Warden/internal/warden"
 )
 
 // connectProject is the shared project entry point. Callers hold the lifecycle
@@ -165,7 +168,12 @@ func (p *projectShare) close() {
 
 // The local SFTP server owns the host authorization boundary for the mount. The remote shell receives only that directory's byte stream.
 // owner 是客机挂载呈现的属主，nil 时按未知处理，客机的 chown 照旧原样交给宿主。
-func startProjectTransport(cmd *exec.Cmd, path string, owner *reversesshfs.Owner) (*projectShare, error) {
+type projectShareGuard struct {
+	check func(string, string, bool) bool
+	flush func() error
+}
+
+func startProjectTransport(cmd *exec.Cmd, path string, owner *reversesshfs.Owner, guards ...projectShareGuard) (*projectShare, error) {
 	output, childOutput, err := projectOutputPipe()
 	if err != nil {
 		return nil, err
@@ -185,11 +193,14 @@ func startProjectTransport(cmd *exec.Cmd, path string, owner *reversesshfs.Owner
 	}
 	go func() {
 		defer close(share.done)
-		if owner != nil {
-			_ = reversesshfs.ServeConfinedAs(share.transport, path, *owner, false, nil)
-		} else {
-			_ = reversesshfs.ServeConfined(share.transport, path, false, nil)
+		var check func(string, string, bool) bool
+		if len(guards) > 0 {
+			check = guards[0].check
+			if guards[0].flush != nil {
+				defer guards[0].flush()
+			}
 		}
+		_ = reversesshfs.ServeConfinedGuarded(share.transport, path, owner, false, nil, check)
 		share.stop()
 		_ = cmd.Wait()
 	}()
@@ -265,7 +276,23 @@ func (s *Server) ensureProjectShare(path string) (returned error) {
 	s.mu.Unlock()
 	script := mount.Command(filepath.ToSlash(path), projectShareOptions(owner, cache))
 	cmd := s.sshCommand(s.lifetimeContext(), "-T", s.sshTarget(), "--", script)
-	share, err := startProjectTransport(cmd, path, owner)
+	location, err := warden.GetStorageLocation(s.profile)
+	if err != nil {
+		return err
+	}
+	stateDir, err := warden.ProfileStateDir(s.profile, location.Custom)
+	if err != nil {
+		return err
+	}
+	policy, err := netguard.LoadManaged(stateDir)
+	if err != nil {
+		return err
+	}
+	fileGuard, guardRecord, err := guard.LoadRecorded(stateDir, "project", policy.Mode)
+	if err != nil {
+		return err
+	}
+	share, err := startProjectTransport(cmd, path, owner, projectShareGuard{check: fileGuard.Allow, flush: guardRecord.Flush})
 	if err != nil {
 		return err
 	}

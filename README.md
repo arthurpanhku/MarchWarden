@@ -43,7 +43,7 @@ configured route fails, traffic stops rather than leaking.
 **2. Capability comes through a declared door, not a hole in the wall.**
 The agent reaches your computer through an MCP bridge that runs on the host, listens on
 loopback only and requires a bearer token. Each plugin declares what it needs — files,
-commands, screen, input, network — and calls can be approved before they run. Writes to
+commands, screen, input, network — and calls can be approved before they run. In block mode, writes to
 files your machine executes on its own (`.envrc`, `.vscode/tasks.json`,
 `.devcontainer/devcontainer.json`) are held for confirmation.
 
@@ -60,10 +60,11 @@ settings page.
 - **Runs agents in a real Linux environment**, not a shell wrapper. One Debian 13 image
   on macOS, Windows and Linux. Terminal, browser, editor and the agent's own desktop in
   a single workbench.
-- **Controls egress by policy** — an allowlist of networks, hosts and domains; anything
-  unlisted is refused, and denials are counted.
+- **Supports block and monitor modes** — block is the default: unlisted destinations
+  are refused. Monitor records destination-policy deviations while allowing public traffic
+  through an authorized gate. Both direct and proxy exits apply the same local policy.
 - **Fails closed.** Public UDP, IPv6 and ICMP have no path out. Connections back to the
-  host, to your LAN, or to other environments are refused unless you allow them.
+  host, to your LAN, or to other environments are refused.
 - **Shares only what you open** — the default workspace and the project folders you
   choose. Host SSH keys, browser profile and shell history are not imported.
 - **Keeps host capability behind consent** via MCP plugins with declared permissions.
@@ -79,15 +80,21 @@ settings page.
 
 While `checking`, only a synthetic diagnostic endpoint is reachable — enough to verify
 the path, not enough to reach a real host. `open` is held on a short lease, renewed only
-while the report still authorizes it. Any change to the applied configuration revokes it
+while the report still authorizes it. Any change to the applied runtime configuration revokes it
 immediately and drops connections in flight.
 
 What the gate decided is kept where you can read it, in the workbench and from
 `warden egress`. A destination seen again is counted rather than repeated, so a
 noisy one cannot push the rest of the record out.
 
+Network records distinguish admission, monitor findings, transport connections and DNS
+results. Allowed means admission only; a connected transport does not prove application
+data was sent. Existing profiles now default to a closed destination allowlist. Configure
+required destinations or explicitly select monitor mode before running online tasks.
+See [mode configuration and upgrade notes](docs/p0-security-controls.md) (Chinese).
+
 <p align="center">
-<img src="assets/warden-gate-record.png" alt="The MarchWarden workbench showing the gate record: a Refused table listing three destinations with the rule that stopped each one, and an Allowed table listing the destinations the environment reached." width="760" />
+<img src="assets/warden-gate-record.png" alt="The MarchWarden workbench showing the gate record: a Refused table listing three destinations with the rule that stopped each one, and an Allowed table listing policy decisions, without proving a successful connection." width="760" />
 </p>
 
 ## Install
@@ -212,7 +219,7 @@ what it decided.
 </div>
 
 The three small poses are the gate's three states: **checking**, **open** once the
-report is signed, and **closed** when it is not.
+report is accepted, and **closed** when it is not.
 
 The two illustrations were produced with an image model and are the project's own
 character material; the marks, colours and props are MarchWarden's.

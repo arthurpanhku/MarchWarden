@@ -24,5 +24,7 @@ MarchWarden 为 Claude 及相关程序提供轻量化的本地 Debian 13 隔离�
 | 导出故障日志并了解自动清理 | [导出诊断包](troubleshooting.md#导出诊断包) |
 | 报告隔离或凭据安全问题 | [安全报告](../SECURITY.md) |
 | 贡献修复、功能或文档，了解 Issue 审核、协作者邀请与 PR 流程 | [贡献指南](../.github/CONTRIBUTING.md) |
+| 配置监控/阻断模式，了解白名单、文件 Guard 与记录含义 | [P0 安全控制](p0-security-controls.md) |
+| 对照 P0—P2 规划核对现有能力、待开发项与验收标准 | [开发差距与交付清单](development-gap-assessment.zh-CN.md) |
 
 许可材料见 [LICENSE](../LICENSE)、[NOTICE](../NOTICE)和[第三方许可](../THIRD_PARTY_LICENSES)。

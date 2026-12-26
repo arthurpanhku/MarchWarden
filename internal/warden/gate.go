@@ -427,6 +427,18 @@ func (g *EgressGate) dialDNS(ctx context.Context, network, addr string) (net.Con
 	return g.track(c, epoch)
 }
 
+// AllowsDNS checks the lease without performing an upstream request. Local
+// destination policy may then reject a name without losing closed-gate evidence.
+func (g *EgressGate) AllowsDNS() bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.validLocked(g.epoch) && g.state.Mode == GateOpen {
+		return true
+	}
+	g.state.Counters.DNSDenied++
+	return false
+}
+
 func (g *EgressGate) ExchangeDNS(ctx context.Context, query *dns.Msg) (*dns.Msg, error) {
 	ctx, done, epoch, err := g.operation(ctx, false)
 	if err != nil {

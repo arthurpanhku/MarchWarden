@@ -3802,5 +3802,20 @@
   "无法读取或写入登录文件，请确认环境已启动。": "The sign-in files could not be read or written. Check that the environment is running.",
   "不支持这个 Agent。": "This agent is not supported.",
   "无法读取 Agent 登录，请确认环境已启动并同步环境组件。": "The agent sign-ins could not be read. Check that the environment is running and its components are up to date.",
-  "无法完成这次操作，请刷新后重试。": "This action could not be completed. Refresh and try again."
+  "无法完成这次操作，请刷新后重试。": "This action could not be completed. Refresh and try again.",
+  "监控发现：本应阻断": "Monitor findings: would block",
+  "准入允许（不代表连接成功）": "Admission allowed (connection not confirmed)",
+  "传输连接已建立（不代表已发送业务数据）": "Transport connected (application traffic not confirmed)",
+  "传输连接失败": "Transport connection failed",
+  "DNS 解析成功": "DNS resolved",
+  "DNS 解析失败": "DNS resolution failed",
+  "其他记录": "Other records",
+  "旧版策略记录，最终准入未知": "Legacy policy record; final admission unknown",
+  "准入判定、监控偏差和传输结果分开记录。准入允许不代表连接成功；连接建立不代表发送了业务数据。重复记录会合并计数。": "Admission, monitor findings and transport results are separate. Admission does not confirm a connection, and a connection does not confirm application traffic. Repeated records are counted together.",
+  "成功准入和传输结果当前未完整记录。在 network 策略文件中加入 record destinations 可开启记录；拒绝、失败和监控偏差仍会记录。": "Successful admissions and transport results are not fully recorded. Add record destinations to the network policy to enable them. Refusals, failures and monitor findings are still recorded.",
+  "结果": "Outcome",
+  "准入允许": "Admission allowed",
+  "连接已建立": "Connection established",
+  "未知结果": "Unknown outcome",
+  "解析成功": "Resolved"
 }

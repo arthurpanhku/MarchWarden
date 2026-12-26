@@ -28,9 +28,29 @@ const FileName = "network"
 // reachable: a connection pool may reuse it well after the lookup.
 const resolvedFor = 30 * time.Minute
 
-// Policy is what the VMs may reach. The zero Policy is the default: the
-// internet only.
+// Mode controls destination-policy enforcement; isolation remains separate.
+type Mode string
+
+const (
+	Block   Mode = "block"
+	Monitor Mode = "monitor"
+)
+
+// Decision describes admission, not a completed connection.
+type Decision struct {
+	Allowed    bool
+	Rule       string
+	WouldBlock bool
+}
+
+// Policy decides destination admission. Its zero value preserves standalone
+// agent-vm semantics; managed MarchWarden policies default to Block.
 type Policy struct {
+	// Empty preserves the standalone agent-vm policy. MarchWarden uses Block.
+	Mode Mode
+	// Observed receives the final combined gate/policy decision. An error
+	// prevents admission, including in monitor mode.
+	Observed func(network, destination string, decision Decision) error
 	// Open turns isolation off (AGENT_VM_UNSAFE_OPEN_NETWORK=1).
 	Open bool
 	// Allow are reachable whatever else: an address or network, every port
@@ -78,8 +98,14 @@ type Rule struct {
 
 // Load reads the policy from the state folder's network file (none: the
 // default), and AGENT_VM_UNSAFE_OPEN_NETWORK.
-func Load(stateDir string) (*Policy, error) {
-	p := &Policy{Open: os.Getenv("AGENT_VM_UNSAFE_OPEN_NETWORK") == "1"}
+func Load(stateDir string) (*Policy, error) { return loadPolicy(stateDir, "") }
+
+// LoadManaged defaults to a closed allowlist and ignores the legacy unsafe
+// network environment switch. Only an explicit mode monitor permits deviations.
+func LoadManaged(stateDir string) (*Policy, error) { return loadPolicy(stateDir, Block) }
+
+func loadPolicy(stateDir string, mode Mode) (*Policy, error) {
+	p := &Policy{Mode: mode, Open: mode == "" && os.Getenv("AGENT_VM_UNSAFE_OPEN_NETWORK") == "1"}
 	f, err := os.Open(stateDir + "/" + FileName)
 	if errors.Is(err, os.ErrNotExist) {
 		return p, nil
@@ -89,6 +115,7 @@ func Load(stateDir string) (*Policy, error) {
 	}
 	defer f.Close()
 	sc := bufio.NewScanner(f)
+	modeSeen := false
 	for n := 1; sc.Scan(); n++ {
 		line, _, _ := strings.Cut(sc.Text(), "#")
 		fields := strings.Fields(line)
@@ -96,9 +123,15 @@ func Load(stateDir string) (*Policy, error) {
 			continue
 		}
 		if len(fields) != 2 {
-			return nil, fmt.Errorf("%s/%s, line %d: want 'allow <address>', 'deny <address>', 'domain <name>', 'deny-domain <name>' or 'record destinations'", stateDir, FileName, n)
+			return nil, fmt.Errorf("%s/%s, line %d: want 'allow <address>', 'deny <address>', 'domain <name>', 'deny-domain <name>', 'record destinations' or 'mode block|monitor'", stateDir, FileName, n)
 		}
 		switch fields[0] {
+		case "mode":
+			if modeSeen || fields[1] != string(Block) && fields[1] != string(Monitor) {
+				return nil, fmt.Errorf("%s/%s, line %d: mode must appear once as block or monitor", stateDir, FileName, n)
+			}
+			modeSeen = true
+			p.Mode, p.Open = Mode(fields[1]), false
 		case "allow", "deny":
 			rules, err := parseAddress(fields[1])
 			if err != nil {
@@ -236,49 +269,76 @@ func (p *Policy) Allows(network string, dst netip.AddrPort) bool {
 }
 
 func (p *Policy) allows(network string, dst netip.AddrPort, interfaceAddrs func() ([]net.Addr, error)) bool {
-	// Deny is read first and overrides everything, Open included: an allow
-	// line, a resolved domain, or isolation being off for debugging must not
-	// bring back an address the user has refused. Refusing is never the
-	// unsafe answer, and a compliance rule an environment variable could
-	// defeat would not be one. An invalid address matches no prefix, so
-	// reading this before the validity check below is safe.
+	d := p.evaluate(network, dst, interfaceAddrs)
+	return p.RecordDecision(network, dst.String(), d) == nil && d.Allowed
+}
+
+// Evaluate has no observation side effects, so the host can combine it with
+// the lease gate before publishing one final admission decision.
+func (p *Policy) Evaluate(network string, dst netip.AddrPort) Decision {
+	return p.evaluate(network, dst, net.InterfaceAddrs)
+}
+
+func (p *Policy) evaluate(network string, dst netip.AddrPort, interfaces func() ([]net.Addr, error)) Decision {
+	d := p.strictAddress(network, dst, interfaces)
+	// Monitoring relaxes destination policy, never host/private isolation,
+	// malformed destinations or unsupported transports. The lease gate is
+	// composed by the host and is never relaxed here.
+	if !d.Allowed && p.Mode == Monitor && dst.IsValid() && (network == "tcp" || network == "udp") &&
+		!internal(dst.Addr()) && offHost(dst.Addr().Unmap(), interfaces) {
+		d.Allowed, d.WouldBlock = true, true
+	}
+	return d
+}
+
+func (p *Policy) strictAddress(network string, dst netip.AddrPort, interfaces func() ([]net.Addr, error)) Decision {
 	a := dst.Addr().Unmap().WithZone("")
 	for _, r := range p.Deny {
 		if r.Net.Contains(a) && (r.Port == 0 || r.Port == dst.Port()) {
-			return p.report(network, dst.String(), "deny "+r.Net.String())
+			return Decision{Rule: "deny " + r.Net.String()}
 		}
 	}
-	// Open stays what it is otherwise: isolation off, the network kind and
-	// the address not even examined.
-	if p.Open {
-		return p.permit(network, dst.String(), "isolation off")
+	if p.Mode == "" && p.Open {
+		return Decision{Allowed: true, Rule: "isolation off"}
 	}
 	if !dst.IsValid() || network != "tcp" && network != "udp" {
-		return p.report(network, dst.String(), "network kind")
+		return Decision{Rule: "network kind"}
 	}
 	for _, r := range p.Allow {
 		if r.Net.Contains(a) && (r.Port == 0 || r.Port == dst.Port()) {
-			return p.permit(network, dst.String(), "allow "+r.Net.String())
+			return Decision{Allowed: true, Rule: "allow " + r.Net.String()}
 		}
 	}
-	if internal(a) || !offHost(a, interfaceAddrs) {
-		// This machine, its networks and the ranges that never lead to the
-		// internet. Refused with no policy file at all, which is the default.
-		return p.report(network, dst.String(), "host or private network")
+	if internal(a) || !offHost(a, interfaces) {
+		return Decision{Rule: "host or private network"}
 	}
-	if len(p.Domains) == 0 {
-		// No allowed-domain list: the public internet, which is the default.
-		return p.permit(network, dst.String(), "public internet")
+	if len(p.Domains) == 0 && p.Mode == "" {
+		return Decision{Allowed: true, Rule: "public internet"}
 	}
 	p.mu.Lock()
 	until, ok := p.resolved[a]
 	p.mu.Unlock()
 	if ok && time.Now().Before(until) {
-		return p.permit(network, dst.String(), "resolved for an allowed domain")
+		return Decision{Allowed: true, Rule: "resolved for an allowed domain"}
 	}
-	// An allowed-domain list is in force and nothing resolved this address
-	// for one of those names.
-	return p.report(network, dst.String(), "not resolved for an allowed domain")
+	if p.Mode == "" {
+		return Decision{Rule: "not resolved for an allowed domain"}
+	}
+	return Decision{Rule: "not in destination allowlist"}
+}
+
+// RecordDecision publishes only the caller's final decision. Older callbacks
+// are retained for the standalone CLI and existing integrations.
+func (p *Policy) RecordDecision(network, destination string, d Decision) error {
+	if p.Observed != nil {
+		return p.Observed(network, destination, d)
+	}
+	if d.Allowed {
+		p.permit(network, destination, d.Rule)
+	} else {
+		p.report(network, destination, d.Rule)
+	}
+	return nil
 }
 
 // Each new flow needs a current interface list. A public address can become
@@ -305,24 +365,34 @@ func offHost(a netip.Addr, interfaceAddrs func() ([]net.Addr, error)) bool {
 // their subdomains only. That includes host.lima.internal and the VM's own
 // name, which then get NXDOMAIN from the resolver.
 func (p *Policy) Name(name string) bool {
+	d := p.NameDecision(name)
+	return p.RecordDecision("dns", name, d) == nil && d.Allowed
+}
+
+func (p *Policy) NameDecision(name string) Decision {
+	d := p.strictName(name)
+	if !d.Allowed && p.Mode == Monitor {
+		d.Allowed, d.WouldBlock = true, true
+	}
+	return d
+}
+
+func (p *Policy) strictName(name string) Decision {
 	name = strings.ToLower(strings.TrimSuffix(name, "."))
-	// As for addresses, a refusal wins over Open and over the allowed list.
 	for _, d := range p.DenyDomains {
 		if name == d || strings.HasSuffix(name, "."+d) {
-			return p.report("dns", name, "deny-domain "+d)
+			return Decision{Rule: "deny-domain " + d}
 		}
 	}
-	if p.Open || len(p.Domains) == 0 {
-		// A name the environment looked up and was allowed to resolve. These
-		// read better in evidence than the addresses they turn into.
-		return p.permit("dns", name, "no allowed-domain list")
+	if p.Mode == "" && (p.Open || len(p.Domains) == 0) {
+		return Decision{Allowed: true, Rule: "no allowed-domain list"}
 	}
 	for _, d := range p.Domains {
 		if name == d || strings.HasSuffix(name, "."+d) {
-			return p.permit("dns", name, "domain "+d)
+			return Decision{Allowed: true, Rule: "domain " + d}
 		}
 	}
-	return p.report("dns", name, "not an allowed domain")
+	return Decision{Rule: "not an allowed domain"}
 }
 
 // DecidesNames reports whether the policy has anything to say about names,
@@ -330,13 +400,13 @@ func (p *Policy) Name(name string) bool {
 // that only refuses names still has to see them, or its deny-domain lines
 // quietly do nothing.
 func (p *Policy) DecidesNames() bool {
-	return len(p.Domains) > 0 || len(p.DenyDomains) > 0
+	return p.Mode != "" || len(p.Domains) > 0 || len(p.DenyDomains) > 0
 }
 
 // Answered records the addresses given for an allowed name: reachable for
 // resolvedFor.
 func (p *Policy) Answered(name string, ips []net.IP) {
-	if !p.Name(name) {
+	if !p.strictName(name).Allowed {
 		return
 	}
 	p.mu.Lock()

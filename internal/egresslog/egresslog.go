@@ -24,17 +24,21 @@ import (
 	"github.com/arthurpanhku/Warden/internal/host"
 )
 
-// Entry is one refusal, as written. Attempts counts the refusals of the same
-// destination and rule that were folded into this one.
+// Entry records one stage/outcome, with repeated matching attempts counted.
 type Entry struct {
+	PolicyViolation bool `json:"policy_violation,omitempty"`
+	// Empty stage/outcome identifies a legacy policy-only record.
+	Stage       string    `json:"stage,omitempty"`
+	Outcome     string    `json:"outcome,omitempty"`
+	Mode        string    `json:"mode,omitempty"`
 	Time        time.Time `json:"time"`
 	Network     string    `json:"network"`
 	Destination string    `json:"destination"`
 	Rule        string    `json:"rule"`
 	Attempts    int       `json:"attempts"`
-	// Allowed separates where the environment went from where it was turned
-	// away. Entries written before this existed recorded only refusals, so
-	// its absence reads as a refusal and old records stay readable.
+	// Allowed describes the outcome at Stage, never application traffic.
+	// Legacy entries have unknown final admission. An absent Allowed field
+	// still reads as a refusal, preserving older records.
 	Allowed bool `json:"allowed,omitempty"`
 }
 
@@ -51,6 +55,9 @@ const (
 	MaxBytes = 4 << 20
 )
 
+// recordMu complements OS locks on platforms whose locks are process-scoped.
+var recordMu sync.Mutex
+
 type Log struct {
 	path     string
 	maxBytes int64
@@ -65,13 +72,19 @@ type Log struct {
 type refusal struct {
 	last     time.Time
 	attempts int
+	entry    Entry
 }
 
 // New places the record beside the profile, in its own directory so that it
 // is not swept into the diagnostic bundle.
 func New(profile string) *Log {
+	return NewRecord(filepath.Join(profile, "egress", "refusals.jsonl"))
+}
+
+// NewRecord also serves the separate guarded-file admission record.
+func NewRecord(path string) *Log {
 	return &Log{
-		path:     filepath.Join(profile, "egress", "refusals.jsonl"),
+		path:     path,
 		maxBytes: MaxBytes, window: Window, tracked: Tracked, now: time.Now,
 		seen: map[string]*refusal{},
 	}
@@ -83,12 +96,8 @@ func (l *Log) Refused(network, destination, rule string) {
 	l.observe(network, destination, rule, false)
 }
 
-// Allowed is called for a connection the gate lets through. It runs on every
-// connection the environment makes, not only the rare refused ones, so the
-// common path must stay a map lookup and a counter: a destination is written
-// when it is first reached and then at most once a window, with how many
-// times it was reached since. Writing each connection would be both ruinous
-// for the record and felt in the environment.
+// Allowed is the legacy policy-only callback. Managed runtimes use Record
+// after composing the policy and gate and attach explicit stage/outcome fields.
 func (l *Log) Allowed(network, destination, rule string) {
 	l.observe(network, destination, rule, true)
 }
@@ -100,66 +109,118 @@ func (l *Log) Allowed(network, destination, rule string) {
 // So the first refusal of a destination is written, and the ones after it
 // are counted and reported at the end of the window.
 func (l *Log) observe(network, destination, rule string, allowed bool) {
-	key := network + "\x00" + destination + "\x00" + rule + "\x00" + strconv.FormatBool(allowed)
-	now := l.now()
+	_ = l.Record(Entry{Network: network, Destination: destination, Rule: rule, Allowed: allowed})
+}
 
+func entryKey(e Entry) string {
+	return e.Network + "\x00" + e.Destination + "\x00" + e.Rule + "\x00" + strconv.FormatBool(e.Allowed) +
+		"\x00" + e.Stage + "\x00" + e.Outcome + "\x00" + e.Mode + "\x00" + strconv.FormatBool(e.PolicyViolation)
+}
+
+// Record keeps stage and outcome distinct. Callers making an admission
+// decision must propagate errors rather than allowing unrecorded deviations.
+func (l *Log) Record(entry Entry) error {
 	l.mu.Lock()
+	defer l.mu.Unlock()
+	entry.Time, entry.Attempts = l.now(), 1
+	key := entryKey(entry)
 	seen, known := l.seen[key]
 	if !known {
 		if len(l.seen) >= l.tracked {
-			l.forgetOldestLocked()
+			if err := l.forgetOldestLocked(); err != nil {
+				return err
+			}
 		}
-		l.seen[key] = &refusal{last: now}
-		l.mu.Unlock()
-		l.write(Entry{Time: now, Network: network, Destination: destination, Rule: rule, Attempts: 1, Allowed: allowed})
-		return
+		if err := l.writeLocked(entry); err != nil {
+			return err
+		}
+		l.seen[key] = &refusal{last: entry.Time, entry: entry}
+		return nil
 	}
 	seen.attempts++
-	if now.Sub(seen.last) < l.window {
-		l.mu.Unlock() // inside the quiet window: counted, not written
-		return
+	seen.entry.Time = entry.Time
+	if entry.Time.Sub(seen.last) < l.window {
+		return nil
 	}
-	// Read the count before clearing it. How many times a destination was
-	// refused is the part worth reading.
-	attempts := seen.attempts
-	seen.last, seen.attempts = now, 0
-	l.mu.Unlock()
-	l.write(Entry{Time: now, Network: network, Destination: destination, Rule: rule, Attempts: attempts, Allowed: allowed})
+	if err := l.flushOneLocked(seen); err != nil {
+		return err
+	}
+	seen.last = entry.Time
+	return nil
 }
 
-func (l *Log) forgetOldestLocked() {
-	var oldestKey string
-	var oldest time.Time
-	for key, seen := range l.seen {
-		if oldestKey == "" || seen.last.Before(oldest) {
-			oldestKey, oldest = key, seen.last
-		}
+func (l *Log) flushOneLocked(seen *refusal) error {
+	if seen.attempts == 0 {
+		return nil
 	}
-	delete(l.seen, oldestKey)
+	e := seen.entry
+	e.Attempts = seen.attempts
+	if err := l.writeLocked(e); err != nil {
+		return err
+	}
+	seen.attempts = 0
+	return nil
 }
 
-// write never reports its error to the caller: a record that cannot be
-// written must not stop the gate from refusing, and the gate's decision has
-// already been made by the time this runs.
-func (l *Log) write(entry Entry) {
-	line, err := json.Marshal(entry)
-	if err != nil {
-		return
-	}
-	line = append(line, '\n')
-
+// Flush preserves pending counts on orderly shutdown. This bounded operational
+// record is not a signed task audit; an abrupt process loss may lose its window.
+func (l *Log) Flush() error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if err := host.EnsurePrivateDir(filepath.Dir(l.path)); err != nil {
-		return
+	var err error
+	for _, seen := range l.seen {
+		err = errors.Join(err, l.flushOneLocked(seen))
 	}
-	l.rollLocked(int64(len(line)))
+	return err
+}
+
+func (l *Log) forgetOldestLocked() error {
+	var key string
+	var oldest time.Time
+	for k, seen := range l.seen {
+		if key == "" || seen.last.Before(oldest) {
+			key, oldest = k, seen.last
+		}
+	}
+	if err := l.flushOneLocked(l.seen[key]); err != nil {
+		return err
+	}
+	delete(l.seen, key)
+	return nil
+}
+
+func (l *Log) writeLocked(entry Entry) error {
+	line, err := json.Marshal(entry)
+	if err != nil {
+		return err
+	}
+	line = append(line, '\n')
+	if err := host.EnsurePrivateDir(filepath.Dir(l.path)); err != nil {
+		return err
+	}
+	recordMu.Lock()
+	defer recordMu.Unlock()
+	lockFile, err := openLogLock(l.path + ".lock")
+	if err != nil {
+		return err
+	}
+	defer lockFile.Close()
+	if err := lock(lockFile); err != nil {
+		return err
+	}
+	defer unlock(lockFile)
+	if err := l.rollLocked(int64(len(line))); err != nil {
+		return err
+	}
 	f, err := l.openLocked()
 	if err != nil {
-		return
+		return err
 	}
-	defer f.Close()
-	_, _ = f.Write(line)
+	_, err = f.Write(line)
+	if err == nil {
+		err = f.Sync()
+	}
+	return errors.Join(err, f.Close())
 }
 
 // openLocked refuses anything that is not a regular file, so a symbolic link
@@ -179,12 +240,25 @@ func (l *Log) openLocked() (*os.File, error) {
 	return f, nil
 }
 
-func (l *Log) rollLocked(incoming int64) {
+func (l *Log) rollLocked(incoming int64) error {
 	st, err := os.Lstat(l.path)
-	if err != nil || !st.Mode().IsRegular() || st.Size()+incoming <= l.maxBytes {
-		return
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
 	}
-	_ = os.Rename(l.path, l.path+".1")
+	if err != nil {
+		return err
+	}
+	if !st.Mode().IsRegular() {
+		return errors.New("decision record is not a regular file")
+	}
+	if st.Size()+incoming <= l.maxBytes {
+		return nil
+	}
+	// Remove the old generation first for Windows, where rename cannot replace.
+	if err := os.Remove(l.path + ".1"); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return os.Rename(l.path, l.path+".1")
 }
 
 // Entries reads the record back, oldest first, across the rollover. A line
@@ -230,13 +304,18 @@ func splitLines(b []byte) [][]byte {
 // Summary is one destination and rule, with every attempt the record folded
 // into separate entries added back up.
 type Summary struct {
-	Allowed     bool      `json:"allowed"`
-	Network     string    `json:"network"`
-	Destination string    `json:"destination"`
-	Rule        string    `json:"rule"`
-	Attempts    int       `json:"attempts"`
-	First       time.Time `json:"first"`
-	Last        time.Time `json:"last"`
+	PolicyViolation bool      `json:"policy_violation,omitempty"`
+	Category        string    `json:"category"`
+	Stage           string    `json:"stage,omitempty"`
+	Outcome         string    `json:"outcome,omitempty"`
+	Mode            string    `json:"mode,omitempty"`
+	Allowed         bool      `json:"allowed"`
+	Network         string    `json:"network"`
+	Destination     string    `json:"destination"`
+	Rule            string    `json:"rule"`
+	Attempts        int       `json:"attempts"`
+	First           time.Time `json:"first"`
+	Last            time.Time `json:"last"`
 }
 
 // Fold turns the record into what a reader wants: one row per destination
@@ -247,10 +326,10 @@ type Summary struct {
 func Fold(entries []Entry) []Summary {
 	rows := map[string]*Summary{}
 	for _, entry := range entries {
-		key := entry.Network + "\x00" + entry.Destination + "\x00" + entry.Rule + "\x00" + strconv.FormatBool(entry.Allowed)
+		key := entryKey(entry)
 		row, ok := rows[key]
 		if !ok {
-			row = &Summary{Allowed: entry.Allowed, Network: entry.Network, Destination: entry.Destination, Rule: entry.Rule, First: entry.Time}
+			row = &Summary{Category: category(entry), PolicyViolation: entry.PolicyViolation, Stage: entry.Stage, Outcome: entry.Outcome, Mode: entry.Mode, Allowed: entry.Allowed, Network: entry.Network, Destination: entry.Destination, Rule: entry.Rule, First: entry.Time}
 			rows[key] = row
 		}
 		row.Attempts += entry.Attempts
@@ -283,4 +362,33 @@ func Attempts(folded []Summary) int {
 		total += row.Attempts
 	}
 	return total
+}
+
+// category keeps transport failures out of policy refusals. Unknown future
+// formats remain visible without being presented as successful activity.
+func category(e Entry) string {
+	if e.Stage == "" {
+		if e.Allowed {
+			return "allowed"
+		}
+		return "refused"
+	}
+	switch e.Stage + "/" + e.Outcome {
+	case "admission/allowed":
+		return "allowed"
+	case "admission/blocked":
+		return "refused"
+	case "admission/would_block":
+		return "monitored"
+	case "connect/connected":
+		return "connected"
+	case "connect/failed":
+		return "connection_failed"
+	case "dns_result/resolved":
+		return "resolved"
+	case "dns_result/failed":
+		return "dns_failed"
+	default:
+		return "other"
+	}
 }
