@@ -254,8 +254,8 @@ record destinations         # 另外记录放行去向（默认不记）
 
 被拒绝的去向**始终记录**：目的地、被哪条规则拦下、以及重试了多少次。
 这是门禁自己的证据——没有它，"门是关着的"只能靠断言。用
-`warden egress` 查看，`warden egress --json` 导出，工作台的隔离报告页
-也有一节。
+`warden egress` 查看，`warden egress --json` 导出，工作台侧栏的「门禁记录」
+是同一份。
 
 **放行的去向默认不记录。** 它是一份"环境去过哪里"的清单，该不该留由你
 决定。在 `network` 文件里加一行 `record destinations` 即可开始记录，同

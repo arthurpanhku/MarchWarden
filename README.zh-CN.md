@@ -70,12 +70,27 @@ agent 通过一座 MCP 桥访问你的电脑：桥跑在宿主侧，只监听 lo
 **检查中**只有一个合成的诊断地址可达——足以验证链路是否通，不足以碰到任何真实主机。
 **放行**是短租约，只有报告仍然授权时才续期。配置一旦变更，授权立即撤销，在途连接当场断开。
 
+门禁判过的事放在你看得见的地方：工作台里有一页，命令行用 `warden egress`。同一个去向
+再出现只累加次数，不重复列出，所以一个反复重试的程序挤不掉其余记录。
+
+<p align="center">
+<img src="assets/warden-gate-record.png" alt="MarchWarden 工作台里的门禁记录：被拒绝的表格列出三个去向以及拦下它们的规则，放行的表格列出环境实际到达的去向。" width="760" />
+</p>
+
 ## 安装
 
 macOS 14+（Apple Silicon 与 Intel）· Windows 10 22H2 / 11 x64 · Debian 12 /
 Ubuntu 22.04 / 24.04 x86_64。暂不支持 Windows ARM64。
 
-在 macOS 上自己构建——一行命令，从零到一个能打开的应用：
+Debian 或 Ubuntu 的 x86_64 可以直接装发布的包。从
+[Releases](https://github.com/arthurpanhku/MarchWarden/releases) 取
+`Warden-<版本>-linux-amd64.deb` 和 `SHA256SUMS`，核对 `.deb` 的摘要后执行：
+
+```bash
+sudo apt install ./Warden-<版本>-linux-amd64.deb
+```
+
+macOS 与 Windows 没有发布的安装包。在 macOS 上自己构建——一行命令，从零到一个能打开的应用：
 
 ```bash
 git clone https://github.com/arthurpanhku/MarchWarden.git && cd MarchWarden && bash scripts/build-app.sh --install
@@ -108,9 +123,10 @@ make && warden init && warden up
 ## 当前状态
 
 MarchWarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，定位从个人自用转向
-可审计、按策略管控的代理运行。第一个公开版本是
-[v0.2.8](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.2.8)——**只有源码，没有
-安装包**：签名的 macOS 与 Windows 安装包需要开发者证书，本项目目前还没有。
+可审计、按策略管控的代理运行。当前版本是
+[v0.3.0](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.3.0)，**第一个能直接
+安装的版本**——但只有 Linux。签名的 macOS 与 Windows 安装包需要开发者证书，本项目目前还
+没有，这两个平台仍需自己构建。
 
 已移除，因为它们的用途是让流量难以识别：
 
@@ -133,8 +149,8 @@ MarchWarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，�
 - 身份对接（OIDC/SAML）、经 MDM 下发的受管策略、多租户策略服务**都没有做**。
   一份运维可以集中持有、且本机改不了的策略，目前还不存在
 
-尚未验证：平台构建在 CI 中当前是失败的，所以没有产出过、也没有测试过任何二进制；
-启动虚拟机、以及对真实节点跑完整网络检查，在本分支上都还没有做过。
+尚未验证：Linux 安装包由 CI 构建并校验摘要，但没有人在干净的 Debian 或 Ubuntu 上装过
+它再运行一遍；启动虚拟机、以及对真实节点跑完整网络检查，在本分支上都还没有做过。
 
 [NEUTRALIZATION-PLAN.md](NEUTRALIZATION-PLAN.md) 记录了阶段顺序、每个阶段的实测数据，
 以及过程中被纠正的判断。

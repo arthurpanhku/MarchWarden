@@ -99,7 +99,7 @@ warden agent call account.unlock --input -
 
 ### 导入代理并确认出口
 
-先读 `proxy.status`。有 `blocked_reason` 的旧节点须迁移：导入真实中转与最终出口，显式调用 `proxy.route` 应用新链，并核对出口和检查结果。节点带有 `relay_required: true` 时，出口已导入，需通过 `proxy.route` 在该节点前指定中转。其他已保存的可用来源可以复用。首次导入支持含 `proxies` 或 `payload` 的 Clash/Mihomo 配置，以及受支持的 v2rayN 明文节点分享链接。MarchWarden 的节点地址必须指向具体代理服务器。迁移步骤见[把原客户端的代理链迁到 MarchWarden](network.md#把原客户端的代理链迁到-warden)。
+先读 `proxy.status`。有 `blocked_reason` 的旧节点须迁移：导入真实中转与最终出口，显式调用 `proxy.route` 应用新链，并核对出口和检查结果。节点带有 `relay_required: true` 时，出口已导入，需通过 `proxy.route` 在该节点前指定中转。其他已保存的可用来源可以复用。首次导入支持含 `proxies` 或 `payload` 的 Clash/Mihomo 配置，以及受支持的 v2rayN 明文节点分享链接。MarchWarden 的节点地址必须指向具体代理服务器。迁移步骤见[把原客户端的代理链迁到 MarchWarden](network.md#把原客户端的代理链迁到-marchwarden)。
 
 ```json
 {"name":"我的代理","url":"https://用户自己的订阅地址","interval_hours":0,"host_download":true}
@@ -126,7 +126,7 @@ process.stdout.write(JSON.stringify({
 warden agent call proxy.status
 ```
 
-节点内容使用网络指南中的[完整 SOCKS5 YAML 示例](network.md#把原客户端的代理链迁到-warden)或用户自己的兼容配置；不要将 YAML 文件直接作为 `--input` 的 JSON 输入。两种导入方式择一使用，避免重复创建来源。
+节点内容使用网络指南中的[完整 SOCKS5 YAML 示例](network.md#把原客户端的代理链迁到-marchwarden)或用户自己的兼容配置；不要将 YAML 文件直接作为 `--input` 的 JSON 输入。两种导入方式择一使用，避免重复创建来源。
 
 `proxy.import` 必须带 `name`（1–100 字节），以及 `content`（整份配置或分享链接文本）或 `url`（HTTPS 订阅链接）之一。它不按 `id` 导入：`GET /api/proxy/local-configs` 列出的本机配置只能在这台电脑的 MarchWarden 窗口中导入，Agent 需要自行读取用户指定的文件并放入 `content`。缺少字段、字段类型错误、未知字段或随附代理核心缺失时，请求直接返回 4xx 并说明字段或原因，不会创建作业；来源或节点 ID 是否存在、配置能否通过核心校验，仍以作业结果为准。
 
