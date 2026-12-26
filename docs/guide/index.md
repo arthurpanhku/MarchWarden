@@ -36,6 +36,7 @@ macOS、Windows 和 Linux 上统一运行同一个轻量化 Debian 13 环境，�
 | 安装应用、换盘、准备本机虚拟化 | [安装与首次启动](installation.md) |
 | 了解环境的要求、内容、空间占用和旧环境的处理 | [Debian 环境](guest-systems.md) |
 | 导入订阅、经中转连接出口、设置出口规则 | [网络与代理](network.md) |
+| 读门禁拒绝了哪些去向、让它也记下放行的去向 | [门禁留下的记录](network.md#门禁留下的记录) |
 | 打开项目、启动 Claude 终端、传文件与截图 | [项目、终端与文件](workbench.md) |
 | 在本机项目目录使用 `warden claude` 或按名称选择账号，传入 Claude Code 参数、管道或恢复会话 | [本机终端命令与示例](workbench.md#在本机终端使用-claude-code) |
 | 添加多个订阅、为会话指定账号 | [多账号](accounts.md) |

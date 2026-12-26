@@ -46,7 +46,7 @@ Windows 快捷键以 `Ctrl` 为主：`Ctrl+O` 打开项目、`Ctrl+T` 新建网�
 
 ## 更新与卸载
 
-v0.2.2 完整版可在 PowerShell 运行 `warden update --check` 检查新版，或运行 `warden update` 下载、校验并确认安装。已打开工作台时使用同一窗口的更新程序。遇到本机环境正在使用的提示，先保存任务并运行 `warden stop`，再重试。待新版工作台就绪，可用 `warden version` 核对。[命令行升级](guide/maintenance.md#从终端升级-warden)
+v0.2.2 完整版可在 PowerShell 运行 `warden update --check` 检查新版，或运行 `warden update` 下载、校验并确认安装。已打开工作台时使用同一窗口的更新程序。遇到本机环境正在使用的提示，先保存任务并运行 `warden stop`，再重试。待新版工作台就绪，可用 `warden version` 核对。[命令行升级](guide/maintenance.md#从终端升级-marchwarden)
 
 应用内更新从固定的公开 GitHub Releases 来源选择 Windows x64 安装器，并沿用预发行与正式版通道规则。检查与下载优先使用主机网络，遵循系统代理与主机代理环境变量；连接失败或等待响应超时后尝试 MarchWarden 所选代理。下载安装器后校验 SHA-256、版本、产品名称和 Windows 信任的 Authenticode 签名。新安装器与当前应用的发布者公钥相同，或证书主体的国家与组织均相同，才允许自动安装；后一个条件允许发布者续期证书时更换密钥。通过 MarchWarden 安装程序安装的未签名源码构建（安装目录包含官方 `Warden.install-id`）也会按内置的官方发布者身份校验官方签名安装包，并在用户确认后原地切换为官方签名发行版（设置 `WARDEN_DISABLE_OFFICIAL_UPGRADE=1` 可禁用）；直接从开发构建目录运行的未签名程序保持手动更新。
 

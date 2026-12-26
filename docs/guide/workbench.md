@@ -86,7 +86,7 @@ warden claude mcp --help                # 查看 Claude 的 MCP 子命令
 
 已经配置好的本机环境可以离线启动。`warden start` 确认虚拟机和客机服务就绪后返回，外网仍须通过工作台的联网检查。终端提示「外网尚未放行」时，可以使用本地文件和终端，联网原因可在工作台查看。首次配置或解锁尚待完成时，交互式命令会打开工作台等待，脚本会收到错误和提示。
 
-`warden stop` 操作整个本机环境，`warden claude stop <后台会话ID>` 停止指定的 Claude 后台会话。`warden claude update` 把更新指令交给环境内的 Claude Code。`warden --help` 和 `warden --version` 查看 MarchWarden 的命令和版本。`warden claude --help`、`warden claude --version` 查看 Claude Code 的帮助和版本。[从终端升级 MarchWarden](maintenance.md#从终端升级-warden)
+`warden stop` 操作整个本机环境，`warden claude stop <后台会话ID>` 停止指定的 Claude 后台会话。`warden claude update` 把更新指令交给环境内的 Claude Code。`warden --help` 和 `warden --version` 查看 MarchWarden 的命令和版本。`warden claude --help`、`warden claude --version` 查看 Claude Code 的帮助和版本。[从终端升级 MarchWarden](maintenance.md#从终端升级-marchwarden)
 
 **重建环境会清除虚拟磁盘中的文件与登录状态。** 确实需要用基础镜像重新创建本机虚拟机时，先备份所需文件，再在已完成配置并解锁的本机环境使用 `warden start --reset`。旧脚本里的 `warden up --reset` 会返回错误并提示改用该命令。兼容用法 `warden login --reset` 会重建虚拟机再登录 Claude，日常登录使用 `warden login`。
 
@@ -236,7 +236,7 @@ git diff | warden claude -p "检查改动"
 
 重新打开会话或切换账号时，MarchWarden 会核对工作树目录和 Git 登记。核对失败时会停止操作，避免误改主工作区。归档或删除会话会保留工作树文件和分支。
 
-Claude Code 标签使用 Agent 图标，带编号时表示该会话绑定的账号编号；普通终端继续使用终端图标。账号分配与跨账号接续由[账号设置](accounts.md#在同一会话中换账号)管理，图标本身不切换身份。
+Claude Code 标签使用 Agent 图标，带编号时表示该会话绑定的账号编号；普通终端继续使用终端图标。账号分配与跨账号接续由[账号设置](accounts.md#在原卡片上更换-claude-账号)管理，图标本身不切换身份。
 
 MarchWarden 的共享 Claude 会话会先显示“正在准备 Claude 会话…”，在后台确认自身通道的启动提示，再显示会话画面。需要查看登录或排错信息时，点击“显示启动过程”；准备超过 8 秒会自动显示终端，避免卡住的提示被隐藏。普通终端仍直接显示输出。
 

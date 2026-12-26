@@ -54,7 +54,7 @@ keywords: 错误 失败 白屏 断网 137 OOM 代理 账号 配对 SSH 损坏 �
 | --- | --- |
 | 出口不符合静态 IP、城市或国家规则 | 切换最终出口会恢复该节点的绑定，首次使用时检测并绑定。同一节点出口变化时，确认后明确修改规则，重检保留原绑定。详见[出口规则](network.md#时区语言与出口规则)。 |
 | 出口超出已保存的允许范围 | 换用范围内的出口，或调整允许范围；静态 IP 和不限地区均不能豁免出口确认。怀疑归属错误时保留检查报告。 |
-| 旧配置显示“代理链需要迁移” | 导入原客户端里的具体节点，在 MarchWarden 内按中转到最终出口的顺序应用并重新检测。见[把原客户端的代理链迁到 MarchWarden](network.md#把原客户端的代理链迁到-warden)。 |
+| 旧配置显示“代理链需要迁移” | 导入原客户端里的具体节点，在 MarchWarden 内按中转到最终出口的顺序应用并重新检测。见[把原客户端的代理链迁到 MarchWarden](network.md#把原客户端的代理链迁到-marchwarden)。 |
 | 代理核心未就绪 | 进入代理诊断检查状态，重新应用节点或重启 MarchWarden 核心。 |
 | TLS / gRPC 节点持续握手超时（核心日志报 `connect error: context deadline exceeded`） | Go 1.26 构建的内置核心默认发送较大的后量子 TLS ClientHello。未设置 `client-fingerprint` 的 VMess/VLESS/Trojan 等节点可尝试在节点 YAML 中添加 `client-fingerprint: safari` 或 `firefox` 后重新导入并应用；详见[TLS 节点无 client-fingerprint 时握手超时](network.md#tls-节点无-client-fingerprint-时握手超时)。 |
 | 出口检查报 TLS 握手中断（EOF），节点测速正常 | 出口检测只接受公网 IPv4，节点出口只能访问 IPv6 地址时也可能这样中断。先向代理服务商确认节点提供 IPv4 出口，或更换节点；详见[节点出口只能访问 IPv6 地址](network.md#节点出口只能访问-ipv6-地址)。 |

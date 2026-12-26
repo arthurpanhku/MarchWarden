@@ -95,7 +95,17 @@ noisy one cannot push the rest of the record out.
 macOS 14+ (Apple Silicon and Intel) · Windows 10 22H2 / 11 x64 · Debian 12 /
 Ubuntu 22.04 / 24.04 x86_64. Windows ARM64 is not supported.
 
-Build it yourself on macOS — one line, from nothing to an app you can open:
+On Debian or Ubuntu x86_64, install the published package. Take
+`Warden-<version>-linux-amd64.deb` and `SHA256SUMS` from
+[Releases](https://github.com/arthurpanhku/MarchWarden/releases), check the digest of the
+`.deb` against that file, then:
+
+```bash
+sudo apt install ./Warden-<version>-linux-amd64.deb
+```
+
+macOS and Windows have no published package. Build it yourself on macOS — one line, from
+nothing to an app you can open:
 
 ```bash
 git clone https://github.com/arthurpanhku/MarchWarden.git && cd MarchWarden && bash scripts/build-app.sh --install
@@ -132,10 +142,10 @@ Run `warden` with no arguments for the command overview.
 ## Status
 
 MarchWarden is a fork of [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), repositioned
-from personal use toward auditable, policy-controlled agent operation. The first public
-version is [v0.2.8](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.2.8) — **source
-only, with no installer**: signed macOS and Windows packages need developer certificates
-this project does not have yet.
+from personal use toward auditable, policy-controlled agent operation. The current version
+is [v0.3.0](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.3.0), **the first one
+that installs** — on Linux only. Signed macOS and Windows packages need developer certificates
+this project does not have yet, so on those two you build it yourself.
 
 Removed, because their purpose was to make traffic hard to identify:
 
@@ -165,9 +175,9 @@ Not done:
   **not built**. A policy an operator can centrally own — and that the machine cannot edit
   — does not exist yet
 
-Not verified: the platform build jobs are currently failing in CI, so no binary has been
-produced or tested; starting the virtual machine and running the full network check
-against a real node have not been exercised on this fork.
+Not verified: CI builds the Linux package and checks its digest, but nobody has installed
+it on a clean Debian or Ubuntu machine and run it; starting the virtual machine and running
+the full network check against a real node have not been exercised on this fork.
 
 [NEUTRALIZATION-PLAN.md](NEUTRALIZATION-PLAN.md) carries the sequence, what each phase
 measured, and the judgements that were corrected along the way.

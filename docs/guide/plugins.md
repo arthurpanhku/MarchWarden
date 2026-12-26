@@ -41,7 +41,7 @@ MarchWarden 的核心路线是把有风险的运行外壳（Claude Code、Claude
 - **上游开源依赖**：基于开源项目的插件会在详情页「上游项目」展示项目名、版本、许可证和地址。部分插件首次启动时通过 `npx` 或 `uvx` 拉取上游固定版本，需先在本机安装 Node.js 或 [uv](https://docs.astral.sh/uv/)；主机插件启动时会使用与终端相同的 `PATH`。
 - **手动安装与调试**：可将插件目录直接放入配置目录的 `plugins/` 下（默认 `~/.warden/plugins/<插件名>/`），再在插件页点击 **重新加载**。环境内插件的文件会在启动与重新加载时同步到环境内的 `~/.local/share/plugins/<插件名>/`。
 - **设置与密钥**：插件可以声明需要填写的设置（如服务地址、访问令牌），在详情页的 **设置** 标签中填写。必填项为空时插件显示「需要配置」且不启动，保存后自动启动。密钥用你的 MarchWarden 账户加密保存，保存后不再显示；MarchWarden 锁定时，用到密钥的插件会停止，解锁后自动恢复。详见[插件文档](../plugins.md#设置与密钥)。
-- **默认预装与卸载**：MarchWarden 首次初始化时会自动部署官方精选的默认预装插件（`warden-plugin` 插件工坊与 `use-warden` 控制 MarchWarden），记录在配置目录的 `default-plugins.json` 中。默认预装插件可像普通插件一样随时停用或卸载；卸载后更新 MarchWarden 不会强制装回，需要时可在 **插件设置 → 已卸载的默认插件** 中一键恢复。
+- **默认预装与卸载**：MarchWarden 首次初始化时会自动部署官方精选的默认预装插件（`warden-plugin` 插件工坊、`use-warden` 控制 MarchWarden，以及 `codex-app` 与 `antigravity-app` 两个桌面应用），记录在配置目录的 `default-plugins.json` 中。默认预装插件可像普通插件一样随时停用或卸载；卸载后更新 MarchWarden 不会强制装回，需要时可在 **插件设置 → 已卸载的默认插件** 中一键恢复。
 - **停用与卸载**：每个插件（包括内置的命令插件）都可以单独停用，停用后停止运行且不向 Claude 暴露工具，文件留在原处。卸载或更新插件时，旧目录会移到配置目录的 `plugins-removed/` 下保留，不会直接删除。
 - **在 Claude Code 与 Desktop 中显式调用**：已启用的插件统一通过名为 `computer` 的 MCP 服务提供给 Claude Code、默认 Claude Desktop 以及多账号编号 Desktop。每个提供模型工具的插件（以及插件自身声明的 MCP Prompts）都会暴露为斜杠指令：在 Claude Code 中输入 `/mcp__computer__<插件或指令名>`（例如 `/mcp__computer__commands`），或在 Claude Desktop 输入框的 `/` / `+` 菜单中选用 `computer` 下的对应指令，即可显式指定调用该插件的工具。
 
@@ -88,9 +88,9 @@ MarchWarden 的核心路线是把有风险的运行外壳（Claude Code、Claude
 
 ## 在环境中运行其他桌面应用
 
-除了 Claude Desktop，MarchWarden 也能通过插件在环境里运行其他厂商的官方桌面应用，例如 `codex-app`（OpenAI 的 Codex，即 Linux 版 ChatGPT 应用）和 `antigravity-app`（Google 的 Antigravity）。它们和 Claude Desktop 一样在自己的画面中运行，可以复制粘贴、选择项目、上传附件，登录在 MarchWarden 浏览器完成后回到应用。这类插件不做多账号管理，每个应用一份登录。
+除了 Claude Desktop，MarchWarden 也能通过插件在环境里运行其他厂商的官方桌面应用，例如 `codex-app`（OpenAI 的 Codex，即 Linux 版 ChatGPT 应用）和 `antigravity-app`（Google 的 Antigravity）。它们和 Claude Desktop 一样在自己的画面中运行，可以复制粘贴、选择项目、上传附件，登录在 MarchWarden 浏览器完成后回到应用。插件本身不做多账号管理，每个应用一份当前登录；要在同一个环境里存多份 Codex 或 Gemini 的登录并随时换用，见[多账号](accounts.md#保存-codex-和-gemini-的登录)。
 
-- **安装与打开**：从插件市场安装插件后，侧栏会出现应用入口。首次打开时点“下载并安装”，MarchWarden 从厂商的官方渠道下载，再点“打开应用”。
+- **安装与打开**：`codex-app` 与 `antigravity-app` 随应用捆绑，首次初始化时自动装上，其他桌面应用插件从插件市场安装。应用入口出现在侧栏的 Claude Desktop 一侧，不在「插件」组里——桌面应用从哪来是交付方式，不是它是什么。首次打开时点“下载并安装”，MarchWarden 从厂商的官方渠道下载，再点“打开应用”。
 - **默认使用最新版本**：插件只写明官方下载渠道，不锁定版本。点应用顶部的“更新应用”，MarchWarden 会关闭应用、安装当时的官方最新版本并重新打开。厂商改变下载渠道后，维护者可能同时更新 MarchWarden 和插件。安装对应版本的 MarchWarden 和插件后，再点“更新应用”。
 - **数据保留**：应用的登录、设置和项目保存在环境里。更新、卸载应用或升级插件只处理应用文件，重新安装后继续使用原来的登录。
 - **资源**：每个应用都会占用一份内存。环境内存不足时，应用可能被系统关闭；同时运行多个应用前，先在设置中检查计算资源。

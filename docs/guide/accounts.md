@@ -1,9 +1,9 @@
 ---
 title: 多账号
-description: 在工作台管理 Claude 账号，并为 Desktop 和 Code 终端指定账号。
+description: 在工作台管理 Claude 账号，为 Desktop 和 Code 终端指定账号，并保存 Codex 与 Gemini 的多份登录。
 group: 日常工作
 order: 4
-keywords: 多账号 登录 切换 技能 插件 钩子 MCP 记忆 Token 热力图 曲线 本地统计
+keywords: 多账号 登录 切换 技能 插件 钩子 MCP 记忆 Token 热力图 曲线 本地统计 Codex Gemini 其他 Agent 的登录
 ---
 ## 添加和识别 Claude 账号
 
