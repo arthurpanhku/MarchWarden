@@ -27,7 +27,30 @@
 | 出口符合网络策略 (`network_posture`) | passed | passed |
 | 第三方 IP 信誉 (`third_party_reputation`) | unknown | unknown |
 
-阻断模式在安装完成后停机，配置 `mode block` 与 `domain example.com` 后重新启动。上述结果验证产品的联网检查和门禁状态，未单独测试普通 Agent 访问白名单内外域名的结果。两次验收结束后均已停止 VM 和控制服务。
+阻断模式在安装完成后停机，配置 `mode block` 与 `domain example.com` 后重新启动。上述结果验证产品的联网检查和门禁状态。两次验收结束后均已停止 VM 和控制服务。
+
+## 普通 Agent 的白名单实测
+
+2026-12-27，在同一台 Mac 上另建独立 Debian 13 环境，使用上述 CLI、空项目和工作台普通终端。两轮均配置 `record destinations` 和 `domain example.com`，仅将 `mode monitor` 改为 `mode block`，停机后重新启动。请求前后均核对门禁放行且授权有效。
+
+Claude Code 2.1.358 以 UID 1000 运行。客机内的回环服务模拟模型响应，固定下发同一条 Bash 工具指令。Claude Code 实际执行 curl，使用默认 DNS 和证书验证，不跟随重定向。下表按工具返回值和宿主 DNS 准入日志对照。
+
+| 目标 | 监控模式 | 阻断模式 |
+| --- | --- | --- |
+| 白名单内 `https://example.com/` | HTTP 200，`allowed` | HTTP 200，`allowed` |
+| 白名单外 `https://example.org/` | HTTP 200，`would_block` | DNS 拒绝，curl 退出码 6，`blocked` |
+
+复核时在两个模式下分别让 Agent 执行以下命令，并在对应 profile 的 `state/egress/refusals.jsonl` 中按时间、模式、完整域名和 `stage=admission` 核对。阻断轮的拒绝原因为 `not an allowed domain`。仅凭 curl 失败无法判定策略生效。
+
+```sh
+id -u
+for h in example.com example.org; do
+  curl -q -sS --max-time 12 -o /dev/null -w "$h http=%{http_code} " "https://$h/"
+  echo "rc=$?"
+done
+```
+
+该对照覆盖普通 Agent 工具的实际直连请求，未验证在线模型登录、代理出口或直接访问 IP。下方自动验收脚本只运行产品联网检查，Agent 对照需单独执行。
 
 ## 运行通用实机 VM 测试
 
