@@ -40,6 +40,21 @@ import (
 // this executable for, as limactl would, and reports whether they were. Such
 // a command never returns: it exits.
 func Run(args []string) bool {
+	// Keep process exit outside the worker so its deferred record flushes and
+	// diagnostic cleanup run before os.Exit.
+	handled, err := runHostagent(args, newHostagentCommand)
+	if !handled {
+		return false
+	}
+	osutil.HandleExitError(err)
+	if err != nil {
+		os.Exit(1)
+	}
+	os.Exit(0)
+	return true
+}
+
+func runHostagent(args []string, command func() *cobra.Command) (handled bool, runErr error) {
 	var stopGateControl func()
 	var stopJobWatch func()
 	i := 0
@@ -47,8 +62,19 @@ func Run(args []string) bool {
 		i++
 	}
 	if i == len(args) || args[i] != "hostagent" {
-		return false
+		return false, nil
 	}
+	cleanup := func() {
+		if stopGateControl != nil {
+			stopGateControl()
+			stopGateControl = nil
+		}
+		if stopJobWatch != nil {
+			stopJobWatch()
+			stopJobWatch = nil
+		}
+	}
+	defer cleanup()
 	var diagnosticStream *diagnostics.Stream
 	if path := os.Getenv(warden.ConfigEnv); path != "" {
 		hostagent.ManageResources = func(ctx context.Context, dir string, cfg *limatype.LimaYAML, balloon driver.MemoryBalloon, read func(context.Context, string) ([]byte, error)) func() {
@@ -64,6 +90,11 @@ func Run(args []string) bool {
 		logrus.SetOutput(diagnosticStream)
 		defer diagnosticStream.Close()
 	}
+	defer func() {
+		if runErr != nil {
+			logrus.Error(runErr)
+		}
+	}()
 	if runtime.GOOS == "windows" {
 		windowsPath()
 	}
@@ -75,7 +106,7 @@ func Run(args []string) bool {
 	// rather than leave it open.
 	st, err := state.Default()
 	if err != nil {
-		logrus.Fatal(err)
+		return true, err
 	}
 	loadPolicy := netguard.Load
 	if os.Getenv(warden.ConfigEnv) != "" {
@@ -83,7 +114,7 @@ func Run(args []string) bool {
 	}
 	policy, err := loadPolicy(string(st))
 	if err != nil {
-		logrus.Fatal(err)
+		return true, err
 	}
 	// What the gate turned away, kept where the operator can read it. This
 	// is not the diagnostic bundle: that one redacts addresses because it is
@@ -116,14 +147,14 @@ func Run(args []string) bool {
 	if path := os.Getenv(warden.ConfigEnv); path != "" {
 		stopJobWatch, err = warden.WatchJobStop(filepath.Dir(path), os.Getenv(warden.JobEnv), notifyHostagentStop)
 		if err != nil {
-			logrus.Fatal(err)
+			return true, err
 		}
 		cfg, err := warden.Load(path)
 		if err != nil {
-			logrus.Fatal(err)
+			return true, err
 		}
 		if err = cfg.RequireManagedProxy(filepath.Dir(path)); err != nil {
-			logrus.Fatal(err)
+			return true, err
 		}
 		confine := func(gate types.Outbound) types.Outbound { return egresscontrol.Outbound(policy, gate) }
 		name := args[len(args)-1]
@@ -132,7 +163,7 @@ func Run(args []string) bool {
 			// mounted. Project VMs always start with the external gate closed.
 			bootstrap, err := netguard.Load(string(st))
 			if err != nil {
-				logrus.Fatal(err)
+				return true, err
 			}
 			// Only missing mode uses legacy bootstrap internet access. An explicit
 			// operator mode/rule set still applies during template provisioning.
@@ -142,7 +173,7 @@ func Run(args []string) bool {
 			}
 			egress, err := warden.NewEgress(cfg)
 			if err != nil {
-				logrus.Fatal(err)
+				return true, err
 			}
 			usernet.Outbound, usernet.GuestDial = egresscontrol.Outbound(bootstrap, egress.Allows), egresscontrol.Dial(bootstrap, egress.Allows, egress.DialContext, record)
 			exchange := egresscontrol.DNS(bootstrap, egress.ExchangeDNS, record)
@@ -150,24 +181,24 @@ func Run(args []string) bool {
 		} else {
 			gate, err := warden.NewEgressGate(cfg)
 			if err != nil {
-				logrus.Fatal(err)
+				return true, err
 			}
 			if stopGateControl, err = warden.StartGateControl(path, filepath.Join(string(st), "lima", name), gate); err != nil {
-				logrus.Fatal(err)
+				return true, err
 			}
 			usernet.Outbound, usernet.GuestDial = confine(gate.Allows), egresscontrol.Dial(policy, gate.Allows, gate.DialContext, record)
 			exchange := egresscontrol.DNS(policy, gate.ExchangeDNS, record, gate.AllowsDNS)
 			usernet.DNSExchange, dns.Exchange = exchange, exchange
 		}
 		if err := cfg.RecordRunning(string(st), args[len(args)-1]); err != nil {
-			logrus.Fatal(err)
+			return true, err
 		}
 	}
 	// The user is asked before the VM changes a file their machine runs on
 	// its own (guard): the shares' SFTP server runs here.
 	_, guardRecord, err := installFileGuard(string(st), args[len(args)-1], policy.Mode)
 	if err != nil {
-		logrus.Fatal(err)
+		return true, err
 	}
 	defer func() {
 		if err := guardRecord.Flush(); err != nil {
@@ -186,7 +217,7 @@ func Run(args []string) bool {
 		},
 	}
 	root.PersistentFlags().Bool("debug", false, "debug mode")
-	root.AddCommand(newHostagentCommand())
+	root.AddCommand(command())
 	root.SetArgs(args)
 	root.SetOut(hostagentEventOutput(os.Stdout, args[len(args)-1]))
 	if diagnosticStream != nil {
@@ -194,19 +225,9 @@ func Run(args []string) bool {
 	}
 
 	err = root.Execute()
-	if stopJobWatch != nil {
-		stopJobWatch()
-	}
-	if stopGateControl != nil {
-		stopGateControl()
-	}
+	cleanup()
 	server.Disconnect()
-	osutil.HandleExitError(err)
-	if err != nil {
-		logrus.Fatal(err)
-	}
-	os.Exit(0)
-	return true
+	return true, err
 }
 
 // Managed hostagents log to the profile store. Forward the allocation failure

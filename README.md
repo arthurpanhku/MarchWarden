@@ -182,9 +182,9 @@ Not done:
   **not built**. A policy an operator can centrally own — and that the machine cannot edit
   — does not exist yet
 
-Not verified: CI builds the Linux package and checks its digest, but nobody has installed
-it on a clean Debian or Ubuntu machine and run it; starting the virtual machine and running
-the full network check against a real node have not been exercised on this fork.
+Verified on [commit 895b4bb's CI](https://github.com/arthurpanhku/MarchWarden/actions/runs/51931206735): Linux package installation, reinstall and removal; package compatibility on Debian 12 and Ubuntu 24.04; and a real Debian VM boot with shares and basic network-policy checks. This VM test uses the generic runtime path. Manual clean-machine acceptance, macOS VM startup and MarchWarden's complete 11-check network assessment against a real exit still need separate evidence.
+
+For a reproducible local protocol demonstration, run `make security-demo`; `make security-demo-live` also waits for the real authorization lease to expire in both modes. These use synthetic evidence and an echo-only loopback proxy, not a real Agent or VM. See [the demo guide](docs/security-demo.md) (Chinese).
 
 [NEUTRALIZATION-PLAN.md](NEUTRALIZATION-PLAN.md) carries the sequence, what each phase
 measured, and the judgements that were corrected along the way.

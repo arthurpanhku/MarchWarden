@@ -7,6 +7,7 @@
 #   make warden-core    the bundled proxy core that 'make warden' leaves out
 #   make limactl      Lima's own limactl from third_party/, for debugging
 #   make test         the Go tests
+#   make security-demo  run isolated protocol-level security scenarios
 #   make test-vm      boot a real VM and check it from the host
 #   make check-windows      the Windows build and tests compile and vet, from any OS
 #   make test-third-party   the tests of the modules in third_party/, patched
@@ -170,3 +171,12 @@ tailnet-assets:
 	bash scripts/build-tailnet.sh linux arm64 "$(CURDIR)/_output/tailnet/warden-tailnet-linux-arm64"
 	gzip -n -c _output/tailnet/warden-tailnet-linux-amd64 > internal/tailnetassets/assets/warden-tailnet-linux-amd64.gz
 	gzip -n -c _output/tailnet/warden-tailnet-linux-arm64 > internal/tailnetassets/assets/warden-tailnet-linux-arm64.gz
+
+# No VM, Agent account, external network or user profile is required.
+.PHONY: security-demo
+security-demo:
+	$(GO) run ./cmd/warden-security-demo --output _output/security-demo
+
+.PHONY: security-demo-live
+security-demo-live:
+	$(GO) run ./cmd/warden-security-demo --output _output/security-demo --live-expiry

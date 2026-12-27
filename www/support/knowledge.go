@@ -105,7 +105,7 @@ func loadIndex(archive, rev string) (*index, error) {
 			url := fmt.Sprintf("https://github.com/arthurpanhku/MarchWarden/blob/%s/%s#L%d-L%d", rev, p, a+1, b)
 			if strings.HasPrefix(p, "docs/guide/") {
 				slug := strings.TrimSuffix(path.Base(p), ".md")
-				url = "https://claude-cage.com/docs/"
+				url = origin + "/docs/"
 				if slug != "index" {
 					url += slug + "/"
 				}

@@ -63,7 +63,7 @@ func TestOnlyExplicitOwnerPolicyCanEnterFeishu(t *testing.T) {
 func TestProviderOutageQuotesOnlyRelevantProjectText(t *testing.T) {
 	refs := []source{
 		{Title: "项目维护者答复", Text: "可以为企业用户提供指导。"},
-		{Title: "打开项目", URL: "https://claude-cage.com/docs/workbench/", Text: "在项目选择窗口选中项目，点击编辑名称与文件夹，可以添加或解绑文件夹。"},
+		{Title: "打开项目", URL: "https://marchwarden.arthurpanhku.me/docs/workbench/", Text: "在项目选择窗口选中项目，点击编辑名称与文件夹，可以添加或解绑文件夹。"},
 	}
 	got := referenceOnly("项目选择窗口能否解绑文件夹？", refs)
 	if !strings.Contains(got, refs[1].Text) || !strings.Contains(got, "[2]") {
@@ -71,5 +71,42 @@ func TestProviderOutageQuotesOnlyRelevantProjectText(t *testing.T) {
 	}
 	if strings.Contains(referenceOnly("Magpie", refs), refs[1].Text) {
 		t.Fatal("unrelated manual excerpt")
+	}
+}
+
+func TestPublicGuideReferencesUseTheMarchWardenOrigin(t *testing.T) {
+	name := filepath.Join(t.TempDir(), "source.tar.gz")
+	f, err := os.Create(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gz := gzip.NewWriter(f)
+	archive := tar.NewWriter(gz)
+	body := strings.Repeat("共享文件按用户选择的目录提供，未授权目录保持不可访问。\n", 5)
+	if err := archive.WriteHeader(&tar.Header{Name: "source/docs/guide/workbench.md", Mode: 0644, Size: int64(len(body))}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := archive.Write([]byte(body)); err != nil {
+		t.Fatal(err)
+	}
+	for _, closer := range []interface{ Close() error }{archive, gz, f} {
+		if err := closer.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	index, err := loadIndex(name, "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if origin != "https://marchwarden.arthurpanhku.me" {
+		t.Fatalf("wrong public origin: %s", origin)
+	}
+	if len(index.sections) == 0 {
+		t.Fatal("missing guide fixture")
+	}
+	for _, section := range index.sections {
+		if section.URL != origin+"/docs/workbench/" {
+			t.Fatalf("stale public guide reference: %s", section.URL)
+		}
 	}
 }

@@ -81,6 +81,10 @@ Guard 已接入 VM hostagent、工作台动态项目共享和容器默认共享�
 
 这仍是有容量上限的本机运行记录：进程异常退出可能丢失尚在合并窗口中的计数；它没有任务级 Run ID、哈希链、签名或完整性封存。这些属于后续可验证审计阶段，不能据此宣称任务行为完整可验证。
 
+## 可复现演示
+
+`make security-demo` 生成两种模式的独立证据；`make security-demo-live` 另外等待真实 90 秒租约到期，约三分钟。它们只使用合成 profile、本地回环代理和 SFTP，不加载用户配置。范围和证据格式见[安全控制演示](security-demo.md)。
+
 ## 测试与验收边界
 
 回归测试覆盖默认拒绝、模式校验、监控偏差、门禁撤销、直连/代理共用控制、DNS 转发与地址授权、真实 SFTP 受保护写入、并行共享策略隔离、日志故障、阶段分组和 CLI/工作台展示。
@@ -100,3 +104,7 @@ Guard 已接入 VM hostagent、工作台动态项目共享和容器默认共享�
 | 编译后的 `warden egress` JSON/表格/help 冒烟 | 通过 | 临时隔离 profile、合成记录，没有启动 VM |
 | Linux amd64 CLI 交叉编译 | 通过 | 未在 Linux 运行该产物 |
 | Windows amd64 相关控制包及 SFTP 的交叉 `go vet` | 通过 | 未在 Windows 实机运行 |
+
+已核对提交 `895b4bb` 的 [三平台 CI](https://github.com/arthurpanhku/MarchWarden/actions/runs/51931206735)：macOS ARM64/Intel 检查、Linux 普通用户测试、Linux 包安装/重装/卸载、Debian 12/Ubuntu 24.04 包兼容性，以及 Linux 的真实 Debian VM 启动、共享和基本网络策略步骤均成功。VM 测试覆盖的是仓库通用运行路径，不能等同于 MarchWarden 的 11 项真实环境检查全部验收。
+
+在这次成功证据基础上，Linux VM 测试已改为 CI 必须通过的步骤；本轮新 CI 配置还加入真实租约安全演示和证据上传。新配置本身尚待推送后执行。

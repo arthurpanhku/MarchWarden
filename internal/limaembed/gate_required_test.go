@@ -77,7 +77,7 @@ func TestHostagentEndsWhenTheGateCannotBeInstalled(t *testing.T) {
 			}
 			refused := false
 			for _, event := range events {
-				refused = refused || strings.Contains(event.Message, "level=fatal")
+				refused = refused || strings.Contains(event.Message, "level=error")
 			}
 			if !refused {
 				t.Fatalf("no refusal was recorded: %+v", events)

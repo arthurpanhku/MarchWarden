@@ -99,6 +99,17 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: Exercise security controls and real lease expiry with synthetic data
+        timeout-minutes: 5
+        run: go run ./cmd/warden-security-demo --output _output/security-demo --live-expiry
+      - name: Preserve reproducible security demo evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-demo-linux
+          path: _output/security-demo/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Start, route through and stop the bundled proxy core
         run: |
           bash scripts/fetch-linux-proxy-core.sh
@@ -125,9 +136,7 @@ jobs:
           ls -l /dev/kvm
           test -w /dev/kvm
       - name: Boot a Debian VM and check its shares and network policy
-        # First run on a hosted runner: reported, not yet required. Remove
-        # continue-on-error once it has passed on main.
-        continue-on-error: true
+        # Required after the first successful main run (895b4bb).
         run: make test-vm
   macos:
     needs: workflow-checks

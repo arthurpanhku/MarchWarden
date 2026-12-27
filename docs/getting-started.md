@@ -1,6 +1,6 @@
 # 开始使用 MarchWarden
 
-这份指南从安装应用开始，带你完成代理配置、启动环境和第一次项目操作。MarchWarden 在电脑上运行一个轻量化、持久的 Debian 13 本地隔离环境，macOS、Windows 和 Linux 上都是同一个环境；终端、浏览器、编辑器、官方 Claude Desktop 与开放插件市场都从同一个工作台进入。需要让环境里的 Claude 安全、受控地使用本机能力或定制工作台页面时，可前往[插件与插件市场](guide/plugins.md)和[插件开发规范](plugins.md)。
+这份指南从安装应用开始，带你选择出口与监控/阻断模式、启动环境并完成第一次项目操作。MarchWarden 在电脑上运行一个轻量化、持久的 Debian 13 本地隔离环境，macOS、Windows 和 Linux 上都是同一个环境；终端、浏览器、编辑器、官方 Claude Desktop 与开放插件市场都从同一个工作台进入。需要让环境里的 Claude 安全、受控地使用本机能力或定制工作台页面时，可前往[插件与插件市场](guide/plugins.md)和[插件开发规范](plugins.md)。
 
 功能按当前开发构建说明；公开安装包包含的入口与验证范围，以对应发行说明为准。详细的日常操作集中在[使用手册](guide/index.md)，本页保留从安装到第一次工作的路径与常用参考。
 
@@ -8,12 +8,40 @@
 
 ## 第一次运行需要什么
 
-不需要代理节点。**新环境默认就是直连出口**：环境经本机网络出网，agent 能访问
-公网，但到你的机器和局域网的连接一律拒绝。装完直接就能用。
+不需要代理节点。**新环境默认使用直连出口**，但当前源码默认阻断未授权目的地：
+需要先配置白名单，或明确选择监控模式。监控模式记录公网目的地偏差后继续执行，
+两种模式都保留联网门禁与宿主/局域网隔离。详见[安全控制与模式配置](p0-security-controls.md)。
 
 需要固定出口地区，或要求流量必须经指定网关时，在首次运行向导的「网络代理」
 这一步（或装好后的「设置 → 网络与代理」）把**出口方式**改为「经代理节点」，
 再导入节点。
+
+## 当前源码的 Quick Start（尚未发行）
+
+Linux v0.3.0 已提供 `.deb`；当前 P0 模式控制与演示属于后续源码，已有安装包不会自动具备这些能力。macOS/Windows 暂无公开签名安装包，请按源码构建说明操作。
+
+在已有仓库内，可以先运行不使用用户 profile 的演示：
+
+```sh
+make security-demo
+```
+
+macOS 已安装 Go、Node.js、uv 和 Xcode 命令行工具时，可构建并安装：
+
+```sh
+bash scripts/build-app.sh --install
+```
+
+首次准备环境时，先选定安全模式。默认 profile 的策略文件是 `~/.warden/state/network`；新安装尚无此文件时，可在停止环境后创建：
+
+```text
+mode monitor
+record destinations
+```
+
+监控模式有意允许联网门禁放行后的公网目的地偏差。希望从第一步限制目的地时，使用 `mode block` 并填写任务所需的 `domain` / `allow` 规则；空白名单保持拒绝。已有策略应先查看和编辑，不要用示例覆盖。使用自定义 profile 时，请使用对应的 state 目录。
+
+打开工作台初始化环境，或使用 `warden start`。查看 `warden egress` 中的准入与偏差记录后，可按实际需要收紧白名单。修改模式或规则前保存任务，执行 `warden stop`，编辑后重新启动。Linux/Windows 的源码构建命令与前提见 [Linux](linux.md)、[Windows](windows.md)。
 
 ## 使用本机环境前的准备
 
@@ -31,11 +59,11 @@
 
 | 平台 | 安装方式 |
 |---|---|
-| macOS | 按芯片下载 `.dmg`：Apple Silicon 选 `macos-arm64`，Intel 选 `macos-amd64`。打开后将 MarchWarden 拖入 Applications（应用程序），再从“应用程序”启动。 |
-| Windows | 下载 x64 `.exe` 安装器，运行后从开始菜单打开 MarchWarden。可信签名包支持校验发布者身份；旧版或单独标明“未签名”的预览包仅用于手动安装测试，不能自动安装更新。详见 [Windows 指南](windows.md)。 |
+| macOS | 当前无公开签名安装包。按上方源码 Quick Start 构建；Apple Silicon 与 Intel 的要求分别见 README 和 [Intel 开发说明](intel-macos-development.md)。 |
+| Windows | 当前无公开签名安装包，按 [Windows 指南](windows.md)从源码构建。旧预览附件的支持范围以对应版本说明为准。 |
 | Linux | 下载 x86_64 `.deb`，使用 `sudo apt install ./Warden-<版本>-linux-amd64.deb` 安装。缺少 QEMU、GTK、WebKitGTK、OpenSSH 等主机依赖时，APT 会从系统配置的软件源补齐，再从应用菜单打开 MarchWarden。详见 [Linux 指南](linux.md)。 |
 
-无需先安装开发工具或 Clash。签名、公证和平台验证情况以该安装包的 Release 说明为准。如果系统拒绝打开，先按[安装问题](troubleshooting.md#下载或安装受阻)核对版本与来源。下述代理、环境和项目操作共用。
+使用 Linux 安装包无需先安装开发工具或 Clash；源码构建需要相应工具链。签名、公证和平台验证情况以对应 Release 说明为准。如果系统拒绝打开，先按[安装问题](troubleshooting.md#下载或安装受阻)核对版本与来源。下述代理、环境和项目操作共用。
 
 首次打开 MarchWarden，先注册用户名和至少 8 个字符的密码，再选择存储位置和网络代理。三平台完整桌面版默认勾选“记住我”，可取消勾选；已有密码账户也可在登录时勾选，或在“设置 → 账户 → 记住我”中开启。关闭后的选择会保留。
 
