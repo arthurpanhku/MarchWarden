@@ -152,7 +152,7 @@ MarchWarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，�
 - 身份对接（OIDC/SAML）、经 MDM 下发的受管策略、多租户策略服务**都没有做**。
   一份运维可以集中持有、且本机改不了的策略，目前还不存在
 
-已核对 [895b4bb 的三平台 CI](https://github.com/arthurpanhku/MarchWarden/actions/runs/51931206735)：Linux 安装、重装、卸载及包兼容性检查通过，真实 Debian VM 的启动、共享和基本网络策略步骤也成功。该 VM 测试属于通用运行路径，不等同于 MarchWarden 的 11 项联网检查全部验收；macOS VM 启动和人工实机验收仍需补齐。
+已核对 [895b4bb 的三平台 CI](https://github.com/arthurpanhku/MarchWarden/actions/runs/51931206735)：Linux 安装、重装、卸载及包兼容性检查通过，真实 Debian VM 的启动、共享和基本网络策略步骤也成功。该 CI VM 测试属于通用运行路径；此外，本机 macOS ARM64 已通过真实 VM 测试，监控、阻断两种模式下的直连出口均通过 11 项必需检查，见[实机验收范围](docs/p0-real-acceptance.md)。Intel Mac VM、指定代理出口及干净机器安装包验收仍需分别补齐。
 
 可运行 `make security-demo` 生成两种模式的合成安全演示证据；`make security-demo-live` 还会等待真实租约自然到期。详见[演示说明](docs/security-demo.md)，它们不使用真实 Agent、VM 或用户 profile。
 

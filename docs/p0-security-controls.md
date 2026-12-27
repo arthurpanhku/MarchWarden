@@ -108,3 +108,5 @@ Guard 已接入 VM hostagent、工作台动态项目共享和容器默认共享�
 已核对提交 `895b4bb` 的 [三平台 CI](https://github.com/arthurpanhku/MarchWarden/actions/runs/51931206735)：macOS ARM64/Intel 检查、Linux 普通用户测试、Linux 包安装/重装/卸载、Debian 12/Ubuntu 24.04 包兼容性，以及 Linux 的真实 Debian VM 启动、共享和基本网络策略步骤均成功。VM 测试覆盖的是仓库通用运行路径，不能等同于 MarchWarden 的 11 项真实环境检查全部验收。
 
 在这次成功证据基础上，Linux VM 测试已改为 CI 必须通过的步骤；本轮新 CI 配置还加入真实租约安全演示和证据上传。新配置本身尚待推送后执行。
+
+后续已在本机 macOS ARM64 实测真实 Debian VM，并在两个独立产品 profile 中分别以监控和阻断模式通过直连出口完成 11 项必需网络检查。环境、模式、runner 签名修复与复现命令见 [P0 实机验收](p0-real-acceptance.md)。该结果不扩展为 Intel Mac 或任意代理节点均已验证。

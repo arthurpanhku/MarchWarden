@@ -127,7 +127,7 @@ endif
 # takes many minutes.
 .PHONY: test-vm
 test-vm: assets
-	$(GO) test -tags e2e,$(TAGS) -timeout 45m -run '^TestLimaBoot$$' ./internal/vm/
+	GO="$(GO)" WARDEN_TEST_TAGS="$(TAGS)" bash scripts/test-real-vm.sh
 
 # The Windows build and its tests compile and vet, from any OS. The Windows
 # paths' logic is tested everywhere (paths.Windows); the tests themselves

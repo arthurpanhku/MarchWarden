@@ -12,6 +12,10 @@
 - **待开发**：未找到满足目标的完整实现；零散同名字段、依赖或业务日志不算完成。
 - **待验收**：已有相关实现或测试入口，仍缺指定环境的运行证据。
 
+## 实机验收进展
+
+本机 macOS ARM64 的真实 Debian VM 测试已通过；修复了测试 hostagent 缺少 virtualization entitlement 的运行入口。产品监控、阻断两种模式在实际直连出口均已通过全部 11 项必需检查，并验证捕获时的报告与有效门禁一致。详见 [P0 实机验收](p0-real-acceptance.md)。Intel Mac 实机、指定代理出口和其他宿主环境仍未据此验收。
+
 ## 后续 P0 收尾进展
 
 - 新增 `make security-demo` 与 `make security-demo-live`，覆盖阻断/监控和真实租约到期，使用合成证据与回环代理，见[演示说明](security-demo.md)。
