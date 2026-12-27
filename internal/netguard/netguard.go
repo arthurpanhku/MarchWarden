@@ -10,8 +10,10 @@ package netguard
 
 import (
 	"bufio"
+	"crypto/sha256"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/netip"
 	"os"
@@ -46,6 +48,9 @@ type Decision struct {
 // Policy decides destination admission. Its zero value preserves standalone
 // agent-vm semantics; managed MarchWarden policies default to Block.
 type Policy struct {
+	source  string
+	digest  [sha256.Size]byte
+	present bool
 	// Empty preserves the standalone agent-vm policy. MarchWarden uses Block.
 	Mode Mode
 	// Observed receives the final combined gate/policy decision. An error
@@ -106,7 +111,8 @@ func LoadManaged(stateDir string) (*Policy, error) { return loadPolicy(stateDir,
 
 func loadPolicy(stateDir string, mode Mode) (*Policy, error) {
 	p := &Policy{Mode: mode, Open: mode == "" && os.Getenv("AGENT_VM_UNSAFE_OPEN_NETWORK") == "1"}
-	f, err := os.Open(stateDir + "/" + FileName)
+	p.source = stateDir + "/" + FileName
+	f, err := os.Open(p.source)
 	if errors.Is(err, os.ErrNotExist) {
 		return p, nil
 	}
@@ -114,7 +120,8 @@ func loadPolicy(stateDir string, mode Mode) (*Policy, error) {
 		return nil, err
 	}
 	defer f.Close()
-	sc := bufio.NewScanner(f)
+	h := sha256.New()
+	sc := bufio.NewScanner(io.TeeReader(f, h))
 	modeSeen := false
 	for n := 1; sc.Scan(); n++ {
 		line, _, _ := strings.Cut(sc.Text(), "#")
@@ -161,7 +168,31 @@ func loadPolicy(stateDir string, mode Mode) (*Policy, error) {
 			return nil, fmt.Errorf("%s/%s, line %d: unknown %q (allow, deny, domain, deny-domain, record)", stateDir, FileName, n, fields[0])
 		}
 	}
+	p.present = true
+	copy(p.digest[:], h.Sum(nil))
 	return p, sc.Err()
+}
+
+// SourceCurrent compares with the exact bytes parsed at startup, including
+// the distinction between an absent file and an explicitly empty one.
+func (p *Policy) SourceCurrent() bool {
+	info, err := os.Stat(p.source)
+	if err != nil {
+		return !p.present && errors.Is(err, os.ErrNotExist)
+	}
+	if !p.present || !info.Mode().IsRegular() {
+		return false
+	}
+	f, err := os.Open(p.source)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err = io.Copy(h, f); err != nil {
+		return false
+	}
+	return p.digest == [sha256.Size]byte(h.Sum(nil))
 }
 
 // parseAddress reads 10.0.0.5, 10.0.0.5:8080, [::1]:8080, 192.168.1.0/24,

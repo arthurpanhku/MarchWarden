@@ -117,3 +117,47 @@ python3 scripts/real-network-acceptance.py \
 以下 11 项均需通过：`egress_policy`、`egress_transport`、`dns_transport`、`guest_settings`、`browser_settings`、`filesystem_boundary`、`management_boundary`、`fail_closed`、`udp_policy`、`ipv6_policy`、`network_posture`。
 
 故障关闭项由生产检查对专用诊断连接注入失败，验证实际客机终端、浏览器和 DNS 都失败且没有直连回退；它不会关闭宿主网络或停止用户的代理进程。报告不是签名审计，也不能证明任意 Agent 任务的全部行为。
+
+## 独立代理的公网传输与撤权测试
+
+2026-12-27 在 macOS ARM64 上启动独立 Mihomo v1.19.35，仅监听本机回环地址，末跳为 DIRECT。生产门禁通过 SOCKS5 使用该代理，代理日志可见发送到 DoH 服务和公网 HTTPS 站点的 TCP 连接。末跳与宿主共用公网出口。本测试没有向产品导入本机端口，也未验证托管节点、异地 IP 或代理内的 Agent 登录。
+
+[代理集成测试](../internal/securitydemo/proxy_e2e_test.go)使用独立进程内的生产门禁、DNS 与拨号策略。初次授权和重新授权使用合成报告，不读取或授予真实 VM 的权限。外部解析、TLS 证书验证、HTTP 响应与 90 秒计时均为实测。
+
+| 检查 | 监控 | 阻断 |
+| --- | --- | --- |
+| 白名单内 example.com | HTTP 200 | HTTP 200 |
+| 白名单外 example.org | HTTP 200 | 本地拒绝，未调用上游解析 |
+| 运行中变更代理配置版本 | 关闭已有隧道，拒绝新 DNS/TCP | 同左 |
+| 重新授权后 90 秒未续期 | 关闭已有隧道，拒绝新 DNS/TCP | 同左 |
+
+复测时先启动独立测试代理，将下列地址替换为其实际监听地址。测试会访问真实公网，默认使用 1.1.1.1 的 DoH 服务。未设置环境变量时用例跳过，验收须确认两个子测试均为 PASS。
+
+```sh
+WARDEN_TEST_PROXY_URL=socks5://127.0.0.1:39287 \
+  go test -race -tags e2e ./internal/securitydemo -run '^TestProxyHTTPS$' -count=1 -v
+```
+
+反向验证时停止本次独立代理，再用原地址重跑。两组均在 DoH 请求处报上游不可用，未取得直连响应。这是预期的故障结果，不计入正常联网通过数。
+
+## 运行中修改本地策略
+
+2026-12-27，使用上述 CLI 和单独的直连 Debian 13 VM，保持 `domain example.com` 不变。每轮均在普通终端以 UID 1000 启动新的 Claude Code 进程，用前述固定 Bash 指令访问两个域名。
+
+| 时点 | example.com | example.org | 宿主对 example.org 的记录 |
+| --- | --- | --- | --- |
+| 启动时为监控模式 | 200 | 200 | monitor / would_block |
+| 运行中原子替换 state/network 为阻断模式，等待 15 秒后启动探测 | 200 | 200 | monitor / would_block |
+| 停止并重新启动环境，完整联网检查通过后 | 200 | DNS 拒绝，curl 退出码 6 | block / blocked |
+
+**运行中收紧本地规则未及时生效。** 文件替换前后 Run ID、门禁代次和放行状态均未变化。新开终端仍沿用原规则。代理配置版本变更可以撤权，不能据此假设本地文件也会触发撤权。目前需要先停止环境，再修改文件并重新启动，复核实际准入记录。后续应让策略变化触发撤权和已有连接关闭，加载并验证新策略后才允许重新放行。
+
+## 真实 VM 停止续期后的故障关闭
+
+在上面的阻断模式环境中，完成 11 项真实联网检查后，先启动普通客机进程定时访问白名单内的 example.com，再暂停该隔离 profile 的控制进程 110 秒。VM 与 hostagent 继续运行，独立读取 Gate 状态，未改系统时间或伪造授权。每轮分别使用正常解析和预先解析的地址（curl --resolve，保留 TLS 主机名验证）。
+
+- 到期前两条路径各 4 次 HTTP 200。租约截止时间保持不变。
+- 到期后的首次请求约在截止时间后 1.65 秒，两条路径各 4 次全部失败（curl 退出码 7，无 HTTP 响应）。宿主记录 DNS 和 TCP 拒绝，同一 Run ID 下门禁代次由 8 变为 9，状态 closed，原因为“检查或监测授权已到期”。采样不能精确测量关断延迟。
+- 恢复控制进程后再次执行 network.check，确认授权有效。Claude Code 复测 example.com 返回 200，example.org 被 DNS 拒绝。
+
+本轮 VM 验证覆盖新请求。已建隧道撤销由上面的独立代理集成测试验证。控制进程暂停只适用于独立验收环境，日常环境不要用此方式切换策略。

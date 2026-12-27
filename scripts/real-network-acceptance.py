@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import secrets
 import signal
 import subprocess
@@ -34,7 +35,11 @@ def current_network_passed(status, now=None):
     checks = report.get("checks", [])
     critical = [c for c in checks if c.get("critical")]
     try:
-        until = datetime.datetime.fromisoformat(gate["until"].replace("Z", "+00:00"))
+        # Go RFC3339Nano drops trailing zeros. Python 3.9 only accepts
+        # three or six fractional digits. Truncate, never extend the lease.
+        stamp = re.sub(r"\.([0-9]{1,9})(?=Z$|[+-][0-9]{2}:[0-9]{2}$)",
+                       lambda m: "." + m[1][:6].ljust(6, "0"), gate["until"])
+        until = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
         deadline_valid = until.tzinfo is not None and until > now
     except (KeyError, ValueError, TypeError):
         deadline_valid = False

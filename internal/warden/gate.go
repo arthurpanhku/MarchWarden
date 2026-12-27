@@ -62,6 +62,7 @@ type GateStatus struct {
 // Checking permits only the bounded synthetic diagnostic service. Public TCP
 // and arbitrary DNS remain closed until the complete report is accepted.
 type EgressGate struct {
+	policyStale                       bool
 	config                            Config
 	mu                                sync.Mutex
 	raw, diagnostic, failedDiagnostic *Egress
@@ -258,12 +259,46 @@ func (g *EgressGate) closeObserved(runID, configuration string, epoch uint64, re
 	return true
 }
 
+var errPolicyStale = errors.New("网络策略已更改或无法读取，请确认规则并重启环境")
+
+// WatchPolicy permanently retires this gate on drift. Only a new runtime
+// can install fresh rules, including new DNS bindings and file guard mode.
+func (g *EgressGate) WatchPolicy(current func() bool) func() {
+	stop := make(chan struct{})
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		tick := time.NewTicker(250 * time.Millisecond)
+		defer tick.Stop()
+		for {
+			if !current() {
+				g.mu.Lock()
+				g.policyStale = true
+				connections := g.transitionLocked(GateClosed, false, errPolicyStale.Error())
+				g.mu.Unlock()
+				closeGateConnections(connections)
+				return
+			}
+			select {
+			case <-stop:
+				return
+			case <-tick.C:
+			}
+		}
+	}()
+	return func() { close(stop); <-done }
+}
+
 func (g *EgressGate) BeginCheck() error {
 	var id [16]byte
 	if _, err := rand.Read(id[:]); err != nil {
 		return err
 	}
 	g.mu.Lock()
+	if g.policyStale {
+		g.mu.Unlock()
+		return errPolicyStale
+	}
 	connections := g.transitionLocked(GateChecking, false, "关键检查进行中")
 	g.state.CheckID = hex.EncodeToString(id[:])
 	g.state.CheckStartedAt = time.Now()

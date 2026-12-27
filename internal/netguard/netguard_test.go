@@ -243,3 +243,36 @@ func TestHostAddressDiscoveryFollowsChangesAndFailsClosed(t *testing.T) {
 		t.Fatal("did not recover after address removal and successful discovery")
 	}
 }
+
+func TestManagedPolicySourceCurrent(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, FileName)
+	load := func() *Policy {
+		p, err := LoadManaged(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !p.SourceCurrent() {
+			t.Fatal("unchanged source rejected")
+		}
+		return p
+	}
+	missing := load()
+	for _, data := range []string{"", "mode monitor\n", "mode block\n", "mode bogus\n"} {
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if missing.SourceCurrent() {
+			t.Fatal("change undetected", data)
+		}
+		if data != "mode bogus\n" {
+			missing = load()
+		}
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if missing.SourceCurrent() {
+		t.Fatal("deletion undetected")
+	}
+}

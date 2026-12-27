@@ -30,6 +30,16 @@ class RealNetworkVerdictTest(unittest.TestCase):
     def test_current_complete_evidence_passes(self):
         self.assertTrue(self.passes(self.status))
 
+    def test_go_lease_timestamps_with_variable_fractional_precision(self):
+        gate = self.status["data"]["safety"]["gate"]
+        for stamp in ("08:00:00.04797+08:00", "00:00:00.1Z", "00:00:00.123456789Z"):
+            with self.subTest(stamp=stamp):
+                gate["until"] = "2026-12-27T" + stamp
+                self.assertTrue(self.passes(self.status))
+        for stamp in ("2026-12-27T00:00:00.000000999Z", None):
+            gate["until"] = stamp
+            self.assertFalse(self.passes(self.status))
+
     def test_unknown_advisory_is_reported_without_overriding_required_checks(self):
         self.status["data"]["safety"]["report"]["checks"].append(
             {"id": "third_party_reputation", "critical": False, "state": "unknown", "evidence": "not automatically queried"})

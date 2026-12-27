@@ -183,6 +183,8 @@ func runHostagent(args []string, command func() *cobra.Command) (handled bool, r
 			if err != nil {
 				return true, err
 			}
+			stopPolicyWatch := gate.WatchPolicy(policy.SourceCurrent)
+			defer stopPolicyWatch()
 			if stopGateControl, err = warden.StartGateControl(path, filepath.Join(string(st), "lima", name), gate); err != nil {
 				return true, err
 			}
