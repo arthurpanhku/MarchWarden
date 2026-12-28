@@ -71,6 +71,7 @@ warden serve         Run the private localhost control service in the foreground
 warden server-entry --json  Issue a private SSH remote connection entry
 warden container-configure --json  Configure a Linux container from JSON stdin
 warden init          Create a private profile; add and select nodes in MarchWarden settings
+warden egress mode block|monitor   Switch policy and recheck a running environment
 warden egress        Show admission decisions, monitor findings and transport results
                    --json exports records; --since 24h filters by time
 warden check         Verify proxy transport (no VM required)
@@ -259,6 +260,12 @@ func run() int {
 	}
 	if err := host.ConfigureWindowsRuntime(); err != nil {
 		return fail(err)
+	}
+	if args[0] == "egress" && len(args) > 1 && args[1] == "mode" {
+		if err := switchSecurityMode(path, args[2:]); err != nil {
+			return fail(err)
+		}
+		return 0
 	}
 	if args[0] == "install-cli" {
 		if len(args) != 1 {

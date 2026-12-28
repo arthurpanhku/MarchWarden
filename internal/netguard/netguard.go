@@ -17,6 +17,8 @@ import (
 	"net"
 	"net/netip"
 	"os"
+	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -48,9 +50,10 @@ type Decision struct {
 // Policy decides destination admission. Its zero value preserves standalone
 // agent-vm semantics; managed MarchWarden policies default to Block.
 type Policy struct {
-	source  string
-	digest  [sha256.Size]byte
-	present bool
+	liveMode Mode
+	source   string
+	digest   [sha256.Size]byte
+	present  bool
 	// Empty preserves the standalone agent-vm policy. MarchWarden uses Block.
 	Mode Mode
 	// Observed receives the final combined gate/policy decision. An error
@@ -171,6 +174,46 @@ func loadPolicy(stateDir string, mode Mode) (*Policy, error) {
 	p.present = true
 	copy(p.digest[:], h.Sum(nil))
 	return p, sc.Err()
+}
+
+// CurrentMode is the effective mode. Mode remains the immutable startup
+// value used to distinguish managed policies from legacy standalone ones.
+func (p *Policy) CurrentMode() Mode {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.liveMode != "" {
+		return p.liveMode
+	}
+	return p.Mode
+}
+
+// ModeReplacement admits only a change between two managed modes. Missing
+// files and other policy edits still require a fresh runtime.
+func (p *Policy) ModeReplacement() *Policy {
+	if p.Mode == "" {
+		return nil
+	}
+	info, err := os.Stat(p.source)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil
+	}
+	next, err := LoadManaged(filepath.Dir(p.source))
+	if err != nil || !next.present || next.Mode == p.Mode || next.RecordDestinations != p.RecordDestinations ||
+		!slices.Equal(next.Allow, p.Allow) || !slices.Equal(next.Deny, p.Deny) ||
+		!slices.Equal(next.Domains, p.Domains) || !slices.Equal(next.DenyDomains, p.DenyDomains) {
+		return nil
+	}
+	return next
+}
+
+// ApplyMode is called only after the old gate epoch has been revoked.
+func (p *Policy) ApplyMode(mode Mode) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.liveMode = mode
+	// The guest may retain DNS answers across a live switch. ModeReplacement
+	// guarantees unchanged rules, and Answered only caches strict matches.
+	// Keep their original deadlines without extending any address grant.
 }
 
 // SourceCurrent compares with the exact bytes parsed at startup, including
@@ -315,7 +358,7 @@ func (p *Policy) evaluate(network string, dst netip.AddrPort, interfaces func() 
 	// Monitoring relaxes destination policy, never host/private isolation,
 	// malformed destinations or unsupported transports. The lease gate is
 	// composed by the host and is never relaxed here.
-	if !d.Allowed && p.Mode == Monitor && dst.IsValid() && (network == "tcp" || network == "udp") &&
+	if !d.Allowed && p.CurrentMode() == Monitor && dst.IsValid() && (network == "tcp" || network == "udp") &&
 		!internal(dst.Addr()) && offHost(dst.Addr().Unmap(), interfaces) {
 		d.Allowed, d.WouldBlock = true, true
 	}
@@ -402,7 +445,7 @@ func (p *Policy) Name(name string) bool {
 
 func (p *Policy) NameDecision(name string) Decision {
 	d := p.strictName(name)
-	if !d.Allowed && p.Mode == Monitor {
+	if !d.Allowed && p.CurrentMode() == Monitor {
 		d.Allowed, d.WouldBlock = true, true
 	}
 	return d

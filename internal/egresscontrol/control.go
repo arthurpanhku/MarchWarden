@@ -46,7 +46,7 @@ func RecordDecision(log *egresslog.Log, policy *netguard.Policy, network, destin
 		return nil
 	}
 	return log.Record(egresslog.Entry{Network: network, Destination: destination, Rule: d.Rule,
-		Allowed: d.Allowed, PolicyViolation: d.WouldBlock, Stage: "admission", Outcome: outcome, Mode: string(policy.Mode)})
+		Allowed: d.Allowed, PolicyViolation: d.WouldBlock, Stage: "admission", Outcome: outcome, Mode: string(policy.CurrentMode())})
 }
 
 // Recheck immediately before dialing as well as at netstack admission. A
@@ -85,7 +85,7 @@ func Dial(policy *netguard.Policy, gate types.Outbound, dial types.DialContext, 
 		}
 		if log != nil && (err != nil || policy.RecordDestinations || d.WouldBlock) {
 			recordErr := log.Record(egresslog.Entry{Network: "tcp", Destination: address,
-				Rule: "transport", Allowed: err == nil, PolicyViolation: d.WouldBlock, Stage: "connect", Outcome: outcome, Mode: string(policy.Mode)})
+				Rule: "transport", Allowed: err == nil, PolicyViolation: d.WouldBlock, Stage: "connect", Outcome: outcome, Mode: string(policy.CurrentMode())})
 			if recordErr != nil {
 				if c != nil {
 					_ = c.Close()
@@ -142,7 +142,7 @@ func DNS(policy *netguard.Policy, exchange dnsExchange, log *egresslog.Log, perm
 				outcome = "failed"
 			}
 			if recordErr := log.Record(egresslog.Entry{Network: "dns", Destination: name, Rule: "DNS transport",
-				Allowed: succeeded, PolicyViolation: d.WouldBlock, Stage: "dns_result", Outcome: outcome, Mode: string(policy.Mode)}); recordErr != nil {
+				Allowed: succeeded, PolicyViolation: d.WouldBlock, Stage: "dns_result", Outcome: outcome, Mode: string(policy.CurrentMode())}); recordErr != nil {
 				return nil, errors.Join(err, recordErr)
 			}
 		}

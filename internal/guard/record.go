@@ -25,8 +25,15 @@ func LoadRecorded(dir, name string, mode netguard.Mode) (*Guard, *egresslog.Log,
 		if monitored {
 			outcome = "would_block"
 		}
+		effective := mode
+		if g.MonitorNow != nil {
+			effective = netguard.Block
+			if monitored {
+				effective = netguard.Monitor
+			}
+		}
 		err := record.Record(egresslog.Entry{Network: "file", Destination: filepath.Join(root, rel), Rule: rule,
-			Allowed: allowed, Stage: "write_admission", Outcome: outcome, Mode: string(mode)})
+			Allowed: allowed, Stage: "write_admission", Outcome: outcome, Mode: string(effective)})
 		if err != nil {
 			diagnostics.Log("error", "security-record", "file decision write failed; write refused")
 		}

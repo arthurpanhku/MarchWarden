@@ -328,7 +328,8 @@ func (r *Runtime) ServeNetwork(ctx context.Context, configPath string) error {
 	if err != nil {
 		return err
 	}
-	stopPolicyWatch := network.Gate.WatchPolicy(policy.SourceCurrent)
+	stopPolicyWatch := network.Gate.WatchPolicy(policy)
+	fileGuard.MonitorNow = func() bool { return network.Gate.Status().MonitorWrites() }
 	defer stopPolicyWatch()
 	defer network.Gate.Close("容器网络服务已停止")
 	args := []string{"exec", "-i", "--user", "0", inspection.State.ContainerID, guestHelper, "container-tap"}

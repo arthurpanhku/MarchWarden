@@ -276,3 +276,15 @@ func TestManagedPolicySourceCurrent(t *testing.T) {
 		t.Fatal("deletion undetected")
 	}
 }
+
+func TestModeSwitchPreservesOnlyStrictDNSGrants(t *testing.T) {
+	p := &Policy{Mode: Monitor, Domains: []string{"example.com"}}
+	p.Answered("example.com", []net.IP{net.ParseIP("1.1.1.1")})
+	p.Answered("example.org", []net.IP{net.ParseIP("9.9.9.9")})
+	dst := ap("1.1.1.1:443")
+	until := p.resolved[dst.Addr()]
+	p.ApplyMode(Block)
+	if !p.Evaluate("tcp", dst).Allowed || p.Evaluate("tcp", ap("9.9.9.9:443")).Allowed || p.resolved[dst.Addr()] != until {
+		t.Fatal("strict cached DNS grant lost, widened or extended")
+	}
+}

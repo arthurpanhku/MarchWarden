@@ -5,6 +5,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -105,5 +106,30 @@ func TestIndependentRecordedGuardsEnforceRealSFTPRequests(t *testing.T) {
 	}
 	if !sawBlock || !sawMonitor {
 		t.Fatalf("write decisions missing or crossed: %+v", events)
+	}
+}
+
+func TestExistingShareFollowsModeChanges(t *testing.T) {
+	t.Setenv("AGENT_VM_GUARDED_WRITES", "")
+	dir, root := t.TempDir(), t.TempDir()
+	g, log, err := LoadRecorded(dir, "live", netguard.Monitor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer log.Flush()
+	g.Ask = func(context.Context, string, string) (bool, bool) { return false, true }
+	var monitor atomic.Bool
+	g.MonitorNow = monitor.Load
+	c := guardedClient(t, root, g.Allow)
+	path := filepath.Join(root, ".envrc")
+	for _, enabled := range []bool{true, false, true} {
+		monitor.Store(enabled)
+		f, err := c.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC)
+		if f != nil {
+			_ = f.Close()
+		}
+		if (err == nil) != enabled {
+			t.Fatalf("monitor=%t, open error %v", enabled, err)
+		}
 	}
 }

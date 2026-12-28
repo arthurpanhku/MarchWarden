@@ -74,7 +74,7 @@ agent 通过一座 MCP 桥访问你的电脑：桥跑在宿主侧，只监听 lo
 
 记录区分准入、监控偏差、连接与 DNS 结果；准入允许不代表连接成功，连接建立也不代表
 业务数据已发送。既有 profile 升级后默认收紧为白名单阻断，需要配置任务依赖的目的地，
-或显式选择监控模式。详见[模式配置与升级说明](docs/p0-security-controls.md)。
+或显式选择监控模式。新版环境通过联网检查后，可在宿主机运行 `warden egress mode block` 或 `warden egress mode monitor`，切换会短暂断网并重新检查，无需重启 VM。详见[模式配置与升级说明](docs/p0-security-controls.md)。
 
 <p align="center">
 <img src="assets/warden-gate-record.png" alt="MarchWarden 工作台里的门禁记录：被拒绝的表格列出三个去向以及拦下它们的规则，放行表格是策略判定，不能证明连接成功。" width="760" />
@@ -126,9 +126,7 @@ make && warden init && warden up
 ## 当前状态
 
 MarchWarden 派生自 [Claude Cage](https://github.com/Lee-xeo/Claude-Cage)，定位从个人自用转向
-可审计、按策略管控的代理运行。当前版本是
-[v0.3.0](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.3.0)，**第一个能直接
-安装的版本**——但只有 Linux。签名的 macOS 与 Windows 安装包需要开发者证书，本项目目前还
+可审计、按策略管控的代理运行。[最新版本](https://github.com/arthurpanhku/MarchWarden/releases/latest)提供 Linux amd64 安装包。签名的 macOS 与 Windows 安装包需要开发者证书，本项目目前还
 没有，这两个平台仍需自己构建。
 
 已移除，因为它们的用途是让流量难以识别：

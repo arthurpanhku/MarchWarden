@@ -27,6 +27,24 @@ class RealNetworkVerdictTest(unittest.TestCase):
     def passes(self, status):
         return module.current_network_passed(status, self.now)
 
+    def test_live_switch_requires_same_run_new_grant_and_target_mode(self):
+        old = self.status["data"]["safety"]["gate"]
+        old.update(epoch=2, security_mode="monitor")
+        after = copy.deepcopy(self.status)
+        safety = after["data"]["safety"]
+        gate = safety["gate"]
+        gate.update(epoch=3, security_mode="block")
+        gate["report"]["id"] = safety["report"]["id"] = "new"
+        self.assertTrue(module.verify_transition(self.status, after, "block", self.now))
+        for key, value in [("run_id", "restart"), ("epoch", 2), ("security_mode", "monitor")]:
+            changed = copy.deepcopy(after)
+            changed["data"]["safety"]["gate"][key] = value
+            if key == "run_id":
+                changed["data"]["safety"]["report"][key] = value
+            self.assertFalse(module.verify_transition(self.status, changed, "block", self.now))
+        gate["report"]["id"] = safety["report"]["id"] = "report"
+        self.assertFalse(module.verify_transition(self.status, after, "block", self.now))
+
     def test_current_complete_evidence_passes(self):
         self.assertTrue(self.passes(self.status))
 

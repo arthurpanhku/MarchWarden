@@ -137,6 +137,7 @@ func runHostagent(args []string, command func() *cobra.Command) (handled bool, r
 		}
 		return err
 	}
+	var monitorWrites func() bool
 	usernet.Outbound = policy.Allows
 	if policy.DecidesNames() {
 		// Both resolvers the guest can reach: the gateway's, which every
@@ -183,7 +184,8 @@ func runHostagent(args []string, command func() *cobra.Command) (handled bool, r
 			if err != nil {
 				return true, err
 			}
-			stopPolicyWatch := gate.WatchPolicy(policy.SourceCurrent)
+			stopPolicyWatch := gate.WatchPolicy(policy)
+			monitorWrites = func() bool { return gate.Status().MonitorWrites() }
 			defer stopPolicyWatch()
 			if stopGateControl, err = warden.StartGateControl(path, filepath.Join(string(st), "lima", name), gate); err != nil {
 				return true, err
@@ -198,10 +200,11 @@ func runHostagent(args []string, command func() *cobra.Command) (handled bool, r
 	}
 	// The user is asked before the VM changes a file their machine runs on
 	// its own (guard): the shares' SFTP server runs here.
-	_, guardRecord, err := installFileGuard(string(st), args[len(args)-1], policy.Mode)
+	fileGuard, guardRecord, err := installFileGuard(string(st), args[len(args)-1], policy.Mode)
 	if err != nil {
 		return true, err
 	}
+	fileGuard.MonitorNow = monitorWrites
 	defer func() {
 		if err := guardRecord.Flush(); err != nil {
 			diagnostics.Log("error", "security-record", "file decision flush failed")

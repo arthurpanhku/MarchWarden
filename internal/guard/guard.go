@@ -121,11 +121,12 @@ var maxScan = 20000
 type Guard struct {
 	// Monitor records guarded-write attempts without asking or blocking.
 	// Observe errors still refuse the write: monitoring must leave evidence.
-	Monitor   bool
-	Observe   func(root, rel, rule string, allowed, monitored bool) error
-	Product   string
-	StateDir  string
-	forceDeny bool
+	Monitor    bool
+	MonitorNow func() bool
+	Observe    func(root, rel, rule string, allowed, monitored bool) error
+	Product    string
+	StateDir   string
+	forceDeny  bool
 	// VM is named in the question.
 	VM string
 	// Paths, relative, matched anywhere in a written path as whole names,
@@ -342,7 +343,11 @@ func (g *Guard) Allow(root, rel string, entry bool) (allowed bool) {
 	if !ok {
 		return true
 	}
-	monitored := g.Monitor && !g.forceDeny
+	monitor := g.Monitor
+	if g.MonitorNow != nil && !g.forceDeny {
+		monitor = g.MonitorNow()
+	}
+	monitored := monitor && !g.forceDeny
 	defer func() {
 		if g.Observe != nil {
 			if err := g.Observe(root, rel, h.rule, allowed, monitored); err != nil {

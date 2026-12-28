@@ -292,6 +292,19 @@ func (s *Server) ensureProjectShare(path string) (returned error) {
 	if err != nil {
 		return err
 	}
+	// Project shares outlive mode changes. Consult the owning gate only
+	// for protected writes and fall back to approval if it is unreachable.
+	instance := s.instanceDir()
+	fileGuard.MonitorNow = func() bool {
+		client, err := warden.OpenGateClient(instance)
+		if err != nil {
+			return false
+		}
+		ctx, cancel := context.WithTimeout(s.lifetimeContext(), time.Second)
+		defer cancel()
+		status, err := client.Status(ctx)
+		return err == nil && status.MonitorWrites()
+	}
 	share, err := startProjectTransport(cmd, path, owner, projectShareGuard{check: fileGuard.Allow, flush: guardRecord.Flush})
 	if err != nil {
 		return err

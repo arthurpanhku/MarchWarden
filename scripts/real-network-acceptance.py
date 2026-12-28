@@ -57,6 +57,19 @@ def current_network_passed(status, now=None):
     )
 
 
+def verify_transition(previous, current, target, now=None):
+    """The caller validates previous while its lease is still current."""
+    if not current_network_passed(current, now):
+        return False
+    old = previous["data"]["safety"]["gate"]
+    new = current["data"]["safety"]["gate"]
+    return (old.get("security_mode") == ("block" if target == "monitor" else "monitor")
+            and new.get("security_mode") == target and old.get("run_id") == new["run_id"]
+            and isinstance(old.get("epoch"), int) and isinstance(new.get("epoch"), int)
+            and old["epoch"] < new["epoch"]
+            and old["report"]["id"] != new["report"]["id"])
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
     path.chmod(0o600)
@@ -68,6 +81,8 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("_output/p0-acceptance"))
     parser.add_argument("--mode", choices=["monitor", "block"], default="monitor")
     parser.add_argument("--allow-domain", action="append", default=[], help="additional DNS allowlist entry")
+    parser.add_argument("--live-switch", action="store_true",
+                        help="cycle block and monitor without restarting the provisioned VM")
     parser.add_argument("--install-timeout", type=int, default=2100, help="seconds, including real downloads/provisioning")
     args = parser.parse_args()
     binary = args.binary.resolve()
@@ -172,7 +187,8 @@ def main():
         policy = state / "network"
         # Install trusted tooling before testing destination restrictions; no
         # user project or Agent sign-in is present in this disposable profile.
-        policy.write_text("mode monitor\nrecord destinations\n")
+        allowed = "".join("domain " + d + "\n" for d in args.allow_domain) if args.live_switch else ""
+        policy.write_text("mode monitor\nrecord destinations\n" + allowed)
         policy.chmod(0o600)
         step("service_start", ["service.start"])
         controller = json.loads((profile / "control.json").read_text())["pid"]
@@ -186,7 +202,25 @@ def main():
         wait_reply(step("environment_start", ["call", "environment.start", "--input", "-"],
                         {"guest_system": "debian-13"}), args.install_timeout)
         write_json(evidence / "status-after-provisioning.json", step("status_after_provisioning", ["call", "status"]))
-        if args.mode == "block":
+        if args.live_switch:
+            previous = step("initial_mode", ["call", "status"])
+            if not current_network_passed(previous):
+                raise RuntimeError("no initial grant for live switch test")
+            report["transitions"] = []
+            targets = ["block", "monitor"] + (["block"] if args.mode == "block" else [])
+            for index, target in enumerate(targets, 1):
+                started = time.monotonic()
+                subprocess.run([str(binary), "egress", "mode", target], env=task_env, cwd=profile,
+                               capture_output=True, check=True, timeout=300)
+                seconds = time.monotonic() - started
+                current = step("switch_" + target, ["call", "status"])
+                write_json(evidence / f"transition-{index}-{target}.json", current)
+                passed = verify_transition(previous, current, target)
+                report["transitions"].append({"target": target, "seconds": seconds, "passed": passed})
+                if not passed:
+                    raise RuntimeError("mode switch did not issue a fresh grant in the same VM run")
+                previous = current
+        elif args.mode == "block":
             wait_reply(step("stop_before_policy_change", ["call", "environment.stop"]), 180)
             rules = ["mode block", "record destinations"] + ["domain " + d for d in args.allow_domain]
             policy.write_text("\n".join(rules) + "\n")

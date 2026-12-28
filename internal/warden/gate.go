@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/arthurpanhku/Warden/internal/netguard"
 	"github.com/miekg/dns"
 )
 
@@ -39,6 +40,7 @@ type GateCounters struct {
 }
 
 type GateStatus struct {
+	SecurityMode          netguard.Mode `json:"security_mode,omitempty"`
 	ChangedAt             time.Time     `json:"changed_at,omitzero"`
 	SupportsObservedClose bool          `json:"supports_observed_close,omitempty"`
 	Epoch                 uint64        `json:"epoch"`
@@ -58,10 +60,18 @@ type GateStatus struct {
 	Report                *SafetyReport `json:"report,omitempty"`
 }
 
+// MonitorWrites allows protected writes without a prompt only while the
+// corresponding monitor epoch has valid authorization.
+func (s GateStatus) MonitorWrites() bool {
+	return s.SecurityMode == netguard.Monitor && s.Mode == GateOpen && time.Now().Before(s.Until)
+}
+
 // EgressGate is owned by the hostagent, not by the guest or browser UI.
 // Checking permits only the bounded synthetic diagnostic service. Public TCP
 // and arbitrary DNS remain closed until the complete report is accepted.
 type EgressGate struct {
+	policyMu                          sync.Mutex
+	startupPolicy, sourcePolicy       *netguard.Policy
 	policyStale                       bool
 	config                            Config
 	mu                                sync.Mutex
@@ -261,35 +271,58 @@ func (g *EgressGate) closeObserved(runID, configuration string, epoch uint64, re
 
 var errPolicyStale = errors.New("网络策略已更改或无法读取，请确认规则并重启环境")
 
-// WatchPolicy permanently retires this gate on drift. Only a new runtime
-// can install fresh rules, including new DNS bindings and file guard mode.
-func (g *EgressGate) WatchPolicy(current func() bool) func() {
-	stop := make(chan struct{})
-	done := make(chan struct{})
+// WatchPolicy binds the host's policy before publishing gate control.
+// A mode change cancels the current check/lease. Only a new check can
+// authorize the new epoch. Other edits retire this runtime permanently.
+func (g *EgressGate) WatchPolicy(p *netguard.Policy) func() {
+	g.startupPolicy, g.sourcePolicy = p, p
+	g.state.SecurityMode = p.Mode
+	g.refreshPolicy()
+	stop, done := make(chan struct{}), make(chan struct{})
 	go func() {
 		defer close(done)
 		tick := time.NewTicker(250 * time.Millisecond)
 		defer tick.Stop()
 		for {
-			if !current() {
-				g.mu.Lock()
-				g.policyStale = true
-				connections := g.transitionLocked(GateClosed, false, errPolicyStale.Error())
-				g.mu.Unlock()
-				closeGateConnections(connections)
-				return
-			}
 			select {
 			case <-stop:
 				return
 			case <-tick.C:
+				g.refreshPolicy()
 			}
 		}
 	}()
 	return func() { close(stop); <-done }
 }
 
+func (g *EgressGate) refreshPolicy() {
+	g.policyMu.Lock()
+	defer g.policyMu.Unlock()
+	p := g.sourcePolicy
+	if p == nil || p.SourceCurrent() {
+		return
+	}
+	next := p.ModeReplacement()
+	g.mu.Lock()
+	reason := "安全模式已切换，请重新执行联网检查"
+	mode := netguard.Block
+	if next == nil {
+		g.policyStale = true
+		reason = errPolicyStale.Error()
+	} else {
+		mode = next.Mode
+	}
+	connections := g.transitionLocked(GateClosed, false, reason)
+	g.state.Report = nil
+	g.state.SecurityMode = mode
+	g.startupPolicy.ApplyMode(mode)
+	g.sourcePolicy = next
+	g.mu.Unlock()
+	closeGateConnections(connections)
+}
+
 func (g *EgressGate) BeginCheck() error {
+	g.refreshPolicy()
 	var id [16]byte
 	if _, err := rand.Read(id[:]); err != nil {
 		return err
@@ -330,6 +363,7 @@ func (g *EgressGate) setFault(fault bool, expectedEpoch *uint64) error {
 }
 
 func (g *EgressGate) Grant(report SafetyReport) error {
+	g.refreshPolicy()
 	g.mu.Lock()
 	if g.state.Mode != GateChecking || !g.validLocked(g.epoch) || report.CheckID != g.state.CheckID || report.CreatedAt.Before(g.state.CheckStartedAt) {
 		g.mu.Unlock()
@@ -350,6 +384,7 @@ func (g *EgressGate) Grant(report SafetyReport) error {
 }
 
 func (g *EgressGate) Renew(reportID string) error {
+	g.refreshPolicy()
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.state.Mode != GateOpen || !g.validLocked(g.epoch) || g.state.Report == nil || g.state.Report.ID != reportID {

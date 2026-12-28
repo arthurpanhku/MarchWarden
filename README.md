@@ -91,6 +91,7 @@ Network records distinguish admission, monitor findings, transport connections a
 results. Allowed means admission only; a connected transport does not prove application
 data was sent. Existing profiles now default to a closed destination allowlist. Configure
 required destinations or explicitly select monitor mode before running online tasks.
+On a running, authorized environment built from this source, use `warden egress mode block` or `warden egress mode monitor` on the host. Switching briefly interrupts networking for fresh checks and keeps the VM running.
 See [mode configuration and upgrade notes](docs/p0-security-controls.md) (Chinese).
 
 <p align="center">
@@ -149,9 +150,7 @@ Run `warden` with no arguments for the command overview.
 ## Status
 
 MarchWarden is a fork of [Claude Cage](https://github.com/Lee-xeo/Claude-Cage), repositioned
-from personal use toward auditable, policy-controlled agent operation. The current version
-is [v0.3.0](https://github.com/arthurpanhku/MarchWarden/releases/tag/v0.3.0), **the first one
-that installs** — on Linux only. Signed macOS and Windows packages need developer certificates
+from personal use toward auditable, policy-controlled agent operation. The [latest release](https://github.com/arthurpanhku/MarchWarden/releases/latest) provides a Linux amd64 package. Signed macOS and Windows packages need developer certificates
 this project does not have yet, so on those two you build it yourself.
 
 Removed, because their purpose was to make traffic hard to identify:
