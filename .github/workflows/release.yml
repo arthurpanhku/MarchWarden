@@ -217,6 +217,8 @@ jobs:
           exit "$status"
   website:
     needs: publish
+    # Linux-only publication has skipped signed-platform ancestors.
+    if: always() && !cancelled() && needs.publish.result == 'success'
     permissions:
       contents: read
       pages: write

@@ -343,6 +343,7 @@ async function main() {
     // The Intel Mac DMG shares the Mihomo source and is verified alongside.
     const intel = optionalAsset(release, `Warden-${version}-macos-amd64.dmg`);
     if (intel) await download(intel, checksumFor(text, intel), values['archive-directory']);
+    if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `macos=${Boolean(archive || intel)}\n`);
     await download(source, sourceDigest, values['archive-directory']);
     if (guestSource) await download(guestSource, checksumFor(text, guestSource), values['archive-directory']);
     await writeFile(join(values['archive-directory'], 'SHA256SUMS'), text);
